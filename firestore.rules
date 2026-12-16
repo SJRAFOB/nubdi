@@ -1,0 +1,64 @@
+rules_version = '2';
+// Règles Firestore de la boutique NUB DI.
+// - Tout le monde peut LIRE les sacs visibles (le site public en a besoin).
+// - Seul un compte administrateur peut créer, modifier ou supprimer un sac.
+//   Un compte est administrateur s'il existe un document admins/{UID} (créé à la main dans la console, README étape 3).
+// - Personne ne peut créer de compte administrateur depuis le site ou l'admin.
+// - Tout le reste de la base est fermé.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function estAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function sacValide() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['nom', 'accroche', 'prix', 'visible', 'ordre', 'variantes', 'badge', 'contenance', 'ajouteLe'])
+        && d.keys().hasAll(['nom', 'prix', 'visible', 'variantes'])
+        && d.nom is string && d.nom.size() > 0 && d.nom.size() <= 80
+        && (!('accroche' in d) || (d.accroche is string && d.accroche.size() <= 120))
+        && d.prix is number && d.prix >= 0 && d.prix <= 5000000
+        && d.visible is bool
+        && (!('ordre' in d) || d.ordre is number)
+        && (!('badge' in d) || d.badge in ['', 'Nouveau', 'Populaire', 'Édition limitée'])
+        && (!('contenance' in d) || (d.contenance is string && d.contenance.size() <= 200))
+        && (!('ajouteLe' in d) || (d.ajouteLe is string && d.ajouteLe.size() == 10))
+        && d.variantes is list && d.variantes.size() >= 1 && d.variantes.size() <= 40;
+    }
+
+    match /sacs/{sacId} {
+      allow read: if resource.data.visible == true || estAdmin();
+      allow create, update: if estAdmin() && sacId.matches('^[a-z0-9-]{1,40}$') && sacValide();
+      allow delete: if estAdmin();
+    }
+
+    // Avis clientes : lisibles par tous seulement s'ils sont visibles ET avec l'accord de la cliente.
+    function avisValide() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['prenom', 'commune', 'texte', 'sac', 'photo', 'accord', 'visible', 'date'])
+        && d.prenom is string && d.prenom.size() > 0 && d.prenom.size() <= 40
+        && d.texte is string && d.texte.size() > 0 && d.texte.size() <= 400
+        && (!('commune' in d) || (d.commune is string && d.commune.size() <= 40))
+        && (!('sac' in d) || (d.sac is string && d.sac.size() <= 40))
+        && (!('photo' in d) || d.photo is map)
+        && d.accord == true && d.visible is bool
+        && d.date is string && d.date.size() == 10;
+    }
+    match /avis/{avisId} {
+      allow read: if (resource.data.visible == true && resource.data.accord == true) || estAdmin();
+      allow create, update: if estAdmin() && avisValide();
+      allow delete: if estAdmin();
+    }
+
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

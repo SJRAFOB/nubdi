@@ -1,0 +1,337 @@
+/* NUB DI — fonctions communes : chargement des sacs, prix, liens, menu, pixel, livraison */
+(function () {
+  'use strict';
+  var C = window.NUBDI_CONFIG, R = window.NUBDI_RACINE || '';
+  var N = window.NUBDI = window.NUBDI || {};
+  var FIREBASE_VERSION = '13.5.1';
+  N.argent = function (n) { return new Intl.NumberFormat('fr-FR').format(n).replace(/\u202f|\u00a0/g, ' ') + ' F CFA'; };
+
+  /* ---- Source unique des sacs ----
+     1. Firestore, si assets/js/config-firebase.js est rempli (sacs gérés depuis l'admin) ;
+     2. sinon le catalogue de démonstration de l'admin, s'il existe sur cet appareil ;
+     3. sinon assets/data/produits.json (et aussi en secours si Firestore ne répond pas). */
+  function trier(sacs) {
+    return sacs.filter(function (s) { return s && s.visible !== false && s.variantes && s.variantes.length; })
+      .sort(function (a, b) { return (a.ordre || 0) - (b.ordre || 0); });
+  }
+  /* Avis clientes : seulement ceux marqués visibles ET avec l'accord de la cliente */
+  function avisPublics(l) {
+    return (Array.isArray(l) ? l : []).filter(function (a) { return a && a.visible !== false && a.accord === true && a.prenom && a.texte; })
+      .sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
+  }
+  N.avisPublics = avisPublics;
+  function depuisJson() {
+    return fetch(R + 'assets/data/produits.json', { cache: 'no-cache' }).then(function (r) {
+      if (!r.ok) throw new Error('produits.json introuvable'); return r.json();
+    }).then(function (j) { return { sacs: trier(j.sacs), avis: avisPublics(j.avis), source: 'json' }; });
+  }
+  function depuisFirestore(cfg) {
+    var base = 'https://www.gstatic.com/firebasejs/' + FIREBASE_VERSION + '/';
+    return Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-firestore.js')]).then(function (m) {
+      var app = m[0].initializeApp(cfg, 'site'), f = m[1], db = f.getFirestore(app);
+      var avis = f.getDocs(f.query(f.collection(db, 'avis'), f.where('visible', '==', true), f.where('accord', '==', true)))
+        .then(function (r) { var l = []; r.forEach(function (d) { var x = d.data(); x.id = d.id; l.push(x); }); return l; })
+        .catch(function () { return []; });
+      return Promise.all([f.getDocs(f.query(f.collection(db, 'sacs'), f.where('visible', '==', true))), avis]);
+    }).then(function (r) {
+      var sacs = []; r[0].forEach(function (d) { var x = d.data(); x.id = d.id; sacs.push(x); });
+      if (!sacs.length) throw new Error('Aucun sac dans Firestore');
+      return { sacs: trier(sacs), avis: avisPublics(r[1]), source: 'firestore' };
+    });
+  }
+  N.chargerCatalogue = function () {
+    var fb = window.NUBDI_FIREBASE || {};
+    if (fb.projectId && fb.apiKey) return depuisFirestore(fb).catch(function (e) { console.warn('Firestore indisponible, produits.json utilisé :', e); return depuisJson(); });
+    try {
+      var demo = JSON.parse(localStorage.getItem('nubdi-demo-catalogue') || 'null');
+      if (demo && Array.isArray(demo.sacs) && demo.sacs.length) return Promise.resolve({ sacs: trier(demo.sacs), avis: avisPublics(demo.avis), source: 'demo' });
+    } catch (e) {}
+    return depuisJson();
+  };
+  N.pret = N.chargerCatalogue().then(function (cat) { window.NUBDI_DATA = cat; return cat; });
+  var domPret = new Promise(function (ok) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ok); else ok(); });
+  /* Tant que Firebase n'est pas configuré, un lien discret mène à l'admin en mode démo (disparaît une fois Firebase rempli) */
+  domPret.then(function () {
+    var fb = window.NUBDI_FIREBASE || {}; if (fb.projectId && fb.apiKey) return;
+    document.querySelectorAll('.pied-legal').forEach(function (ul) {
+      var li = document.createElement('li'), a = document.createElement('a');
+      a.href = R + 'admin/index.html'; a.textContent = 'Espace gérante (démo)'; li.append(a); ul.append(li);
+    });
+  });
+  N.quandPret = function (fn) {
+    Promise.all([domPret, N.pret]).then(function () { fn(window.NUBDI_DATA); }).catch(function (e) {
+      console.error(e);
+      var m = document.getElementById('contenu');
+      if (m && !m.querySelector('.erreur-chargement')) {
+        var p = document.createElement('p'); p.className = 'erreur-chargement';
+        p.textContent = 'La collection n’a pas pu être chargée. Vérifiez votre connexion, puis rechargez la page.';
+        m.prepend(p);
+      }
+    });
+  };
+  N.sacs = function () { return (window.NUBDI_DATA || { sacs: [] }).sacs; };
+  N.sac = function (id) { var l = N.sacs(); for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return null; };
+  N.variante = function (sac, slug) { for (var i = 0; i < sac.variantes.length; i++) if (sac.variantes[i].slug === slug) return sac.variantes[i]; return null; };
+  /* Image : nom de fichier local (photos actuelles) ou adresse complète (photos ajoutées depuis l'admin, Cloudinary) */
+  N.img = function (f, mini) {
+    if (/^(https?:|data:|blob:)/.test(f)) {
+      if (f.indexOf('res.cloudinary.com') !== -1 && f.indexOf('/upload/') !== -1)
+        return f.replace('/upload/', '/upload/c_limit,w_' + (mini ? 600 : 1200) + ',f_auto,q_auto/');
+      return f;
+    }
+    return R + 'assets/img/sacs/' + (mini ? 'mini/' : '') + f + '.webp';
+  };
+  N.lienSac = function (id, slug) { return R + 'sac.html?modele=' + encodeURIComponent(id) + (slug ? '&couleur=' + encodeURIComponent(slug) : ''); };
+  N.epuise = function (sac, couleur) {
+    var v = sac.variantes.filter(function (x) { return x.nom === couleur; })[0];
+    return !!(v && v.epuise) || ((C.epuises || {})[sac.id] || []).indexOf(couleur) !== -1;
+  };
+  N.pastille = function (couleur) { return /^#[0-9a-f]{3,8}$/i.test(couleur) ? couleur : '#ccc'; };
+  /* Carte d'un sac (accueil et suggestions), construite sans innerHTML pour éviter toute injection */
+  var SVG_WA = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.4-.3z"/></svg>';
+  N.SVG_WA = SVG_WA;
+  N.messageWa = function (s, v) { return 'Bonjour NUB DI, je souhaite commander ' + s.nom + ' — ' + v.nom + ' à ' + N.argent(s.prix) + '. Est-il disponible ?'; };
+  var SVG_SAC = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 11v6M9 14h6" stroke="currentColor" stroke-width="1.5"/></svg>';
+  var survolFin = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  /* ---- Cartes en relief : la photo s'incline en 3D, suit la souris (ordinateur),
+     le doigt ou l'inclinaison du téléphone (sans demander d'autorisation). Rien si l'appareil
+     demande moins d'animations. Seuls transform et opacity bougent, pour rester fluide. ---- */
+  var calme = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function borne(v) { return Math.max(-1, Math.min(1, v)); }
+  N.relief = function (li, boite) {
+    if (calme) return;
+    li.classList.add('relief');
+    var raf = 0, dernier = null;
+    function poser(e, force) {
+      var r = li.getBoundingClientRect(), ri = boite.getBoundingClientRect(); if (!r.width || !ri.width) return;
+      var x = (e.clientX - r.left) / r.width, y = (e.clientY - ri.top) / ri.height;
+      li.style.setProperty('--tx', (borne((x - .5) * 2) * force).toFixed(3));
+      li.style.setProperty('--ty', (borne((Math.min(y, 1.2) - .5) * 2) * force).toFixed(3));
+      li.style.setProperty('--mx', (Math.max(0, Math.min(1, x)) * 100).toFixed(1) + '%');
+      li.style.setProperty('--my', (Math.max(0, Math.min(1, y)) * 100).toFixed(1) + '%');
+    }
+    function repos() { li.classList.remove('suit', 'appuye'); li.style.setProperty('--tx', '0'); li.style.setProperty('--ty', '0'); }
+    if (survolFin) {
+      li.addEventListener('pointerenter', function () { li.classList.add('suit'); });
+      li.addEventListener('pointermove', function (e) {
+        dernier = e; if (raf) return;
+        raf = requestAnimationFrame(function () { raf = 0; if (dernier) poser(dernier, 1); });
+      });
+      li.addEventListener('pointerleave', function () { dernier = null; repos(); });
+    } else {
+      // Au doigt : la photo s'enfonce légèrement vers l'endroit touché
+      boite.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse') return; li.classList.add('suit', 'appuye'); poser(e, .7); });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { boite.addEventListener(t, repos); });
+    }
+  };
+  // Téléphone : les cartes suivent doucement l'inclinaison (Android). Sur iPhone, l'autorisation
+  // serait demandée : on s'en passe, l'effet au doigt suffit.
+  if (!calme && !survolFin && window.DeviceOrientationEvent && typeof window.DeviceOrientationEvent.requestPermission !== 'function') {
+    var base = null, rafG = 0, gx = 0, gy = 0, racine = document.documentElement;
+    window.addEventListener('deviceorientation', function (e) {
+      if (e.beta == null || e.gamma == null) return;
+      if (!base) { base = { b: e.beta, g: e.gamma }; racine.classList.add('relief-gyro'); }
+      gx = borne((e.gamma - base.g) / 22); gy = borne((e.beta - base.b) / 22);
+      base.b += (e.beta - base.b) * .015; base.g += (e.gamma - base.g) * .015; // se recentre tout seul
+      if (!rafG) rafG = requestAnimationFrame(function () { rafG = 0; racine.style.setProperty('--gx', gx.toFixed(3)); racine.style.setProperty('--gy', gy.toFixed(3)); });
+    });
+  }
+
+  N.carte = function (s, i, niveau) {
+    var el = function (t, c) { var e = document.createElement(t); if (c) e.className = c; return e; };
+    var li = el('li', 'carte'); li.setAttribute('data-sac', s.id);
+    li.style.setProperty('--i', String(i % 4));
+    var a = el('a', 'carte-lien'); a.href = N.lienSac(s.id);
+    var boite = el('div', 'carte-image'), img = el('img', 'img-1'), img2 = el('img', 'img-2');
+    img.loading = i < 4 ? 'eager' : 'lazy'; img.decoding = 'async';
+    if (i === 0) img.setAttribute('fetchpriority', 'high');
+    img2.alt = ''; img2.setAttribute('aria-hidden', 'true'); img2.decoding = 'async';
+    boite.append(img, img2);
+
+    // Étiquettes : choisie par la boutique dans l'admin, ou « Épuisé » si plus aucune couleur
+    var toutEpuise = s.variantes.every(function (v) { return N.epuise(s, v.nom); });
+    var etiquette = toutEpuise ? 'Épuisé' : (s.badge || '');
+    if (etiquette) { var bd = el('span', 'carte-badge' + (toutEpuise ? ' carte-badge-epuise' : '')); bd.textContent = etiquette; boite.append(bd); }
+
+    var acc = el('p', 'carte-accroche'); acc.textContent = s.accroche || '';
+    var h = el(niveau || 'h2'); h.textContent = s.nom;
+    var pr = el('p', 'carte-prix'); pr.textContent = N.argent(s.prix);
+    a.append(boite, acc, h, pr); li.append(a);
+
+    // Ajout rapide au panier, dans la couleur affichée sur la carte
+    var ajout = el('button', 'carte-ajout'); ajout.type = 'button';
+    var ajoutTexte = el('span', 'carte-ajout-texte');
+    ajout.innerHTML = SVG_SAC; ajout.append(ajoutTexte);
+    li.append(ajout);
+
+    // Commander directement sur WhatsApp, avec le sac, la couleur et le prix déjà écrits
+    var wa = el('a', 'carte-wa'); wa.target = '_blank'; wa.rel = 'noopener';
+    wa.innerHTML = SVG_WA; var waTexte = el('span'); waTexte.textContent = 'Commander sur WhatsApp'; wa.append(waTexte);
+    wa.addEventListener('click', function () { N.pixel('Contact', [{ id: s.id, qte: 1, prix: s.prix }]); });
+
+    /* Pastilles : des boutons hors du lien. Un appui change la photo de la carte
+       sur place, sans ouvrir la page du sac. Le lien garde ensuite la couleur choisie. */
+    var n = s.variantes.length, max = 8, courante = s.variantes[0];
+    var cs = el('div', 'carte-couleurs'); cs.setAttribute('role', 'group');
+    cs.setAttribute('aria-label', 'Couleurs de ' + s.nom + ' (' + n + ')');
+    var nomCouleur = el('p', 'carte-nom-couleur'); nomCouleur.setAttribute('aria-live', 'polite');
+    var boutons = [];
+    function chargerSecondeVue() {
+      var f = img2.getAttribute('data-f-attente');
+      if (f && img2.getAttribute('data-f') !== f) { img2.src = N.img(f, true); img2.setAttribute('data-f', f); }
+      if (img2.getAttribute('src')) li.classList.add('vue2');
+    }
+    function etatAjout() {
+      var ep = N.epuise(s, courante.nom);
+      ajout.disabled = ep;
+      wa.hidden = ep; wa.href = N.wa(N.messageWa(s, courante));
+      wa.setAttribute('aria-label', 'Commander ' + s.nom + ' ' + courante.nom + ' sur WhatsApp');
+      ajoutTexte.textContent = ep ? 'Épuisé' : 'Ajouter au panier';
+      ajout.setAttribute('aria-label', ep ? s.nom + ' ' + courante.nom + ' épuisé' : 'Ajouter ' + s.nom + ' ' + courante.nom + ' au panier');
+    }
+    li.choisirCouleur = function (v, garderDansLien) {
+      courante = v;
+      var im = v.images[0] || { f: '', alt: '', mw: 600, mh: 600 }, im2 = v.images[1];
+      if (img.getAttribute('data-f') !== im.f) {
+        img.src = N.img(im.f, true); img.setAttribute('data-f', im.f);
+        img.width = im.mw || 600; img.height = im.mh || 600;
+      }
+      img.alt = s.nom + ' — ' + v.nom + (im.alt ? ', ' + im.alt : '');
+      // La seconde vue ne se charge qu'au survol, pour ne pas alourdir les téléphones
+      if (im2) { img2.setAttribute('data-f-attente', im2.f); li.classList.add('a-seconde-vue'); if (li.classList.contains('survol')) chargerSecondeVue(); }
+      else { img2.removeAttribute('data-f-attente'); li.classList.remove('a-seconde-vue'); }
+      a.href = N.lienSac(s.id, garderDansLien ? v.slug : null);
+      li.setAttribute('data-couleur', v.slug || '');
+      nomCouleur.textContent = n > 1 ? v.nom + (N.epuise(s, v.nom) ? ' (épuisé)' : '') : '';
+      boutons.forEach(function (b) { b.setAttribute('aria-pressed', String(b._v === v)); });
+      etatAjout();
+    };
+    N.relief(li, boite);
+    if (survolFin) {
+      li.addEventListener('pointerenter', function () { li.classList.add('survol'); chargerSecondeVue(); });
+      li.addEventListener('pointerleave', function () { li.classList.remove('survol'); });
+    }
+    if (n > 1) {
+      s.variantes.slice(0, max).forEach(function (x) {
+        var b = el('button', 'carte-pastille'); b.type = 'button'; b._v = x;
+        b.setAttribute('aria-label', 'Voir ' + s.nom + ' en ' + x.nom); b.title = x.nom;
+        var p = el('span', 'p'); p.style.background = N.pastille(x.couleur); b.append(p);
+        b.addEventListener('click', function (e) {
+          e.preventDefault(); e.stopPropagation();
+          li.setAttribute('data-choix-manuel', '1');
+          li.choisirCouleur(x, true);
+          boite.classList.remove('change'); void boite.offsetWidth; boite.classList.add('change');
+        });
+        boutons.push(b); cs.append(b);
+      });
+      if (n > max) { var plus = el('a', 'carte-plus'); plus.href = N.lienSac(s.id); plus.textContent = '+' + (n - max); plus.setAttribute('aria-label', 'Voir les ' + n + ' couleurs de ' + s.nom); cs.append(plus); }
+      li.append(cs, nomCouleur, wa);
+    }
+    var minuteurAjout;
+    ajout.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      if (!N.panier || ajout.disabled) return;
+      if (N.panier.ajouter(s.id, courante.nom, 1, { silencieux: true })) {
+        li.classList.add('ajoute'); ajoutTexte.textContent = 'Ajouté';
+        N.toast(s.nom + ' ' + courante.nom + ' est dans votre panier.');
+        clearTimeout(minuteurAjout);
+        minuteurAjout = setTimeout(function () { li.classList.remove('ajoute'); etatAjout(); }, 1800);
+      } else N.toast('Quantité maximale atteinte pour ce sac.');
+    });
+    li.choisirCouleur(s.variantes[0], false);
+    return li;
+  };
+  N.wa = function (texte) { return 'https://wa.me/' + C.whatsapp + '?text=' + encodeURIComponent(texte); };
+  N.pixel = function (evt, items) {
+    try {
+      if (typeof window.fbq !== 'function') return;
+      var contents = items.map(function (x) { return { id: x.id, quantity: x.qte, item_price: x.prix }; });
+      window.fbq('track', evt, { content_type: 'product', content_ids: contents.map(function (x) { return x.id; }), contents: contents, currency: 'XOF',
+        value: items.reduce(function (s, x) { return s + x.prix * x.qte; }, 0), num_items: items.reduce(function (s, x) { return s + x.qte; }, 0) });
+    } catch (e) { /* le suivi ne doit jamais bloquer l'achat */ }
+  };
+
+  /* ---- Livraison : même règle que delivery.js du site actuel ---- */
+  var L = C.livraison, cle = 'nub-di-first-visit-v1', duree = L.dureeOffreHeures * 3600 * 1000, debut = Date.now();
+  // L'heure de 1re visite n'est gardée que si la promo est allumée
+  if (L.offreBienvenue) try { var s = Number(localStorage.getItem(cle)); if (isFinite(s) && s > 0) debut = s; else localStorage.setItem(cle, String(debut)); } catch (e) {}
+  function reste() { return L.offreBienvenue ? Math.max(0, debut + duree - Date.now()) : 0; }
+  var prix = Object.keys(L.frais).map(function (k) { return Number(L.frais[k]) || 0; });
+  var pMin = Math.min.apply(null, prix), pMax = Math.max.apply(null, prix);
+  function fcfa(n) { return n.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ') + ' FCFA'; }
+  var apres = pMin === pMax ? fcfa(pMin) : fcfa(pMin) + ' ou ' + fcfa(pMax) + ' selon la commune';
+  var tarifs = 'Livraison : ' + apres;
+  N.livraison = {
+    reste: reste,
+    offreActive: function () { return reste() > 0; },
+    politique: function () { return reste() > 0 ? 'Livraison gratuite à Abidjan et ses alentours pendant votre offre de bienvenue.' : tarifs + '.'; },
+    frais: function (zone) { return reste() > 0 ? 0 : (L.frais[zone] || 0); }
+  };
+  var actif = reste() > 0;
+  function rafraichir() {
+    var ms = reste(), sec = Math.ceil(ms / 1000);
+    var t = [Math.floor(sec / 3600), Math.floor(sec / 60) % 60, sec % 60].map(function (n) { return String(n).padStart(2, '0'); }).join(':');
+    var txt = ms > 0 ? 'Commandez maintenant : livraison gratuite à Abidjan et ses alentours · Il vous reste ' + t + ' · Après : ' + apres
+                     : tarifs + ' · Paiement à la livraison';
+    document.querySelectorAll('[data-bandeau]').forEach(function (n) { n.textContent = txt; });
+    document.querySelectorAll('[data-politique]').forEach(function (n) { n.textContent = N.livraison.politique(); });
+    if (actif !== (ms > 0)) { actif = ms > 0; window.dispatchEvent(new Event('nub-livraison-change')); }
+  }
+  N.livraison.rafraichir = rafraichir;
+  // Page Livraison : liste des prix par commune, tirée de config.js (toujours à jour)
+  document.querySelectorAll('[data-tarifs-communes]').forEach(function (ul) {
+    L.zones.forEach(function (z) {
+      var li = document.createElement('li'), n = document.createElement('span'), p = document.createElement('strong');
+      n.textContent = z.libelle; p.textContent = N.argent(Number(L.frais[z.id]) || 0);
+      if (L.frais[z.id] > pMin) li.className = 'loin';
+      li.append(n, p); ul.append(li);
+    });
+  });
+  window.addEventListener('storage', function (e) { if (e.key === cle && Number(e.newValue) > 0) { debut = Number(e.newValue); rafraichir(); } });
+
+  /* ---- Toast ---- */
+  var toastTimer;
+  N.toast = function (msg) {
+    var t = document.querySelector('.toast');
+    if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+    t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; }, 2600);
+  };
+
+  document.addEventListener('DOMContentLoaded', function () {
+    rafraichir(); setInterval(rafraichir, 1000);
+    /* Menu mobile */
+    var entete = document.querySelector('.entete'), bouton = document.querySelector('.menu-bouton');
+    if (entete && bouton) {
+      entete.classList.add('menu-mobile-ferme');
+      bouton.addEventListener('click', function () {
+        var ferme = entete.classList.toggle('menu-mobile-ferme');
+        bouton.setAttribute('aria-expanded', String(!ferme));
+      });
+      document.querySelectorAll('.menu a').forEach(function (a) { a.addEventListener('click', function () { entete.classList.add('menu-mobile-ferme'); bouton.setAttribute('aria-expanded', 'false'); }); });
+    }
+    /* Réseaux sociaux (affichés seulement si renseignés dans config.js) */
+    document.querySelectorAll('[data-reseau]').forEach(function (a) {
+      var url = (C.reseaux || {})[a.getAttribute('data-reseau')];
+      if (url) { a.href = url; a.parentElement.hidden = false; }
+    });
+    /* Lien WhatsApp général */
+    document.querySelectorAll('[data-wa-general]').forEach(function (a) { a.href = N.wa('Bonjour NUB DI, '); });
+  });
+  N.quandPret(function (cat) {
+    /* Menu « Les modèles » construit depuis les données */
+    document.querySelectorAll('[data-menu-modeles]').forEach(function (ul) {
+      ul.replaceChildren();
+      cat.sacs.forEach(function (s) { var li = document.createElement('li'), a = document.createElement('a'); a.href = N.lienSac(s.id); a.textContent = s.nom.charAt(0) + s.nom.slice(1).toLowerCase(); li.append(a); ul.append(li); });
+    });
+    if (cat.source === 'demo') {
+      var b = document.createElement('p'); b.className = 'bandeau-demo';
+      b.textContent = 'Aperçu de démonstration : les changements faits dans l’admin sont visibles seulement sur cet appareil.';
+      document.body.prepend(b);
+    }
+  });
+  /* Application installable (PWA) : le service worker garde le site disponible même avec une connexion faible */
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register(R + 'sw.js').catch(function () {}); });
+  }
+})();

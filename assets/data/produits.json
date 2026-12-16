@@ -1,0 +1,3771 @@
+{
+ "version": 1,
+ "boutique": {
+  "nom": "NUB DI",
+  "slogan": "Osez vous démarquer.",
+  "titreMarque": "Une touche d’originalité, au quotidien.",
+  "texteMarque": "NUB DI vous propose des sacs à main élégants et originaux à des prix accessibles. Des pièces pour exprimer votre style et sublimer vos tenues.",
+  "site": "https://nub-di.com/"
+ },
+ "familles": [
+  "Noir",
+  "Blanc & crème",
+  "Gris",
+  "Marron & beige",
+  "Rouge & bordeaux",
+  "Rose & violet",
+  "Orange",
+  "Jaune",
+  "Vert",
+  "Bleu"
+ ],
+ "sacs": [
+  {
+   "id": "petalia",
+   "nom": "PÉTALIA",
+   "accroche": "LES LIGNES EN PÉTALES",
+   "prix": 22500,
+   "visible": true,
+   "ordre": 10,
+   "variantes": [
+    {
+     "nom": "Moka",
+     "slug": "moka",
+     "couleur": "#968071",
+     "familles": [
+      "Marron & beige"
+     ],
+     "epuise": false,
+     "description": "Ses lignes sculptées donnent du caractère à un jean comme à une robe. Sa teinte moka, douce et facile à associer, se prolonge dans son portefeuille assorti.",
+     "inclus": "Portefeuille assorti et bandoulière inclus.",
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur à l’ouverture : 30–34 cm",
+        "Largeur à la base : 18–22 cm",
+        "Hauteur sans anses : 20–22 cm",
+        "Hauteur totale : 32–35 cm",
+        "Profondeur à la base : 10–12 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "02-1000006658",
+       "alt": "vue 1",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "blanc-01-1000006657",
+       "alt": "vue 2",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "blanc-03-1000006659",
+       "alt": "vue 3",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      }
+     ]
+    },
+    {
+     "nom": "Black Flower",
+     "slug": "black-flower",
+     "couleur": "#222222",
+     "familles": [
+      "Noir"
+     ],
+     "epuise": false,
+     "description": "Le noir intemporel rencontre des lignes en pétales originales. Pétalia Black Flower complète vos tenues du quotidien comme vos looks habillés, avec son portefeuille assorti.",
+     "inclus": "Portefeuille assorti et bandoulière inclus.",
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur à l’ouverture : 30–34 cm",
+        "Largeur à la base : 18–22 cm",
+        "Hauteur sans anses : 20–22 cm",
+        "Hauteur totale : 32–35 cm",
+        "Profondeur à la base : 10–12 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "02-1000006650",
+       "alt": "vue 1",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "blanc-01-1000006651",
+       "alt": "vue 2",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "solea",
+   "nom": "SOLÉA",
+   "accroche": "LES LIGNES GÉOMÉTRIQUES",
+   "prix": 20000,
+   "visible": true,
+   "ordre": 20,
+   "variantes": [
+    {
+     "nom": "Onyx",
+     "slug": "onyx",
+     "couleur": "#222",
+     "familles": [
+      "Noir"
+     ],
+     "epuise": false,
+     "description": "Son noir et ses détails dorés accompagnent vos tenues du quotidien comme vos sorties. Son ouverture en V et ses découpes géométriques apportent une touche originale à une tenue sobre. Sa bandoulière réglable vous permet de garder les mains libres et s’adapte à votre façon de le porter.",
+     "inclus": "Bandoulière réglable incluse.",
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur à la base : 23–25 cm",
+        "Largeur aux sommets des côtés : 26–28 cm",
+        "Hauteur au centre : 18–20 cm",
+        "Hauteur sur les côtés : 22–24 cm",
+        "Profondeur à la base : 9–11 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "01-1000006901",
+       "alt": "vue de face sur fond blanc",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      },
+      {
+       "f": "blanc-03-1000006902",
+       "alt": "vue de face sur fond blanc",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      },
+      {
+       "f": "blanc-02-1000006903",
+       "alt": "vue légèrement de côté",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      },
+      {
+       "f": "blanc-04-1000006900",
+       "alt": "vue avec la bandoulière déployée",
+       "w": 800,
+       "h": 1200,
+       "mw": 400,
+       "mh": 600
+      }
+     ]
+    },
+    {
+     "nom": "Tropical",
+     "slug": "tropical",
+     "couleur": "linear-gradient(135deg,#ed691f 50%,#c5df29 50%)",
+     "familles": [
+      "Orange",
+      "Vert"
+     ],
+     "epuise": false,
+     "description": "Son duo orange et vert citron réveille une tenue sobre. Ses lignes géométriques, son ouverture en V et son fermoir doré attirent le regard jusque dans les détails. Sa bandoulière réglable et amovible vous permet de garder les mains libres.",
+     "inclus": "Bandoulière réglable et amovible incluse.",
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur à la base : 23–25 cm",
+        "Largeur aux sommets des côtés : 26–28 cm",
+        "Hauteur au centre : 18–20 cm",
+        "Hauteur sur les côtés : 22–24 cm",
+        "Profondeur à la base : 9–11 cm",
+        "Longueur de la bandoulière : 110–125 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "01-1000006895",
+       "alt": "vue de face sur fond blanc",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      },
+      {
+       "f": "blanc-02-1000006897",
+       "alt": "vue de face sur fond blanc",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      },
+      {
+       "f": "blanc-05-1000006896",
+       "alt": "vue légèrement de côté",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      },
+      {
+       "f": "03-1000006898",
+       "alt": "gros plan du fermoir et des coutures",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      },
+      {
+       "f": "blanc-04-1000006899",
+       "alt": "vue avec la bandoulière déployée",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      }
+     ]
+    },
+    {
+     "nom": "Lavande",
+     "slug": "lavande",
+     "couleur": "linear-gradient(135deg,#b7a0dd 50%,#283e59 50%)",
+     "familles": [
+      "Rose & violet",
+      "Bleu"
+     ],
+     "epuise": false,
+     "description": "Son duo lilas et bleu nuit crée un contraste élégant et se marie facilement avec du blanc, du beige ou du jean. Sa découpe en V, ses lignes géométriques et son fermoir doré subliment une tenue simple. Sa bandoulière amovible vous permet de garder les mains libres au quotidien.",
+     "inclus": "Bandoulière amovible incluse.",
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur à la base : 23–25 cm",
+        "Largeur aux sommets des côtés : 26–28 cm",
+        "Hauteur au centre : 18–20 cm",
+        "Hauteur sur les côtés : 22–24 cm",
+        "Profondeur à la base : 9–11 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "01-1000006736",
+       "alt": "vue de face sur fond blanc",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      },
+      {
+       "f": "blanc-02-1000006735",
+       "alt": "vue de face sur fond blanc",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      },
+      {
+       "f": "blanc-05-1000006734",
+       "alt": "vue légèrement de côté",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      },
+      {
+       "f": "blanc-03-1000006733",
+       "alt": "gros plan du fermoir et des coutures",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      },
+      {
+       "f": "blanc-04-1000006738",
+       "alt": "vue avec la bandoulière déployée",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      }
+     ]
+    },
+    {
+     "nom": "Zeste",
+     "slug": "zeste",
+     "couleur": "linear-gradient(135deg,#c0d82c 50%,#a9bdd7 50%)",
+     "familles": [
+      "Vert",
+      "Bleu"
+     ],
+     "epuise": false,
+     "description": "Son duo vert citron et bleu pastel apporte une touche fraîche à une tenue blanche ou en jean. Sa découpe géométrique et son fermoir doré soulignent sa silhouette originale. Sa bandoulière vous permet de garder les mains libres en déplacement.",
+     "inclus": "Bandoulière incluse.",
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur à la base : 23–25 cm",
+        "Largeur aux sommets des côtés : 26–28 cm",
+        "Hauteur au centre : 18–20 cm",
+        "Hauteur sur les côtés : 22–24 cm",
+        "Profondeur à la base : 9–11 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "04-1000006729",
+       "alt": "vue de face sur fond blanc",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      },
+      {
+       "f": "blanc-02-1000006731",
+       "alt": "vue de face sur fond blanc",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      },
+      {
+       "f": "blanc-01-1000006730",
+       "alt": "vue de trois quarts",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      },
+      {
+       "f": "blanc-03-1000006728",
+       "alt": "détail du fermoir doré",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      },
+      {
+       "f": "blanc-05-1000006732",
+       "alt": "bandoulière déployée",
+       "w": 800,
+       "h": 1200,
+       "mw": 400,
+       "mh": 600
+      }
+     ]
+    },
+    {
+     "nom": "Miel",
+     "slug": "miel",
+     "couleur": "linear-gradient(135deg,#975d32 50%,#f0e391 50%)",
+     "familles": [
+      "Marron & beige",
+      "Jaune"
+     ],
+     "epuise": false,
+     "description": "Ce sac se distingue par son association harmonieuse de marron caramel et de jaune doux. Sa silhouette structurée, ses finitions dorées et son fermoir raffiné apportent une touche d’originalité à vos tenues. Sa bandoulière réglable permet de le porter avec élégance au quotidien.",
+     "inclus": "Bandoulière réglable incluse, pour un porté croisé ou à l’épaule.",
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur à la base : 23–25 cm",
+        "Largeur aux sommets des côtés : 26–28 cm",
+        "Hauteur au centre : 18–20 cm",
+        "Hauteur sur les côtés : 22–24 cm",
+        "Profondeur à la base : 9–11 cm",
+        "Longueur de la bandoulière : 110–125 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "05-1000006722",
+       "alt": "vue de face sur fond blanc",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      },
+      {
+       "f": "blanc-04-1000006721",
+       "alt": "vue de face sur fond blanc",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      },
+      {
+       "f": "blanc-03-1000006720",
+       "alt": "vue de trois quarts",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      },
+      {
+       "f": "blanc-02-1000006719",
+       "alt": "détail du fermoir et des coutures",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      },
+      {
+       "f": "01-1000006723",
+       "alt": "bandoulière déployée",
+       "w": 800,
+       "h": 1200,
+       "mw": 400,
+       "mh": 600
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "alma",
+   "nom": "ALMA",
+   "accroche": "LE FERMOIR À FACETTES",
+   "prix": 22500,
+   "visible": true,
+   "ordre": 30,
+   "variantes": [
+    {
+     "nom": "Onyx",
+     "slug": "onyx",
+     "couleur": "#222",
+     "familles": [
+      "Noir"
+     ],
+     "epuise": false,
+     "description": "Son noir sobre passe facilement d’une tenue de travail à une sortie habillée. Son fermoir doré à facettes attire le regard. Sa pochette zippée assortie et sa bandoulière amovible réunissent style et organisation, tout en vous permettant de garder les mains libres.",
+     "inclus": "Pochette zippée assortie et bandoulière amovible incluses.",
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur à la base : 28–31 cm",
+        "Hauteur du corps sans poignée : 20–22 cm",
+        "Hauteur totale avec poignée : 27–29 cm",
+        "Profondeur à la base : 11–13 cm",
+        "Hauteur de la poignée : 7–8 cm"
+       ]
+      },
+      {
+       "titre": "Dimensions du portefeuille assorti",
+       "lignes": [
+        "Largeur : 19–20 cm",
+        "Hauteur : 10 cm",
+        "Épaisseur : 2,5 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "04-1000006690",
+       "alt": "vue de face sur fond blanc",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "blanc-03-1000006689",
+       "alt": "vue de face sur fond blanc",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "02-1000006688",
+       "alt": "vue légèrement de côté",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "blanc-01-1000006687",
+       "alt": "gros plan du fermoir et de la pochette",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      }
+     ]
+    },
+    {
+     "nom": "Cognac",
+     "slug": "cognac",
+     "couleur": "#aa5d32",
+     "familles": [
+      "Marron & beige"
+     ],
+     "epuise": false,
+     "description": "Sa couleur chaleureuse accompagne le beige, le blanc, le noir et le jean. Sa pochette zippée assortie garde vos petits essentiels regroupés. Du quotidien aux rendez-vous, portez-le à la main ou en bandoulière : son fermoir doré à facettes habille votre tenue.",
+     "inclus": "Pochette zippée assortie et bandoulière incluses.",
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur à la base : 28–31 cm",
+        "Hauteur du corps sans poignée : 20–22 cm",
+        "Hauteur totale avec poignée : 27–29 cm",
+        "Profondeur à la base : 11–13 cm",
+        "Hauteur de la poignée : 7–8 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "02-1000006694",
+       "alt": "vue de face sur fond blanc",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "blanc-01-1000006693",
+       "alt": "vue de face sur fond blanc",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "03-1000006692",
+       "alt": "vue légèrement de côté",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "blanc-04-1000006691",
+       "alt": "gros plan du fermoir et de la pochette",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      }
+     ]
+    },
+    {
+     "nom": "Émeraude",
+     "slug": "emeraude",
+     "couleur": "#154e39",
+     "familles": [
+      "Vert"
+     ],
+     "epuise": false,
+     "description": "Son vert profond s’accorde au blanc, au beige et au noir pour vous démarquer avec subtilité. Sa pochette zippée assortie réunit vos petits essentiels. Son fermoir doré à facettes apporte une allure habillée, tandis que sa bandoulière amovible vous permet de garder les mains libres lors de vos déplacements.",
+     "inclus": "Pochette zippée assortie et bandoulière amovible incluses.",
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur à la base : 28–31 cm",
+        "Hauteur du corps sans poignée : 20–22 cm",
+        "Hauteur totale avec poignée : 27–29 cm",
+        "Profondeur à la base : 11–13 cm",
+        "Hauteur de la poignée : 7–8 cm"
+       ]
+      },
+      {
+       "titre": "Dimensions du portefeuille assorti",
+       "lignes": [
+        "Largeur : 19–20 cm",
+        "Hauteur : 10 cm",
+        "Épaisseur : 2,5 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "03-1000006700",
+       "alt": "vue de face sur fond blanc avec la pochette assortie",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "02-1000006698",
+       "alt": "vue de face sur fond blanc avec la pochette assortie",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "blanc-04-1000006696",
+       "alt": "vue légèrement de côté",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "01-1000006702",
+       "alt": "gros plan du fermoir doré",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "celia",
+   "nom": "CÉLIA",
+   "accroche": "LES COURBES DOUCES",
+   "prix": 22500,
+   "visible": true,
+   "ordre": 40,
+   "variantes": [
+    {
+     "nom": "Galet",
+     "slug": "galet",
+     "couleur": "#92877b",
+     "familles": [
+      "Marron & beige"
+     ],
+     "epuise": false,
+     "description": "Sa teinte neutre se marie avec du blanc, du beige, du noir ou du jean. Sa pochette assortie zippée organise vos petits essentiels. Célia s’adapte à votre journée : porté à la main pour un rendez-vous ou en bandoulière pour vos déplacements.",
+     "inclus": "Petite pochette zippée assortie et bandoulière incluses.",
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur au point le plus large du rabat : 24–26 cm",
+        "Largeur à la base : 18–20 cm",
+        "Hauteur du corps sans poignée : 17–19 cm",
+        "Hauteur totale avec poignée : 27–29 cm",
+        "Profondeur à la base : 9–11 cm",
+        "Hauteur de la poignée : 9–10 cm"
+       ]
+      },
+      {
+       "titre": "Dimensions de la petite pochette assortie",
+       "lignes": [
+        "Largeur : 14–15 cm",
+        "Hauteur : 9–10 cm",
+        "Profondeur : 3–4 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "01-1000006706",
+       "alt": "vue de face sur fond blanc",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "blanc-02-1000006705",
+       "alt": "vue de face sur fond blanc",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "blanc-03-1000006704",
+       "alt": "vue légèrement de côté",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "blanc-04-1000006703",
+       "alt": "gros plan du fermoir et des coutures",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      }
+     ]
+    },
+    {
+     "nom": "Bordeaux",
+     "slug": "bordeaux",
+     "couleur": "#7e2033",
+     "familles": [
+      "Rouge & bordeaux"
+     ],
+     "epuise": false,
+     "description": "Un ensemble coordonné : sac et pochette assortie pour garder vos petits essentiels à part. Deux façons de le porter : à la main ou avec sa bandoulière réglable et amovible. Chic sans effort : le bordeaux profond et le fermoir doré habillent aussi bien un jean qu’une robe.",
+     "inclus": "Petite pochette zippée assortie et bandoulière réglable et amovible incluses.",
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur au point le plus large du rabat : 24–26 cm",
+        "Largeur à la base : 18–20 cm",
+        "Hauteur du corps sans poignée : 17–19 cm",
+        "Hauteur totale avec poignée : 27–29 cm",
+        "Profondeur à la base : 9–11 cm",
+        "Hauteur de la poignée : 9–10 cm"
+       ]
+      },
+      {
+       "titre": "Dimensions de la petite pochette assortie",
+       "lignes": [
+        "Largeur : 14–15 cm",
+        "Hauteur : 9–10 cm",
+        "Profondeur : 3–4 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "01-1000006714",
+       "alt": "vue de face sur fond blanc",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "blanc-02-1000006713",
+       "alt": "vue de face sur fond blanc",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "blanc-03-1000006712",
+       "alt": "vue légèrement de côté",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "blanc-04-1000006711",
+       "alt": "gros plan du fermoir et des coutures",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      }
+     ]
+    },
+    {
+     "nom": "Black baby's",
+     "slug": "black-baby-s",
+     "couleur": "#161616",
+     "familles": [
+      "Noir"
+     ],
+     "epuise": false,
+     "description": "Facile à assortir : son noir et ses touches dorées vous accompagnent du bureau aux sorties. Un ensemble pratique : la pochette assortie rassemble vos petits essentiels pour les retrouver facilement. À porter selon vos envies : par la poignée ou en bandoulière, avec une longueur réglable.",
+     "inclus": "Petite pochette zippée assortie et bandoulière réglable incluses.",
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur au point le plus large du rabat : 24–26 cm",
+        "Largeur à la base : 18–20 cm",
+        "Hauteur du corps sans poignée : 17–19 cm",
+        "Hauteur totale avec poignée : 27–29 cm",
+        "Profondeur à la base : 9–11 cm",
+        "Hauteur de la poignée : 9–10 cm"
+       ]
+      },
+      {
+       "titre": "Dimensions de la petite pochette assortie",
+       "lignes": [
+        "Largeur : 14–15 cm",
+        "Hauteur : 9–10 cm",
+        "Profondeur : 3–4 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "04-1000006710",
+       "alt": "vue de face sur fond blanc",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "blanc-03-1000006709",
+       "alt": "vue de face sur fond blanc",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "blanc-02-1000006708",
+       "alt": "vue légèrement de côté",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "blanc-01-1000006707",
+       "alt": "gros plan du fermoir et des coutures",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "naya",
+   "nom": "NAYA",
+   "accroche": "LES COURBES ET LE GRAIN",
+   "prix": 20000,
+   "visible": true,
+   "ordre": 50,
+   "variantes": [
+    {
+     "nom": "Little black",
+     "slug": "little-black",
+     "couleur": "#161616",
+     "familles": [
+      "Noir"
+     ],
+     "epuise": false,
+     "description": "Une silhouette originale : ses courbes et ses coutures verticales donnent du relief à sa texture grainée. Deux styles de porté : une anse courte pour l’épaule et une bandoulière amovible aux tons bruns pour varier les looks. Une pochette assortie regroupe vos petits essentiels pour les retrouver facilement.",
+     "inclus": "Pochette plate assortie et bandoulière amovible aux tons bruns incluses.",
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur au point le plus bombé : 23–25 cm",
+        "Largeur à la base : 16–18 cm",
+        "Hauteur du corps au centre creusé : 15–17 cm",
+        "Hauteur totale avec la poignée nœud : 30–33 cm",
+        "Profondeur à la base : 8–10 cm",
+        "Hauteur sous poignée : 14–16 cm"
+       ]
+      },
+      {
+       "titre": "Dimensions de la pochette plate assortie",
+       "lignes": [
+        "Largeur : 16 cm",
+        "Hauteur : 10 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "02-1000006893",
+       "alt": "vue de face sur fond blanc",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      },
+      {
+       "f": "blanc-01-1000006891",
+       "alt": "vue de face sur fond blanc",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      },
+      {
+       "f": "blanc-03-1000006890",
+       "alt": "vue légèrement de côté",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      },
+      {
+       "f": "blanc-04-1000006892",
+       "alt": "gros plan de la poignée, des coutures et de la matière",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      }
+     ]
+    },
+    {
+     "nom": "Dusty pink",
+     "slug": "dusty-pink",
+     "couleur": "#c9a18e",
+     "familles": [
+      "Rose & violet"
+     ],
+     "epuise": false,
+     "description": "Une touche de douceur : son rose poudré accompagne facilement vos tenues blanches, beiges ou en jean. Une silhouette originale : ses courbes, ses coutures verticales et le nœud sur l’anse créent une allure féminine. Une pochette assortie : pour regrouper vos petits essentiels et les retrouver facilement.",
+     "inclus": "Pochette plate assortie incluse.",
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur au point le plus bombé : 23–25 cm",
+        "Largeur à la base : 16–18 cm",
+        "Hauteur du corps au centre creusé : 15–17 cm",
+        "Hauteur totale avec la poignée nœud : 30–33 cm",
+        "Profondeur à la base : 8–10 cm",
+        "Hauteur sous poignée : 14–16 cm"
+       ]
+      },
+      {
+       "titre": "Dimensions de la pochette plate assortie",
+       "lignes": [
+        "Largeur : 16 cm",
+        "Hauteur : 10 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "02-1000006671",
+       "alt": "vue sur fond blanc avec la pochette assortie",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "blanc-01-1000006672",
+       "alt": "vue de face sur fond blanc avec la pochette assortie",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "blanc-03-1000006670",
+       "alt": "vue rapprochée du sac et de la pochette",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      }
+     ]
+    },
+    {
+     "nom": "Olive",
+     "slug": "olive",
+     "couleur": "#728331",
+     "familles": [
+      "Vert"
+     ],
+     "epuise": false,
+     "description": "Une couleur qui change : son vert olive s’accorde avec du beige, du blanc ou du marron. Un détail distinctif : le nœud brun sur l’anse souligne ses courbes et apporte un joli contraste. Une pochette assortie : pour regrouper vos petits essentiels dans un ensemble coordonné.",
+     "inclus": "Pochette plate assortie incluse.",
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur au point le plus bombé : 23–25 cm",
+        "Largeur à la base : 16–18 cm",
+        "Hauteur du corps au centre creusé : 15–17 cm",
+        "Hauteur totale avec la poignée nœud : 30–33 cm",
+        "Profondeur à la base : 8–10 cm",
+        "Hauteur sous poignée : 14–16 cm"
+       ]
+      },
+      {
+       "titre": "Dimensions de la pochette plate assortie",
+       "lignes": [
+        "Largeur : 16 cm",
+        "Hauteur : 10 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "01-1000006669",
+       "alt": "vue de face sur fond blanc avec la pochette assortie",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "blanc-02-1000006668",
+       "alt": "vue de face sur fond blanc avec la pochette assortie",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "03-1000006667",
+       "alt": "vue légèrement de côté avec la pochette assortie",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "blanc-04-1000006666",
+       "alt": "gros plan des coutures et de la matière",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      }
+     ]
+    },
+    {
+     "nom": "Caramel",
+     "slug": "caramel",
+     "couleur": "#906443",
+     "familles": [
+      "Marron & beige"
+     ],
+     "epuise": false,
+     "description": "Une forme qui se distingue : ses courbes et ses coutures verticales dessinent une silhouette originale. Un détail féminin : le nœud sur l’anse apporte une touche délicate à ce brun chaleureux. Une pochette assortie : pratique pour regrouper vos petits essentiels et les retrouver facilement.",
+     "inclus": "Pochette plate assortie incluse.",
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur au point le plus bombé : 23–25 cm",
+        "Largeur à la base : 16–18 cm",
+        "Hauteur du corps au centre creusé : 15–17 cm",
+        "Hauteur totale avec la poignée nœud : 30–33 cm",
+        "Profondeur à la base : 8–10 cm",
+        "Hauteur sous poignée : 14–16 cm"
+       ]
+      },
+      {
+       "titre": "Dimensions de la pochette plate assortie",
+       "lignes": [
+        "Largeur : 16 cm",
+        "Hauteur : 10 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "01-1000006664",
+       "alt": "NAYA Caramel avec sa pochette assortie sur fond blanc",
+       "w": 1126,
+       "h": 1200,
+       "mw": 563,
+       "mh": 600
+      },
+      {
+       "f": "02-1000006665",
+       "alt": "NAYA Caramel, sac seul sur fond blanc",
+       "w": 1125,
+       "h": 1200,
+       "mw": 562,
+       "mh": 600
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "oria",
+   "nom": "ORIA",
+   "accroche": "LA SILHOUETTE SCULPTURALE",
+   "prix": 18500,
+   "visible": true,
+   "ordre": 60,
+   "variantes": [
+    {
+     "nom": "Little black",
+     "slug": "little-black",
+     "couleur": "#161616",
+     "familles": [
+      "Noir"
+     ],
+     "epuise": false,
+     "description": "Une silhouette qui se remarque : sa forme sculpturale et ses poignées intégrées font toute l’originalité du modèle. Facile à assortir : son noir sobre accompagne aussi bien une tenue en jean qu’une robe. Du relief sans surcharge : sa texture grainée et son discret détail doré apportent une finition élégante.",
+     "inclus": null,
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur au point le plus large au centre : 23–25 cm",
+        "Largeur à la base : 14–16 cm",
+        "Hauteur totale avec poignée : 21–23 cm",
+        "Hauteur du corps utile sous la poignée : 13–15 cm",
+        "Profondeur à la base : 6–8 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "01-1000006686",
+       "alt": "vue de face sur fond blanc",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "02-1000006685",
+       "alt": "vue légèrement de côté sur fond blanc",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "blanc-03-1000006684",
+       "alt": "gros plan des poignées et de la matière",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      }
+     ]
+    },
+    {
+     "nom": "Sable",
+     "slug": "sable",
+     "couleur": "#968775",
+     "familles": [
+      "Marron & beige"
+     ],
+     "epuise": false,
+     "description": "Une allure sculpturale : sa forme évasée et ses poignées intégrées en font une pièce originale. Une teinte facile à associer : ce brun grisé accompagne élégamment le blanc, le noir, le denim et les tons naturels. Le charme des détails sobres : sa texture grainée et ses lignes épurées habillent votre tenue avec finesse.",
+     "inclus": null,
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur au point le plus large au centre : 23–25 cm",
+        "Largeur à la base : 14–16 cm",
+        "Hauteur totale avec poignée : 21–23 cm",
+        "Hauteur du corps utile sous la poignée : 13–15 cm",
+        "Profondeur à la base : 6–8 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "02-1000006680",
+       "alt": "vue de face sur fond blanc",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "blanc-03-1000006681",
+       "alt": "vue de face sur fond blanc",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "04-1000006683",
+       "alt": "vue légèrement de côté sur fond blanc",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "blanc-01-1000006682",
+       "alt": "gros plan des poignées et de la matière",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      }
+     ]
+    },
+    {
+     "nom": "Cognac",
+     "slug": "cognac",
+     "couleur": "#a86432",
+     "familles": [
+      "Marron & beige"
+     ],
+     "epuise": false,
+     "description": "Réchauffe votre look : sa teinte cognac s’accorde aussi bien avec du denim qu’avec une tenue crème ou blanche. Une silhouette remarquable : sa forme évasée et ses poignées intégrées apportent une touche originale à vos tenues simples. Une élégance sobre : sa texture grainée et son logo discret mettent en valeur le design du sac.",
+     "inclus": null,
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur au point le plus large au centre : 23–25 cm",
+        "Largeur à la base : 14–16 cm",
+        "Hauteur totale avec poignée : 21–23 cm",
+        "Hauteur du corps utile sous la poignée : 13–15 cm",
+        "Profondeur à la base : 6–8 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "01-1000006679",
+       "alt": "vue de face sur fond blanc",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "03-1000006678",
+       "alt": "vue légèrement de côté sur fond blanc",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "blanc-02-1000006677",
+       "alt": "gros plan des poignées et de la matière",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      }
+     ]
+    },
+    {
+     "nom": "Neige",
+     "slug": "neige",
+     "couleur": "#f2f0eb",
+     "familles": [
+      "Blanc & crème"
+     ],
+     "epuise": false,
+     "description": "Éclaire votre tenue : son blanc apporte une touche lumineuse au jean, aux tons neutres et aux couleurs vives. Une pièce qui se distingue : sa silhouette sculpturale et ses poignées intégrées transforment un look simple. Une élégance épurée : la texture grainée apporte du relief sans multiplier les ornements.",
+     "inclus": null,
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur au point le plus large au centre : 23–25 cm",
+        "Largeur à la base : 14–16 cm",
+        "Hauteur totale avec poignée : 21–23 cm",
+        "Hauteur du corps utile sous la poignée : 13–15 cm",
+        "Profondeur à la base : 6–8 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "04-1000006676",
+       "alt": "vue de face sur fond blanc",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "blanc-03-1000006675",
+       "alt": "vue de face sur fond blanc",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "02-1000006674",
+       "alt": "vue légèrement de côté sur fond blanc",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "blanc-01-1000006673",
+       "alt": "gros plan des poignées et de la matière",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "leonie",
+   "nom": "LÉONIE",
+   "accroche": "LE CHARME DES CONTRASTES",
+   "prix": 20000,
+   "visible": true,
+   "ordre": 70,
+   "variantes": [
+    {
+     "nom": "Rivage",
+     "slug": "rivage",
+     "couleur": "#8cbdc7",
+     "familles": [
+      "Bleu"
+     ],
+     "epuise": false,
+     "description": "Sublime une tenue simple : son mélange de bleu clair, de marine et de crème, bordé de bordeaux, crée un contraste élégant. Un design qui se distingue : ses courbes et son rabat géométrique dessinent une silhouette originale. Une pochette assortie pratique : elle rassemble vos petits essentiels et complète harmonieusement l’ensemble.",
+     "inclus": "Pochette assortie incluse.",
+     "details": [
+      {
+       "titre": "Dimensions du sac et de la pochette",
+       "lignes": [
+        "Largeur au plus large : 25–27 cm",
+        "Hauteur du corps sans l’anse : 17–19 cm",
+        "Hauteur totale avec l’anse : 26–28 cm",
+        "Profondeur à la base : 8–10 cm",
+        "Hauteur de l’anse : 8–9 cmPetite pochette assortie :",
+        "Largeur : 12–13 cm",
+        "Hauteur : 8–9 cm",
+        "Profondeur : 2–3 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "03-1000006547",
+       "alt": "sac et pochette de face sur fond blanc",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "blanc-01-1000006546",
+       "alt": "sac et pochette de face sur fond blanc",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "blanc-02-1000006545",
+       "alt": "sac et pochette vus de côté sur fond blanc",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "blanc-04-1000006544",
+       "alt": "collage des détails du sac et de la pochette",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      }
+     ]
+    },
+    {
+     "nom": "Flamboyante",
+     "slug": "flamboyante",
+     "couleur": "#ed2672",
+     "familles": [
+      "Rose & violet"
+     ],
+     "epuise": false,
+     "description": "Réveille votre tenue : son association de rouge, de fuchsia et d’orange apporte une touche éclatante à un look sobre. Une allure originale : ses lignes arrondies et son rabat géométrique créent un joli équilibre entre douceur et audace. Un duo coordonné : la pochette rouge zippée complète l’ensemble et rassemble vos petits essentiels.",
+     "inclus": "Pochette assortie incluse.",
+     "details": [
+      {
+       "titre": "Dimensions du sac et de la pochette",
+       "lignes": [
+        "Largeur au plus large : 25–27 cm",
+        "Hauteur du corps sans l’anse : 17–19 cm",
+        "Hauteur totale avec l’anse : 26–28 cm",
+        "Profondeur à la base : 8–10 cm",
+        "Hauteur de l’anse : 8–9 cmPetite pochette assortie :",
+        "Largeur : 12–13 cm",
+        "Hauteur : 8–9 cm",
+        "Profondeur : 2–3 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "01-1000006550",
+       "alt": "sac et pochette de face sur fond blanc",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "blanc-03-1000006551",
+       "alt": "sac et pochette de face sur fond blanc",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "02-1000006549",
+       "alt": "sac et pochette de face, seconde vue sur fond blanc",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "04-1000006548",
+       "alt": "collage des détails du sac et de la pochette",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      }
+     ]
+    },
+    {
+     "nom": "Noisette",
+     "slug": "noisette",
+     "couleur": "#98765e",
+     "familles": [
+      "Marron & beige"
+     ],
+     "epuise": false,
+     "description": "Une palette facile à assortir : brun doux, crème et noir pour accompagner un jean comme une tenue habillée. Des lignes originales : le rabat géométrique et les bordures bordeaux soulignent sa forme arrondie. Un duo coordonné : la pochette zippée assortie rassemble vos petits essentiels et complète votre look.",
+     "inclus": "Pochette assortie incluse.",
+     "details": [
+      {
+       "titre": "Dimensions du sac et de la pochette",
+       "lignes": [
+        "Largeur au plus large : 25–27 cm",
+        "Hauteur du corps sans l’anse : 17–19 cm",
+        "Hauteur totale avec l’anse : 26–28 cm",
+        "Profondeur à la base : 8–10 cm",
+        "Hauteur de l’anse : 8–9 cmPetite pochette assortie :",
+        "Largeur : 12–13 cm",
+        "Hauteur : 8–9 cm",
+        "Profondeur : 2–3 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "blanc-02-1000006554",
+       "alt": "sac et pochette de face sur fond blanc",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "blanc-01-1000006555",
+       "alt": "sac et pochette de face, seconde vue sur fond blanc",
+       "w": 1200,
+       "h": 1157,
+       "mw": 600,
+       "mh": 578
+      },
+      {
+       "f": "blanc-03-1000006553",
+       "alt": "sac et pochette de face, troisième vue sur fond blanc",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "blanc-04-1000006552",
+       "alt": "collage des détails du sac et de la pochette",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      }
+     ]
+    },
+    {
+     "nom": "Praline",
+     "slug": "praline",
+     "couleur": "#654432",
+     "familles": [
+      "Marron & beige"
+     ],
+     "epuise": false,
+     "description": "Des couleurs chaleureuses : son mélange de brun chocolat, de caramel et de jaune vanille accompagne joliment le denim et les tenues claires. Un style qui se remarque : son rabat géométrique et ses contours bordeaux soulignent une silhouette arrondie originale. Une pochette coordonnée : le petit modèle brun zippé permet de garder vos petits essentiels réunis.",
+     "inclus": "Pochette assortie incluse.",
+     "details": [
+      {
+       "titre": "Dimensions du sac et de la pochette",
+       "lignes": [
+        "Largeur au plus large : 25–27 cm",
+        "Hauteur du corps sans l’anse : 17–19 cm",
+        "Hauteur totale avec l’anse : 26–28 cm",
+        "Profondeur à la base : 8–10 cm",
+        "Hauteur de l’anse : 8–9 cmPetite pochette assortie :",
+        "Largeur : 12–13 cm",
+        "Hauteur : 8–9 cm",
+        "Profondeur : 2–3 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "04-1000006563",
+       "alt": "sac et pochette sur fond blanc",
+       "w": 1010,
+       "h": 1200,
+       "mw": 505,
+       "mh": 600
+      },
+      {
+       "f": "blanc-01-1000006562",
+       "alt": "sac et pochette légèrement de côté sur fond blanc",
+       "w": 1009,
+       "h": 1200,
+       "mw": 504,
+       "mh": 600
+      },
+      {
+       "f": "blanc-03-1000006561",
+       "alt": "sac et pochette de face sur fond blanc",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "blanc-02-1000006560",
+       "alt": "gros plan du sac et de la pochette avec détails des coutures et de l’anse",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      }
+     ]
+    },
+    {
+     "nom": "Verger",
+     "slug": "verger",
+     "couleur": "#98ba42",
+     "familles": [
+      "Vert"
+     ],
+     "epuise": false,
+     "description": "Une touche de fraîcheur : ses nuances de vert citron, de vert tendre et d’olive illuminent une tenue blanche, beige ou en denim. Des détails distinctifs : son rabat géométrique et ses bordures bordeaux soulignent joliment ses courbes. Un ensemble harmonieux : la pochette olive zippée complète le sac et garde vos petits essentiels réunis.",
+     "inclus": "Pochette assortie incluse.",
+     "details": [
+      {
+       "titre": "Dimensions du sac et de la pochette",
+       "lignes": [
+        "Largeur au plus large : 25–27 cm",
+        "Hauteur du corps sans l’anse : 17–19 cm",
+        "Hauteur totale avec l’anse : 26–28 cm",
+        "Profondeur à la base : 8–10 cm",
+        "Hauteur de l’anse : 8–9 cmPetite pochette assortie :",
+        "Largeur : 12–13 cm",
+        "Hauteur : 8–9 cm",
+        "Profondeur : 2–3 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "01-1000006567",
+       "alt": "sac et pochette sur fond blanc",
+       "w": 1011,
+       "h": 1200,
+       "mw": 505,
+       "mh": 600
+      },
+      {
+       "f": "blanc-02-1000006565",
+       "alt": "sac et pochette de face sur fond blanc",
+       "w": 1011,
+       "h": 1200,
+       "mw": 506,
+       "mh": 600
+      },
+      {
+       "f": "blanc-03-1000006566",
+       "alt": "sac et pochette légèrement de côté sur fond blanc",
+       "w": 1011,
+       "h": 1200,
+       "mw": 506,
+       "mh": 600
+      },
+      {
+       "f": "blanc-04-1000006564",
+       "alt": "gros plan du sac et de la pochette sur fond blanc",
+       "w": 1011,
+       "h": 1200,
+       "mw": 506,
+       "mh": 600
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mila",
+   "nom": "MILA",
+   "accroche": "LE CHARME DU GRAND FORMAT",
+   "prix": 22500,
+   "visible": true,
+   "ordre": 80,
+   "variantes": [
+    {
+     "nom": "Pistache",
+     "slug": "pistache",
+     "couleur": "#91b936",
+     "familles": [
+      "Vert"
+     ],
+     "epuise": false,
+     "description": "Une couleur qui réveille vos tenues : son vert lumineux apporte une touche fraîche à vos looks. Deux façons de le porter : poignées courtes à la main ou longues anses à l’épaule, selon vos envies. Une allure pleine de fantaisie : sa forme évasée, ses détails dorés et son bijou à pompons composent un ensemble original.",
+     "inclus": null,
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur en haut à l’ouverture : 40–44 cm",
+        "Largeur à la base : 25–28 cm",
+        "Hauteur du corps sans les grandes anses : 28–31 cm",
+        "Hauteur totale avec les grandes anses d’épaule : 50–54 cm",
+        "Profondeur à la base : 13–15 cm",
+        "Chute des anses d’épaule : 22–25 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "mila-pistache-blanc-01",
+       "alt": "vue de face sur fond blanc",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      },
+      {
+       "f": "mila-pistache-blanc-02",
+       "alt": "seconde vue de face sur fond blanc",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      },
+      {
+       "f": "mila-pistache-blanc-03",
+       "alt": "vue de côté sur fond blanc",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      },
+      {
+       "f": "mila-pistache-blanc-04",
+       "alt": "gros plan des poignées, des coutures et de la texture sur fond blanc",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      }
+     ]
+    },
+    {
+     "nom": "Big-black",
+     "slug": "big-black",
+     "couleur": "#202020",
+     "familles": [
+      "Noir"
+     ],
+     "epuise": false,
+     "description": "Deux portés au choix : poignées courtes pour la main, longues anses pour l’épaule. Un noir facile à porter : sa silhouette évasée et sa texture grainée accompagnent vos tenues de travail comme vos sorties. Le détail qui amuse : son accessoire à pompons noirs et blancs ajoute une touche de fantaisie à l’ensemble.",
+     "inclus": null,
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur en haut à l’ouverture : 40–44 cm",
+        "Largeur à la base : 25–28 cm",
+        "Hauteur du corps sans les grandes anses : 28–31 cm",
+        "Hauteur totale avec les grandes anses d’épaule : 50–54 cm",
+        "Profondeur à la base : 13–15 cm",
+        "Chute des anses d’épaule : 22–25 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "mila-big-black-blanc-01",
+       "alt": "vue de face sur fond blanc",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      },
+      {
+       "f": "mila-big-black-blanc-02",
+       "alt": "seconde vue de face sur fond blanc",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      },
+      {
+       "f": "mila-big-black-blanc-03",
+       "alt": "vue de côté sur fond blanc",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      },
+      {
+       "f": "mila-big-black-blanc-04",
+       "alt": "gros plan des poignées, de la texture et des détails dorés sur fond blanc",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      }
+     ]
+    },
+    {
+     "nom": "Sable",
+     "slug": "sable",
+     "couleur": "#96816b",
+     "familles": [
+      "Marron & beige"
+     ],
+     "epuise": false,
+     "description": "À la main ou à l’épaule : ses poignées courtes et ses longues anses s’adaptent à vos envies. Simple à assortir : son brun grisé et sa texture grainée complètent une tenue en denim, blanche ou crème. Une note de fantaisie : son accessoire à pompons anime sa silhouette évasée.",
+     "inclus": null,
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur à la base : 25–28 cm",
+        "Hauteur du corps sans les grandes anses : 28–31 cm",
+        "Hauteur totale avec les grandes anses d’épaule : 50–54 cm",
+        "Profondeur à la base : 13–15 cm",
+        "Chute des anses d’épaule : 22–25 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "mila-sable-blanc-01",
+       "alt": "vue de face sur fond blanc",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      },
+      {
+       "f": "mila-sable-blanc-02",
+       "alt": "seconde vue de face sur fond blanc",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      },
+      {
+       "f": "mila-sable-blanc-03",
+       "alt": "vue de côté sur fond blanc",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      },
+      {
+       "f": "mila-sable-blanc-04",
+       "alt": "gros plan des poignées, des coutures et des détails dorés sur fond blanc",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lya",
+   "nom": "LYA",
+   "accroche": "LE RABAT FLORAL",
+   "prix": 22500,
+   "visible": true,
+   "ordre": 90,
+   "variantes": [
+    {
+     "nom": "Sauge",
+     "slug": "sauge",
+     "couleur": "#79856a",
+     "familles": [
+      "Vert"
+     ],
+     "epuise": false,
+     "description": "Une couleur douce et originale : son vert sauge s’accorde avec du crème, du blanc ou du beige. Des détails qui attirent le regard : rabat floral, perles décoratives et pendentif cœur argenté apportent une touche romantique. Deux façons de le porter : à la main avec son anse courte ou en bandoulière grâce à sa sangle amovible.",
+     "inclus": "Bandoulière amovible incluse.",
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur en haut à l’ouverture : 27–29 cm",
+        "Hauteur du corps sans poignée : 17–19 cm",
+        "Hauteur totale avec poignée : 27–29 cm",
+        "Profondeur à la base : 8–10 cm",
+        "Hauteur de la poignée : 9–10 cm",
+        "Longueur de la bandoulière amovible : 110–120 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "lya-sauge-blanc-01",
+       "alt": "vue de face sur fond blanc",
+       "w": 1200,
+       "h": 884,
+       "mw": 600,
+       "mh": 442
+      },
+      {
+       "f": "lya-sauge-blanc-02",
+       "alt": "seconde vue de face sur fond blanc",
+       "w": 1200,
+       "h": 884,
+       "mw": 600,
+       "mh": 442
+      },
+      {
+       "f": "lya-sauge-blanc-03",
+       "alt": "gros plan du rabat floral, des perles et du fermoir sur fond blanc",
+       "w": 1200,
+       "h": 884,
+       "mw": 600,
+       "mh": 442
+      },
+      {
+       "f": "lya-sauge-blanc-04",
+       "alt": "vue de côté sur fond blanc",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      }
+     ]
+    },
+    {
+     "nom": "Beauty bleu",
+     "slug": "beauty-bleu",
+     "couleur": "#192d50",
+     "familles": [
+      "Bleu"
+     ],
+     "epuise": false,
+     "description": "Un charme romantique : son rabat à motif de dentelle et son nœud de perles décoratives donnent du relief à vos tenues. Une silhouette arrondie : sa forme demi-lune et son fermoir argenté apportent une touche habillée à vos sorties. Deux portés au choix : une anse courte pour la main et une bandoulière amovible pour varier les envies.",
+     "inclus": "Bandoulière amovible incluse.",
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur en haut à l’ouverture : 27–29 cm",
+        "Hauteur du corps sans poignée : 17–19 cm",
+        "Hauteur totale avec poignée : 27–29 cm",
+        "Profondeur à la base : 8–10 cm",
+        "Hauteur de la poignée : 9–10 cm",
+        "Longueur de la bandoulière amovible : 110–120 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "lya-beauty-bleu-blanc-01",
+       "alt": "vue de face sur fond blanc",
+       "w": 1200,
+       "h": 883,
+       "mw": 600,
+       "mh": 441
+      },
+      {
+       "f": "lya-beauty-bleu-blanc-02",
+       "alt": "seconde vue de face sur fond blanc",
+       "w": 1200,
+       "h": 882,
+       "mw": 600,
+       "mh": 441
+      },
+      {
+       "f": "lya-beauty-bleu-blanc-03",
+       "alt": "vue de côté sur fond blanc",
+       "w": 1200,
+       "h": 883,
+       "mw": 600,
+       "mh": 441
+      },
+      {
+       "f": "lya-beauty-bleu-blanc-04",
+       "alt": "gros plan de la dentelle, des perles et du fermoir",
+       "w": 1200,
+       "h": 882,
+       "mw": 600,
+       "mh": 441
+      }
+     ]
+    },
+    {
+     "nom": "Black cherry",
+     "slug": "black-cherry",
+     "couleur": "#191919",
+     "familles": [
+      "Noir"
+     ],
+     "epuise": false,
+     "description": "Un noir facile à assortir, une silhouette arrondie et un rabat aux motifs délicats : ce sac apporte du caractère à votre tenue. Son fermoir argenté et son bijou à perles ajoutent une touche féminine. À porter à la main ou en bandoulière, pour un rendez-vous comme pour une sortie.",
+     "inclus": "Bandoulière amovible incluse.",
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur en haut à l’ouverture : 27–29 cm",
+        "Hauteur du corps sans poignée : 17–19 cm",
+        "Hauteur totale avec poignée : 27–29 cm",
+        "Profondeur à la base : 8–10 cm",
+        "Hauteur de la poignée : 9–10 cm",
+        "Longueur de la bandoulière amovible : 110–120 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "lya-black-cherry-blanc-01",
+       "alt": "vue de face sur fond blanc",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      },
+      {
+       "f": "lya-black-cherry-blanc-02",
+       "alt": "seconde vue de face sur fond blanc",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      },
+      {
+       "f": "lya-black-cherry-blanc-03",
+       "alt": "vue de côté sur fond blanc",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      },
+      {
+       "f": "lya-black-cherry-blanc-04",
+       "alt": "gros plan de la fermeture et des perles",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "zelia",
+   "nom": "ZÉLIA",
+   "accroche": "L’ENSEMBLE COORDONNÉ",
+   "prix": 22500,
+   "visible": true,
+   "ordre": 100,
+   "variantes": [
+    {
+     "nom": "Ambré",
+     "slug": "ambre",
+     "couleur": "#ed721b",
+     "familles": [
+      "Orange"
+     ],
+     "epuise": false,
+     "description": "Une couleur qui illumine vos tenues : son orange vif apporte une touche audacieuse à un look simple. Une silhouette élégante : sa forme trapèze, sa façade texturée et son cadre métallique foncé créent un joli contraste. Un ensemble coordonné : portefeuille assorti et bandoulière amovible pour varier le porté.",
+     "inclus": "Portefeuille assorti et bandoulière amovible inclus.",
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur à la base : 32–35 cm",
+        "Largeur au niveau du fermoir en haut : 25–27 cm",
+        "Hauteur du corps sans poignée : 21–23 cm",
+        "Hauteur totale avec poignée : 33–36 cm",
+        "Profondeur à la base : 11–13 cm",
+        "Hauteur de la poignée : 12–13 cm"
+       ]
+      },
+      {
+       "titre": "Dimensions du portefeuille assorti",
+       "lignes": [
+        "Largeur : 19–20 cm",
+        "Hauteur : 10 cm",
+        "Épaisseur : 2,5 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "zelia-ambre-blanc-01",
+       "alt": "vue de face sur fond blanc",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "zelia-ambre-blanc-02",
+       "alt": "seconde vue de face sur fond blanc",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "zelia-ambre-blanc-03",
+       "alt": "vue de trois quarts sur fond blanc",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "zelia-ambre-blanc-04",
+       "alt": "gros plan du cadre métallique et de la matière",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      }
+     ]
+    },
+    {
+     "nom": "Green lemon",
+     "slug": "green-lemon",
+     "couleur": "linear-gradient(135deg,#dbe69b 50%,#b9cc19 50%)",
+     "familles": [
+      "Vert"
+     ],
+     "epuise": false,
+     "description": "Une touche lumineuse : son vert citron réveille une tenue blanche, beige ou en denim. Un contraste original : sa façade claire texturée et son cadre métallique foncé soulignent sa silhouette trapèze. Un ensemble harmonieux : portefeuille coordonné et bandoulière amovible pour varier entre porté main et épaule.",
+     "inclus": "Portefeuille coordonné et bandoulière amovible inclus.",
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur à la base : 32–35 cm",
+        "Largeur au niveau du fermoir en haut : 25–27 cm",
+        "Hauteur du corps sans poignée : 21–23 cm",
+        "Hauteur totale avec poignée : 33–36 cm",
+        "Profondeur à la base : 11–13 cm",
+        "Hauteur de la poignée : 12–13 cm"
+       ]
+      },
+      {
+       "titre": "Dimensions du portefeuille assorti",
+       "lignes": [
+        "Largeur : 19–20 cm",
+        "Hauteur : 10 cm",
+        "Épaisseur : 2,5 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "zelia-green-lemon-blanc-01",
+       "alt": "vue de face sur fond blanc",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "zelia-green-lemon-blanc-02",
+       "alt": "vue de trois quarts sur fond blanc",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "zelia-green-lemon-blanc-03",
+       "alt": "détail du fermoir et de la façade texturée",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      }
+     ]
+    },
+    {
+     "nom": "Ivoire",
+     "slug": "ivoire",
+     "couleur": "#eee2c7",
+     "familles": [
+      "Blanc & crème"
+     ],
+     "epuise": false,
+     "description": "Une teinte douce : son ivoire lumineux complète vos tenues beige, marron ou colorées. Une silhouette raffinée : sa forme trapèze, sa façade texturée et son cadre métallique foncé apportent une touche élégante à vos rendez-vous et sorties. Un duo coordonné : son portefeuille assorti accompagne le sac pour un ensemble harmonieux.",
+     "inclus": "Portefeuille assorti inclus.",
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur à la base : 32–35 cm",
+        "Largeur au niveau du fermoir en haut : 25–27 cm",
+        "Hauteur du corps sans poignée : 21–23 cm",
+        "Hauteur totale avec poignée : 33–36 cm",
+        "Profondeur à la base : 11–13 cm",
+        "Hauteur de la poignée : 12–13 cm"
+       ]
+      },
+      {
+       "titre": "Dimensions du portefeuille assorti",
+       "lignes": [
+        "Largeur : 19–20 cm",
+        "Hauteur : 10 cm",
+        "Épaisseur : 2,5 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "zelia-ivoire-blanc-01",
+       "alt": "vue de face avec son portefeuille sur fond blanc",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "zelia-ivoire-blanc-02",
+       "alt": "détail du fermoir et de la façade texturée",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kaya",
+   "nom": "KAYA",
+   "accroche": "LE DUO ASSORTI",
+   "prix": 22500,
+   "visible": true,
+   "ordre": 110,
+   "variantes": [
+    {
+     "nom": "Vanille",
+     "slug": "vanille",
+     "couleur": "#e6d7c3",
+     "familles": [
+      "Blanc & crème"
+     ],
+     "epuise": false,
+     "description": "Deux formats, deux envies : un grand sac pour vos journées et un mini assorti pour vos sorties. Une couleur facile à porter : ses nuances crème et beige s’accordent avec vos tenues sobres comme colorées. Des détails qui font la différence : anses arrondies, bandes structurées et touches dorées composent un duo élégant.",
+     "inclus": "Grand sac et mini sac assorti inclus.",
+     "details": [
+      {
+       "titre": "Dimensions du grand sac",
+       "lignes": [
+        "Largeur en haut : 38–42 cm",
+        "Largeur à la base : 33–36 cm",
+        "Hauteur du corps sans anses : 27–29 cm",
+        "Hauteur totale avec anses : 48–52 cm",
+        "Profondeur à la base : 13–15 cm",
+        "Hauteur de chute des anses : 20–22 cm, pour un porté épaule"
+       ]
+      },
+      {
+       "titre": "Dimensions du mini sac assorti",
+       "lignes": [
+        "Largeur à la base : 18–20 cm",
+        "Hauteur du corps : 13–14 cm",
+        "Profondeur : 7–8 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "kaya-vanille-blanc-01",
+       "alt": "vue de face du grand sac et du mini assorti",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "kaya-vanille-blanc-02",
+       "alt": "détail de la matière et des touches dorées",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "kaya-vanille-blanc-03",
+       "alt": "vue de face du duo assorti",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "kaya-vanille-blanc-04",
+       "alt": "vue de trois quarts du duo assorti",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      }
+     ]
+    },
+    {
+     "nom": "Black chic",
+     "slug": "black-chic",
+     "couleur": "#181818",
+     "familles": [
+      "Noir"
+     ],
+     "epuise": false,
+     "description": "Deux formats selon vos envies : un grand sac pour vos journées et un mini assorti pour vos sorties. Un noir facile à associer : il accompagne aussi bien un jean qu’une tenue habillée. Des détails élégants : texture grainée, anses arrondies et touches dorées donnent du relief à ses lignes sobres.",
+     "inclus": "Grand sac et mini sac assorti inclus.",
+     "details": [
+      {
+       "titre": "Dimensions du grand sac",
+       "lignes": [
+        "Largeur en haut : 38–42 cm",
+        "Largeur à la base : 33–36 cm",
+        "Hauteur du corps sans anses : 27–29 cm",
+        "Hauteur totale avec anses : 48–52 cm",
+        "Profondeur à la base : 13–15 cm",
+        "Hauteur de chute des anses : 20–22 cm, pour un porté épaule"
+       ]
+      },
+      {
+       "titre": "Dimensions du mini sac assorti",
+       "lignes": [
+        "Largeur à la base : 18–20 cm",
+        "Hauteur du corps : 13–14 cm",
+        "Profondeur : 7–8 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "kaya-black-chic-blanc-01",
+       "alt": "vue de face du grand sac et du mini assorti",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "kaya-black-chic-blanc-02",
+       "alt": "vue de trois quarts du duo assorti",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "kaya-black-chic-blanc-03",
+       "alt": "détail de la matière et des touches dorées",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      },
+      {
+       "f": "kaya-black-chic-blanc-04",
+       "alt": "vue de face du duo assorti",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "aura",
+   "nom": "AURA",
+   "accroche": "LE CONTRASTE AUDACIEUX",
+   "prix": 15500,
+   "visible": true,
+   "ordre": 120,
+   "variantes": [
+    {
+     "nom": "Nuit & Fuchsia",
+     "slug": "nuit-fuchsia",
+     "couleur": "linear-gradient(135deg,#203e61 50%,#e7469c 50%)",
+     "familles": [
+      "Bleu",
+      "Rose & violet"
+     ],
+     "epuise": false,
+     "description": "Un contraste audacieux : le bleu nuit et le rose fuchsia donnent du relief à vos tenues sobres. Une silhouette tout en courbes : son rabat arrondi apporte une touche douce et féminine. Un accent doré : son fermoir lumineux souligne l’élégance du duo de couleurs.",
+     "inclus": null,
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur au plus large : 21–23 cm",
+        "Hauteur du corps : 12–14 cm",
+        "Profondeur à la base : 5–7 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "aura-01",
+       "alt": "vue de face sur fond blanc",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      },
+      {
+       "f": "aura-02",
+       "alt": "vue de face sur fond blanc",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      },
+      {
+       "f": "aura-03",
+       "alt": "vue de trois quarts sur fond blanc",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      },
+      {
+       "f": "aura-04",
+       "alt": "détail du fermoir, des coutures et de la matière",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      }
+     ]
+    },
+    {
+     "nom": "Citron & Azur",
+     "slug": "citron-azur",
+     "couleur": "linear-gradient(135deg,#c1d223 50%,#a4bfd8 50%)",
+     "familles": [
+      "Vert",
+      "Bleu"
+     ],
+     "epuise": false,
+     "description": "Un duo pétillant : le vert citron et le bleu ciel réveillent une tenue sobre. Des courbes douces : son rabat arrondi dessine une silhouette harmonieuse. La touche dorée : son fermoir apporte une note chic à ses couleurs fraîches.",
+     "inclus": null,
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur au plus large : 21–23 cm",
+        "Hauteur du corps : 12–14 cm",
+        "Profondeur à la base : 5–7 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "aura-citron-azur-01",
+       "alt": "vue de face avec bandoulière assortie",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      },
+      {
+       "f": "aura-citron-azur-02",
+       "alt": "vue de trois quarts avec bandoulière assortie",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      },
+      {
+       "f": "aura-citron-azur-03",
+       "alt": "détail du fermoir, des coutures et de la matière",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      },
+      {
+       "f": "aura-citron-azur-04",
+       "alt": "vue de face",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      }
+     ]
+    },
+    {
+     "nom": "Tropical",
+     "slug": "tropical",
+     "couleur": "linear-gradient(135deg,#ef5429 50%,#d5ed25 50%)",
+     "familles": [
+      "Orange",
+      "Vert"
+     ],
+     "epuise": false,
+     "description": "Un duo de couleurs audacieux : l’orange et le vert citron réveillent une tenue sobre. Des courbes harmonieuses : son rabat arrondi et sa base contrastée dessinent une silhouette moderne. Une touche élégante : son fermoir aux accents dorés complète ce modèle plein de pep’s.",
+     "inclus": null,
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur au plus large : 21–23 cm",
+        "Hauteur du corps : 12–14 cm",
+        "Profondeur à la base : 5–7 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "aura-tropical-01",
+       "alt": "vue de face sur fond blanc",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      },
+      {
+       "f": "aura-tropical-02",
+       "alt": "vue de trois quarts sur fond blanc",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      },
+      {
+       "f": "aura-tropical-03",
+       "alt": "détail du fermoir, des coutures et de la matière",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      }
+     ]
+    },
+    {
+     "nom": "Caramel & Soleil",
+     "slug": "caramel-soleil",
+     "couleur": "linear-gradient(135deg,#a7652e 50%,#f5dc68 50%)",
+     "familles": [
+      "Marron & beige",
+      "Jaune"
+     ],
+     "epuise": false,
+     "description": "Un duo chaleureux : le caramel et le jaune illuminent une tenue beige, blanche ou en jean. Une silhouette douce : son rabat arrondi et sa bordure contrastée soulignent ses courbes. Le détail chic : son fermoir doré complète harmonieusement ses couleurs chaudes.",
+     "inclus": null,
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur au plus large : 21–23 cm",
+        "Hauteur du corps : 12–14 cm",
+        "Profondeur à la base : 5–7 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "aura-caramel-soleil-01",
+       "alt": "vue de face sur fond blanc",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      },
+      {
+       "f": "aura-caramel-soleil-02",
+       "alt": "vue de trois quarts sur fond blanc",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      },
+      {
+       "f": "aura-caramel-soleil-03",
+       "alt": "détail du fermoir, des coutures et de la matière",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      },
+      {
+       "f": "aura-caramel-soleil-04",
+       "alt": "vue de face",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      }
+     ]
+    },
+    {
+     "nom": "Ébène & Miel",
+     "slug": "ebene-miel",
+     "couleur": "linear-gradient(135deg,#202020 50%,#bf843c 50%)",
+     "familles": [
+      "Noir",
+      "Marron & beige"
+     ],
+     "epuise": false,
+     "description": "Un contraste facile à porter : le noir et le miel s’accordent avec vos tenues neutres comme avec un jean. Des lignes harmonieuses : son rabat arrondi et sa base bicolore apportent une touche originale. Un détail élégant : le fermoir doré illumine sa silhouette sobre.",
+     "inclus": null,
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur au plus large : 21–23 cm",
+        "Hauteur du corps : 12–14 cm",
+        "Profondeur à la base : 5–7 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "aura-ebene-miel-01",
+       "alt": "vue de face sur fond blanc",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      },
+      {
+       "f": "aura-ebene-miel-02",
+       "alt": "vue de trois quarts sur fond blanc",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      },
+      {
+       "f": "aura-ebene-miel-03",
+       "alt": "détail du fermoir, des coutures et de la matière",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      },
+      {
+       "f": "aura-ebene-miel-04",
+       "alt": "vue de face",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      }
+     ]
+    },
+    {
+     "nom": "Black & white",
+     "slug": "black-white",
+     "couleur": "linear-gradient(135deg,#151515 50%,#ffffff 50%)",
+     "familles": [
+      "Noir",
+      "Blanc & crème"
+     ],
+     "epuise": false,
+     "description": "Facile à associer : son duo noir et blanc accompagne aussi bien un jean qu’une tenue habillée. Des lignes douces : son rabat arrondi apporte une touche féminine à sa silhouette épurée. Une touche lumineuse : le fermoir doré souligne le contraste des deux couleurs.",
+     "inclus": null,
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur au plus large : 21–23 cm",
+        "Hauteur du corps : 12–14 cm",
+        "Profondeur à la base : 5–7 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "black-white-01",
+       "alt": "vue de face sur fond blanc",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      },
+      {
+       "f": "black-white-02",
+       "alt": "vue de face sur fond crème",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      },
+      {
+       "f": "black-white-03",
+       "alt": "vue de trois quarts sur fond blanc",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      },
+      {
+       "f": "black-white-04",
+       "alt": "détail du fermoir, des coutures et de la matière",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "elya",
+   "nom": "ÉLYA",
+   "accroche": "LE FERMOIR SCULPTURAL",
+   "prix": 22500,
+   "visible": true,
+   "ordre": 130,
+   "variantes": [
+    {
+     "nom": "Gris",
+     "slug": "gris",
+     "couleur": "linear-gradient(135deg,#717477 50%,#c2c3c4 50%)",
+     "familles": [
+      "Gris"
+     ],
+     "epuise": false,
+     "description": "Facile à assortir : ses nuances de gris accompagnent aussi bien vos tenues colorées que vos looks sobres. Sobre avec une touche précieuse : le fermoir doré sculptural relève une tenue simple. Des détails qui séduisent : rabat arrondi, surface lisse et base à l’aspect velouté pour une allure raffinée.",
+     "inclus": null,
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur totale : 26–28 cm",
+        "Hauteur du corps sans l’anse : 13–15 cm",
+        "Hauteur totale avec l’anse : 21–23 cm",
+        "Profondeur à la base : 8–10 cm",
+        "Hauteur sous la poignée : 8–9 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "elya-gris-01",
+       "alt": "vue de face sur fond blanc",
+       "w": 1200,
+       "h": 800,
+       "mw": 600,
+       "mh": 400
+      },
+      {
+       "f": "elya-gris-02",
+       "alt": "vue de trois quarts sur fond blanc",
+       "w": 1200,
+       "h": 800,
+       "mw": 600,
+       "mh": 400
+      },
+      {
+       "f": "elya-gris-03",
+       "alt": "détail du fermoir, des coutures et de la matière",
+       "w": 1200,
+       "h": 800,
+       "mw": 600,
+       "mh": 400
+      },
+      {
+       "f": "elya-gris-04",
+       "alt": "vue de face",
+       "w": 1200,
+       "h": 800,
+       "mw": 600,
+       "mh": 400
+      }
+     ]
+    },
+    {
+     "nom": "Lagon",
+     "slug": "lagon",
+     "couleur": "linear-gradient(135deg,#167f86 50%,#9ed4d4 50%)",
+     "familles": [
+      "Bleu"
+     ],
+     "epuise": false,
+     "description": "Une touche de fraîcheur : ses deux nuances de turquoise illuminent une tenue blanche, beige ou en denim. Une finition bijou : le fermoir doré devient le point fort de votre look. Une élégance tout en douceur : lignes arrondies et contraste de textures, pour accompagner vos déjeuners comme vos sorties habillées.",
+     "inclus": null,
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur totale : 26–28 cm",
+        "Hauteur du corps sans l’anse : 13–15 cm",
+        "Hauteur totale avec l’anse : 21–23 cm",
+        "Profondeur à la base : 8–10 cm",
+        "Hauteur sous la poignée : 8–9 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "elya-lagon-01",
+       "alt": "vue de face sur fond blanc",
+       "w": 1200,
+       "h": 800,
+       "mw": 600,
+       "mh": 400
+      },
+      {
+       "f": "elya-lagon-02",
+       "alt": "vue de trois quarts sur fond blanc",
+       "w": 1200,
+       "h": 800,
+       "mw": 600,
+       "mh": 400
+      },
+      {
+       "f": "elya-lagon-03",
+       "alt": "détail du fermoir, des coutures et de la matière sur fond blanc",
+       "w": 1200,
+       "h": 800,
+       "mw": 600,
+       "mh": 400
+      },
+      {
+       "f": "elya-lagon-04",
+       "alt": "détail du fermoir sur fond crème",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      }
+     ]
+    },
+    {
+     "nom": "Ambré",
+     "slug": "ambre",
+     "couleur": "linear-gradient(135deg,#ff851e 50%,#b9521e 50%)",
+     "familles": [
+      "Orange",
+      "Marron & beige"
+     ],
+     "epuise": false,
+     "description": "Réveille une tenue sobre : son orange lumineux sublime le blanc, le beige ou le denim. Un détail qui fait la différence : son fermoir doré sculptural habille le sac comme un bijou. Deux textures, une allure raffinée : le rabat lisse et la base à l’aspect velouté apportent du relief à votre look.",
+     "inclus": null,
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur totale : 26–28 cm",
+        "Hauteur du corps sans l’anse : 13–15 cm",
+        "Hauteur totale avec l’anse : 21–23 cm",
+        "Profondeur à la base : 8–10 cm",
+        "Hauteur sous la poignée : 8–9 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "elya-ambre-01",
+       "alt": "vue de face sur fond blanc",
+       "w": 1200,
+       "h": 800,
+       "mw": 600,
+       "mh": 400
+      },
+      {
+       "f": "elya-ambre-02",
+       "alt": "vue de trois quarts sur fond blanc",
+       "w": 1200,
+       "h": 800,
+       "mw": 600,
+       "mh": 400
+      },
+      {
+       "f": "elya-ambre-03",
+       "alt": "détail du fermoir, des coutures et de la matière",
+       "w": 1200,
+       "h": 1097,
+       "mw": 600,
+       "mh": 548
+      },
+      {
+       "f": "elya-ambre-04",
+       "alt": "autre vue de face sur fond blanc",
+       "w": 1200,
+       "h": 1200,
+       "mw": 600,
+       "mh": 600
+      }
+     ]
+    },
+    {
+     "nom": "Caramel",
+     "slug": "caramel",
+     "couleur": "linear-gradient(135deg,#915331 50%,#c37d35 50%)",
+     "familles": [
+      "Marron & beige"
+     ],
+     "epuise": false,
+     "description": "Une teinte chaleureuse facile à porter, avec du denim, du blanc ou des tons crème. Un contraste de textures qui attire l’œil, entre le rabat lisse et le bas à l’aspect velouté. Du jean à la robe habillée, son fermoir doré apporte la touche élégante qui complète votre tenue.",
+     "inclus": null,
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur totale : 26–28 cm",
+        "Hauteur du corps sans l’anse : 13–15 cm",
+        "Hauteur totale avec l’anse : 21–23 cm",
+        "Profondeur à la base : 8–10 cm",
+        "Hauteur sous la poignée : 8–9 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "elya-caramel-01",
+       "alt": "vue de face sur fond blanc",
+       "w": 1200,
+       "h": 800,
+       "mw": 600,
+       "mh": 400
+      },
+      {
+       "f": "elya-caramel-02",
+       "alt": "vue de trois quarts sur fond blanc",
+       "w": 1200,
+       "h": 800,
+       "mw": 600,
+       "mh": 400
+      },
+      {
+       "f": "elya-caramel-03",
+       "alt": "détail du fermoir, des coutures et de la matière sur fond crème",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      },
+      {
+       "f": "elya-caramel-04",
+       "alt": "autre vue de face sur fond blanc",
+       "w": 1200,
+       "h": 800,
+       "mw": 600,
+       "mh": 400
+      }
+     ]
+    },
+    {
+     "nom": "Bleu nuit",
+     "slug": "bleu-nuit",
+     "couleur": "#17223b",
+     "familles": [
+      "Bleu"
+     ],
+     "epuise": false,
+     "description": "Un fermoir doré comme un bijou, pour habiller une tenue sans multiplier les accessoires. Un bleu nuit facile à associer, plus doux que le noir avec du blanc, du beige ou du denim. Une silhouette allongée aux courbes élégantes, pour vos dîners et sorties habillées.",
+     "inclus": null,
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur totale : 26–28 cm",
+        "Hauteur du corps sans l’anse : 13–15 cm",
+        "Hauteur totale avec l’anse : 21–23 cm",
+        "Profondeur à la base : 8–10 cm",
+        "Hauteur sous la poignée : 8–9 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "elya-bleu-nuit-01",
+       "alt": "vue de face sur fond blanc",
+       "w": 1200,
+       "h": 800,
+       "mw": 600,
+       "mh": 400
+      },
+      {
+       "f": "elya-bleu-nuit-02",
+       "alt": "vue de trois quarts sur fond blanc",
+       "w": 1200,
+       "h": 800,
+       "mw": 600,
+       "mh": 400
+      },
+      {
+       "f": "elya-bleu-nuit-03",
+       "alt": "gros plan du fermoir doré, des coutures et de la matière",
+       "w": 1200,
+       "h": 800,
+       "mw": 600,
+       "mh": 400
+      },
+      {
+       "f": "elya-bleu-nuit-04",
+       "alt": "autre vue de face sur fond blanc",
+       "w": 1200,
+       "h": 800,
+       "mw": 600,
+       "mh": 400
+      }
+     ]
+    },
+    {
+     "nom": "Onyx",
+     "slug": "onyx",
+     "couleur": "#141414",
+     "familles": [
+      "Noir"
+     ],
+     "epuise": false,
+     "description": "Un noir facile à porter, avec du denim, du blanc ou une tenue habillée. Un fermoir doré comme un bijou, pour apporter une touche élégante à votre look. Une silhouette structurée aux courbes douces, à porter à la main ou en bandoulière selon vos envies.",
+     "inclus": null,
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur totale : 26–28 cm",
+        "Hauteur du corps sans l’anse : 13–15 cm",
+        "Hauteur totale avec l’anse : 21–23 cm",
+        "Profondeur à la base : 8–10 cm",
+        "Hauteur sous la poignée : 8–9 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "elya-onyx-01",
+       "alt": "vue de face sur fond blanc avec bandoulière",
+       "w": 1200,
+       "h": 1097,
+       "mw": 600,
+       "mh": 548
+      },
+      {
+       "f": "elya-onyx-02",
+       "alt": "autre vue de face sur fond blanc avec bandoulière",
+       "w": 1200,
+       "h": 1097,
+       "mw": 600,
+       "mh": 548
+      },
+      {
+       "f": "elya-onyx-03",
+       "alt": "gros plan du fermoir doré, des coutures et de la matière",
+       "w": 1200,
+       "h": 1097,
+       "mw": 600,
+       "mh": 548
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nelia",
+   "nom": "NÉLIA",
+   "accroche": "LA COULEUR STRUCTURÉE",
+   "prix": 20000,
+   "visible": true,
+   "ordre": 140,
+   "variantes": [
+    {
+     "nom": "Orchidée",
+     "slug": "orchidee",
+     "couleur": "#733588",
+     "familles": [
+      "Rose & violet"
+     ],
+     "epuise": false,
+     "description": "Réveillez une tenue simple avec son association de violet, de lilas et de camel. Apportez une touche soignée à votre allure grâce à sa silhouette structurée et son fermoir doré. Du rendez-vous au dîner, un modèle qui apporte de la couleur tout en restant élégant.",
+     "inclus": null,
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur à la base : 25–28 cm",
+        "Hauteur du corps (sans l’anse) : 17–19 cm",
+        "Hauteur totale (avec l’anse) : 27–30 cm",
+        "Profondeur à la base : 8–10 cm",
+        "Hauteur de l’anse (espace sous l’anse) : 10–11 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "nelia-orchidee-01",
+       "alt": "vue de face sur fond blanc",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      },
+      {
+       "f": "nelia-orchidee-02",
+       "alt": "vue légèrement de côté sur fond blanc",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      },
+      {
+       "f": "nelia-orchidee-03",
+       "alt": "gros plan du fermoir, des coutures et de la matière",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      },
+      {
+       "f": "nelia-orchidee-04",
+       "alt": "autre vue de face sur fond blanc",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      }
+     ]
+    },
+    {
+     "nom": "Vert pomme",
+     "slug": "vert-pomme",
+     "couleur": "#a6ce23",
+     "familles": [
+      "Vert"
+     ],
+     "epuise": false,
+     "description": "Une teinte vert pomme / lime audacieuse qui apporte immédiatement de la fraîcheur, du peps et une touche de modernité à n’importe quelle tenue neutre ou sobre.",
+     "inclus": null,
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur à la base : 25–28 cm",
+        "Hauteur du corps (sans l’anse) : 17–19 cm",
+        "Hauteur totale (avec l’anse) : 27–30 cm",
+        "Profondeur à la base : 8–10 cm",
+        "Hauteur de l’anse (espace sous l’anse) : 10–11 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "nelia-vert-pomme-01",
+       "alt": "vue de face sur fond blanc",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      },
+      {
+       "f": "nelia-vert-pomme-02",
+       "alt": "vue légèrement de côté sur fond blanc",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      },
+      {
+       "f": "nelia-vert-pomme-03",
+       "alt": "gros plan du fermoir, des coutures et de la matière",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      },
+      {
+       "f": "nelia-vert-pomme-04",
+       "alt": "autre vue de face sur fond blanc",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      }
+     ]
+    },
+    {
+     "nom": "Azur",
+     "slug": "azur",
+     "couleur": "#1262cf",
+     "familles": [
+      "Bleu"
+     ],
+     "epuise": false,
+     "description": "Réveillez vos tenues sobres avec son contraste de bleu intense, de bleu ciel et de camel. Soignez votre allure grâce à sa silhouette structurée et son fermoir doré. Associez-le facilement à une chemise blanche, un jean ou une tenue beige.",
+     "inclus": null,
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur à la base : 25–28 cm",
+        "Hauteur du corps (sans l’anse) : 17–19 cm",
+        "Hauteur totale (avec l’anse) : 27–30 cm",
+        "Profondeur à la base : 8–10 cm",
+        "Hauteur de l’anse (espace sous l’anse) : 10–11 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "nelia-azur-01",
+       "alt": "vue de face sur fond blanc",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      },
+      {
+       "f": "nelia-azur-02",
+       "alt": "vue légèrement de côté sur fond blanc",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      },
+      {
+       "f": "nelia-azur-03",
+       "alt": "gros plan du fermoir, des coutures et de la matière",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      },
+      {
+       "f": "nelia-azur-04",
+       "alt": "autre vue de face sur fond blanc",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      }
+     ]
+    },
+    {
+     "nom": "Écrin",
+     "slug": "ecrin",
+     "couleur": "#f4f2ed",
+     "familles": [
+      "Blanc & crème"
+     ],
+     "epuise": false,
+     "description": "Composez une tenue chic facilement : son blanc, noir et camel s’accordent avec de nombreuses couleurs. Habillez vos tenues les plus simples avec sa bande camel et son fermoir doré. Du bureau au déjeuner entre amies, sa silhouette structurée apporte une allure soignée.",
+     "inclus": null,
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur à la base : 25–28 cm",
+        "Hauteur du corps (sans l’anse) : 17–19 cm",
+        "Hauteur totale (avec l’anse) : 27–30 cm",
+        "Profondeur à la base : 8–10 cm",
+        "Hauteur de l’anse (espace sous l’anse) : 10–11 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "nelia-ecrin-01",
+       "alt": "vue de face sur fond blanc",
+       "w": 1155,
+       "h": 1200,
+       "mw": 577,
+       "mh": 600
+      },
+      {
+       "f": "nelia-ecrin-02",
+       "alt": "vue légèrement de côté sur fond blanc",
+       "w": 1154,
+       "h": 1200,
+       "mw": 577,
+       "mh": 600
+      },
+      {
+       "f": "nelia-ecrin-03",
+       "alt": "gros plan du fermoir, des coutures et de la matière",
+       "w": 1154,
+       "h": 1200,
+       "mw": 577,
+       "mh": 600
+      },
+      {
+       "f": "nelia-ecrin-04",
+       "alt": "autre vue de face sur fond blanc",
+       "w": 1154,
+       "h": 1200,
+       "mw": 577,
+       "mh": 600
+      }
+     ]
+    },
+    {
+     "nom": "Cerise",
+     "slug": "cerise",
+     "couleur": "#c51d2a",
+     "familles": [
+      "Rouge & bordeaux"
+     ],
+     "epuise": false,
+     "description": "Faites du sac la pièce forte de votre tenue : son rouge se porte avec du blanc, du beige ou du noir. Une touche féminine singulière, avec son rabat rose pâle contrasté par le camel. Pour vos sorties habillées, sa poignée arrondie et son fermoir doré complètent une allure élégante.",
+     "inclus": null,
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur à la base : 25–28 cm",
+        "Hauteur du corps (sans l’anse) : 17–19 cm",
+        "Hauteur totale (avec l’anse) : 27–30 cm",
+        "Profondeur à la base : 8–10 cm",
+        "Hauteur de l’anse (espace sous l’anse) : 10–11 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "nelia-cerise-01",
+       "alt": "vue de face sur fond blanc",
+       "w": 1145,
+       "h": 1200,
+       "mw": 572,
+       "mh": 600
+      },
+      {
+       "f": "nelia-cerise-02",
+       "alt": "vue légèrement de côté sur fond blanc",
+       "w": 1145,
+       "h": 1200,
+       "mw": 572,
+       "mh": 600
+      },
+      {
+       "f": "nelia-cerise-03",
+       "alt": "autre vue de face sur fond blanc",
+       "w": 1145,
+       "h": 1200,
+       "mw": 572,
+       "mh": 600
+      },
+      {
+       "f": "nelia-cerise-04",
+       "alt": "gros plan du fermoir, des coutures et de la matière",
+       "w": 1145,
+       "h": 1200,
+       "mw": 572,
+       "mh": 600
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "heritage",
+   "nom": "HÉRITAGE",
+   "accroche": "LA SILHOUETTE STRUCTURÉE",
+   "prix": 22500,
+   "visible": true,
+   "ordre": 150,
+   "variantes": [
+    {
+     "nom": "Soleil",
+     "slug": "soleil",
+     "couleur": "#f5cc13",
+     "familles": [
+      "Jaune"
+     ],
+     "epuise": false,
+     "description": "Transforme une tenue simple : son jaune éclatant suffit à réveiller un jean et une chemise blanche. Associe audace et élégance : une couleur vive dans une silhouette structurée aux lignes arrondies. Se distingue jusque dans les détails : bordures bordeaux et fermoir argenté créent un contraste original.",
+     "inclus": null,
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur à la base : 27–30 cm",
+        "Hauteur du corps (sans la poignée) : 18–20 cm",
+        "Hauteur totale (avec la poignée) : 25–27 cm",
+        "Profondeur à la base : 10–12 cm",
+        "Hauteur de la poignée (espace intérieur) : 7–8 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "heritage-soleil-01",
+       "alt": "vue de face sur fond blanc",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      },
+      {
+       "f": "heritage-soleil-02",
+       "alt": "vue légèrement de côté sur fond blanc",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      },
+      {
+       "f": "heritage-soleil-03",
+       "alt": "gros plan du fermoir argenté, des coutures et de la matière",
+       "w": 900,
+       "h": 1200,
+       "mw": 450,
+       "mh": 600
+      }
+     ]
+    },
+    {
+     "nom": "Pistache",
+     "slug": "pistache",
+     "couleur": "#8baa53",
+     "familles": [
+      "Vert"
+     ],
+     "epuise": false,
+     "description": "Un look frais sans effort : son vert lumineux rehausse une tenue crème, blanche ou en denim. Une silhouette affirmée : sa forme structurée apporte une allure soignée, même avec une tenue simple. Des contrastes subtils : bordures bordeaux et fermoir argenté soulignent son originalité.",
+     "inclus": null,
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur à la base : 27–30 cm",
+        "Hauteur du corps (sans la poignée) : 18–20 cm",
+        "Hauteur totale (avec la poignée) : 25–27 cm",
+        "Profondeur à la base : 10–12 cm",
+        "Hauteur de la poignée (espace intérieur) : 7–8 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "heritage-pistache-01",
+       "alt": "vue de face sur fond blanc",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      },
+      {
+       "f": "heritage-pistache-02",
+       "alt": "vue légèrement de côté sur fond blanc",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      },
+      {
+       "f": "heritage-pistache-03",
+       "alt": "gros plan du fermoir argenté, des coutures et de la matière",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      },
+      {
+       "f": "heritage-pistache-04",
+       "alt": "autre vue de face sur fond blanc",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      }
+     ]
+    },
+    {
+     "nom": "Bordeaux",
+     "slug": "bordeaux",
+     "couleur": "#871d2c",
+     "familles": [
+      "Rouge & bordeaux"
+     ],
+     "epuise": false,
+     "description": "Sa couleur rouge intense et sa structure rigide apportent immédiatement une touche de caractère et de sophistication à votre silhouette. Son fermoir façon cadenas et ses détails métalliques dorés subliment le sac avec une vraie note d’élégance.",
+     "inclus": null,
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur à la base : 27–30 cm",
+        "Hauteur du corps (sans la poignée) : 18–20 cm",
+        "Hauteur totale (avec la poignée) : 25–27 cm",
+        "Profondeur à la base : 10–12 cm",
+        "Hauteur de la poignée (espace intérieur) : 7–8 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "heritage-bordeaux-01",
+       "alt": "HÉRITAGE Bordeaux — vue de face sur fond blanc",
+       "w": 1200,
+       "h": 800,
+       "mw": 600,
+       "mh": 400
+      },
+      {
+       "f": "heritage-bordeaux-02",
+       "alt": "HÉRITAGE Bordeaux — vue de côté sur fond blanc",
+       "w": 1200,
+       "h": 800,
+       "mw": 600,
+       "mh": 400
+      },
+      {
+       "f": "heritage-bordeaux-03",
+       "alt": "HÉRITAGE Bordeaux — gros plan du fermoir doré, des coutures et de la matière",
+       "w": 1200,
+       "h": 800,
+       "mw": 600,
+       "mh": 400
+      },
+      {
+       "f": "heritage-bordeaux-04",
+       "alt": "HÉRITAGE Bordeaux — seconde vue de face sur fond blanc",
+       "w": 1200,
+       "h": 800,
+       "mw": 600,
+       "mh": 400
+      }
+     ]
+    },
+    {
+     "nom": "Cobalt",
+     "slug": "cobalt",
+     "couleur": "#1756d4",
+     "familles": [
+      "Bleu"
+     ],
+     "epuise": false,
+     "description": "Une pièce forte pour vos tenues sobres : son bleu intense fait ressortir un ensemble blanc, beige ou noir. Une allure chic au quotidien : sa silhouette structurée et sa poignée arrondie habillent aussi bien un jean qu’une robe. Un contraste original : les bordures bordeaux et le fermoir argenté soulignent ses lignes.",
+     "inclus": null,
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur à la base : 27–30 cm",
+        "Hauteur du corps (sans la poignée) : 18–20 cm",
+        "Hauteur totale (avec la poignée) : 25–27 cm",
+        "Profondeur à la base : 10–12 cm",
+        "Hauteur de la poignée (espace intérieur) : 7–8 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "heritage-cobalt-01",
+       "alt": "HÉRITAGE Cobalt — vue de face sur fond blanc",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      },
+      {
+       "f": "heritage-cobalt-02",
+       "alt": "HÉRITAGE Cobalt — vue de côté sur fond blanc",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      },
+      {
+       "f": "heritage-cobalt-03",
+       "alt": "HÉRITAGE Cobalt — gros plan du fermoir argenté, des coutures et de la matière",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      },
+      {
+       "f": "heritage-cobalt-04",
+       "alt": "HÉRITAGE Cobalt — seconde vue de face sur fond blanc",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      }
+     ]
+    },
+    {
+     "nom": "Fuchsia",
+     "slug": "fuchsia",
+     "couleur": "#e94395",
+     "familles": [
+      "Rose & violet"
+     ],
+     "epuise": false,
+     "description": "Un rose qui se remarque : il apporte une touche vive à vos tenues blanches, noires ou en denim. Une féminité affirmée : sa couleur éclatante rencontre une forme structurée, pour un look audacieux et soigné. Élégant jusque dans les détails : poignée arrondie et fermoir argenté complètent sa silhouette sans la surcharger.",
+     "inclus": null,
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur à la base : 27–30 cm",
+        "Hauteur du corps (sans la poignée) : 18–20 cm",
+        "Hauteur totale (avec la poignée) : 25–27 cm",
+        "Profondeur à la base : 10–12 cm",
+        "Hauteur de la poignée (espace intérieur) : 7–8 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "heritage-fuchsia-01",
+       "alt": "HÉRITAGE Fuchsia — vue de face sur fond blanc",
+       "w": 1200,
+       "h": 800,
+       "mw": 600,
+       "mh": 400
+      },
+      {
+       "f": "heritage-fuchsia-02",
+       "alt": "HÉRITAGE Fuchsia — vue de côté sur fond blanc",
+       "w": 1200,
+       "h": 800,
+       "mw": 600,
+       "mh": 400
+      },
+      {
+       "f": "heritage-fuchsia-03",
+       "alt": "HÉRITAGE Fuchsia — gros plan du fermoir argenté, des coutures et de la matière",
+       "w": 1200,
+       "h": 800,
+       "mw": 600,
+       "mh": 400
+      },
+      {
+       "f": "heritage-fuchsia-04",
+       "alt": "HÉRITAGE Fuchsia — seconde vue de face sur fond blanc",
+       "w": 1200,
+       "h": 800,
+       "mw": 600,
+       "mh": 400
+      }
+     ]
+    },
+    {
+     "nom": "Cognac",
+     "slug": "cognac",
+     "couleur": "#b9642d",
+     "familles": [
+      "Marron & beige"
+     ],
+     "epuise": false,
+     "description": "Simplifie vos associations : sa teinte chaleureuse accompagne le denim, le crème, le noir et le kaki. Habille vos essentiels : sa forme structurée apporte une touche soignée à une chemise comme à une robe. Une élégance discrète : poignée bordeaux et fermoir argenté ajoutent du contraste sans surcharger votre look.",
+     "inclus": null,
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur à la base : 27–30 cm",
+        "Hauteur du corps (sans la poignée) : 18–20 cm",
+        "Hauteur totale (avec la poignée) : 25–27 cm",
+        "Profondeur à la base : 10–12 cm",
+        "Hauteur de la poignée (espace intérieur) : 7–8 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "heritage-cognac-01",
+       "alt": "vue de face sur fond blanc",
+       "w": 1200,
+       "h": 1000,
+       "mw": 600,
+       "mh": 500
+      },
+      {
+       "f": "heritage-cognac-02",
+       "alt": "vue légèrement de côté sur fond blanc",
+       "w": 1200,
+       "h": 1000,
+       "mw": 600,
+       "mh": 500
+      },
+      {
+       "f": "heritage-cognac-03",
+       "alt": "gros plan du fermoir argenté, des coutures et de la matière",
+       "w": 1200,
+       "h": 1000,
+       "mw": 600,
+       "mh": 500
+      },
+      {
+       "f": "heritage-cognac-04",
+       "alt": "autre vue de face sur fond blanc",
+       "w": 1200,
+       "h": 1000,
+       "mw": 600,
+       "mh": 500
+      }
+     ]
+    },
+    {
+     "nom": "Blanc",
+     "slug": "blanc",
+     "couleur": "#ffffff",
+     "familles": [
+      "Blanc & crème"
+     ],
+     "epuise": false,
+     "description": "Un blanc immaculé sublimé par des liserés rouges audacieux. Son fermoir métallique argenté souligne sa silhouette structurée, tandis que son cuir lisse et ses finitions soignées complètent son allure élégante.",
+     "inclus": null,
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur à la base : 27–30 cm",
+        "Hauteur du corps (sans la poignée) : 18–20 cm",
+        "Hauteur totale (avec la poignée) : 25–27 cm",
+        "Profondeur à la base : 10–12 cm",
+        "Hauteur de la poignée (espace intérieur) : 7–8 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "heritage-blanc-01",
+       "alt": "vue de face sur fond blanc",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      },
+      {
+       "f": "heritage-blanc-02",
+       "alt": "gros plan du fermoir argenté, des coutures et de la matière",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      },
+      {
+       "f": "heritage-blanc-03",
+       "alt": "vue légèrement de côté sur fond blanc",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      },
+      {
+       "f": "heritage-blanc-04",
+       "alt": "autre vue de face sur fond blanc",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      }
+     ]
+    },
+    {
+     "nom": "Onyx",
+     "slug": "onyx",
+     "couleur": "#171717",
+     "familles": [
+      "Noir"
+     ],
+     "epuise": false,
+     "description": "Facile à porter et à reporter : son noir s’accorde à vos tenues, du bureau aux sorties. Une présence élégante : sa forme structurée et sa poignée arrondie donnent une allure soignée. Le détail qui retient le regard : son fermoir argenté allongé se détache sur le noir pour une finition raffinée.",
+     "inclus": null,
+     "details": [
+      {
+       "titre": "Dimensions du sac",
+       "lignes": [
+        "Largeur à la base : 27–30 cm",
+        "Hauteur du corps (sans la poignée) : 18–20 cm",
+        "Hauteur totale (avec la poignée) : 25–27 cm",
+        "Profondeur à la base : 10–12 cm",
+        "Hauteur de la poignée (espace intérieur) : 7–8 cm"
+       ]
+      }
+     ],
+     "images": [
+      {
+       "f": "heritage-onyx-01",
+       "alt": "vue de face sur fond blanc",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      },
+      {
+       "f": "heritage-onyx-02",
+       "alt": "vue légèrement de côté sur fond blanc",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      },
+      {
+       "f": "heritage-onyx-03",
+       "alt": "gros plan du fermoir argenté, des coutures et de la matière",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      },
+      {
+       "f": "heritage-onyx-04",
+       "alt": "autre vue de face sur fond blanc",
+       "w": 1200,
+       "h": 900,
+       "mw": 600,
+       "mh": 450
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "note": "Catalogue de départ. Une fois Firebase configuré, les sacs sont gérés dans l'admin (Firestore) ; ce fichier sert alors de secours et de source pour le bouton d'import.",
+ "avis": []
+}

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NUB DI — Administration</title>
+<meta name="author" content="SJRAFOB">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#28231f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../assets/img/icones/admin-192.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/img/icones/admin-apple-touch.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NUB DI Admin">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header class="barre">
+  <img class="logo-mono" src="../assets/img/logo-entete-clair.png" alt="" width="107" height="96"><div class="barre-titre"><span class="logo">NUB DI</span><span class="sous">Administration</span></div>
+  <span class="badge-demo" id="badge-demo" hidden>Démo</span>
+  <button type="button" class="btn-lien" id="deconnexion" hidden>Déconnexion</button>
+</header>
+<p class="bandeau-demo" id="bandeau-demo" role="status" hidden>Mode démo : rien n’est enregistré sur le site. Les changements restent dans ce navigateur.</p>
+
+<main id="app" aria-live="polite">
+  <p class="chargement">Chargement…</p>
+</main>
+
+<div class="occupe" id="occupe" hidden><div class="roue" aria-hidden="true"></div><p id="occupe-texte">Un instant…</p></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<noscript><p class="chargement">L’administration a besoin de JavaScript.</p></noscript>
+<p class="credit-admin">Réalisé par <a href="https://sjrafob.github.io" target="_blank" rel="noopener">SJRAFOB</a></p>
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/config-firebase.js"></script>
+<script type="module" src="admin.js"></script>
+</body>
+</html>

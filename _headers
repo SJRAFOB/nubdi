@@ -1,0 +1,16 @@
+# En-têtes de sécurité (Netlify / Cloudflare Pages). Firebase Hosting utilise firebase.json, Apache utilise .htaccess.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-U3A/5cgfTwu6o2h/taqY46JVt89Yies55y0HnbTU9Ow=' 'sha256-bqONCVYLWFmDssQqJQrJa4z6QUm5/jaOg7gDAM8jgBQ=' https://connect.facebook.net https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://res.cloudinary.com https://www.facebook.com; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://www.gstatic.com https://api.cloudinary.com https://res.cloudinary.com https://connect.facebook.net https://www.facebook.com; frame-src https://*.firebaseapp.com https://www.facebook.com; font-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+
+/admin/*
+  X-Robots-Tag: noindex
+
+/sw.js
+  Cache-Control: no-cache
+/admin/sw.js
+  Cache-Control: no-cache
