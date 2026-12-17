@@ -260,7 +260,9 @@
   var prix = Object.keys(L.frais).map(function (k) { return Number(L.frais[k]) || 0; });
   var pMin = Math.min.apply(null, prix), pMax = Math.max.apply(null, prix);
   function fcfa(n) { return n.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ') + ' FCFA'; }
-  var apres = pMin === pMax ? fcfa(pMin) : fcfa(pMin) + ' ou ' + fcfa(pMax) + ' selon la commune';
+  var paliers = prix.filter(function (p, i) { return prix.indexOf(p) === i; }).sort(function (a, b) { return a - b; });
+  function chiffre(n) { return n.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' '); }
+  var apres = paliers.length < 2 ? fcfa(pMin) : paliers.slice(0, -1).map(chiffre).join(', ') + ' ou ' + fcfa(paliers[paliers.length - 1]) + ' selon la commune';
   var tarifs = 'Livraison : ' + apres;
   N.livraison = {
     reste: reste,
