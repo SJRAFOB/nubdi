@@ -60,6 +60,7 @@
     $('[data-fil-nom]').textContent = nom;
     $('#accroche').textContent = s.accroche || '';
     $('#nom-sac').textContent = s.nom;
+    var bdg = $('#badge-sac'); if (bdg) { var tousEpuises = s.variantes.every(function (v) { return N.epuise(s, v.nom); }); bdg.textContent = tousEpuises ? 'Épuisé' : (s.badge || ''); bdg.hidden = !bdg.textContent; }
     $('#prix').textContent = N.argent(s.prix);
     $('#texte-commande').prepend(TEXTE_COMMANDE + ' ');
     var nuancier = $('.nuancier'); nuancier.replaceChildren();

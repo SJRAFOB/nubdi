@@ -608,3 +608,6 @@ dialog.zoom button:focus-visible{outline:2px solid var(--or);outline-offset:2px}
 .avis figcaption{margin-top:14px;font-size:14px;color:var(--encre-douce);line-height:1.6}
 .avis figcaption strong{color:var(--encre);font-weight:600}
 .avis figcaption a{color:var(--or-fonce);text-underline-offset:3px}
+
+/* Étiquette sur la fiche sac (Nouveau, Épuisé) */
+.fiche-badge{display:inline-block;margin:0 0 10px;background:var(--cacao);color:#fff;font-size:10px;letter-spacing:1.4px;text-transform:uppercase;padding:6px 11px;line-height:1;border-radius:999px;box-shadow:0 0 0 1px var(--or)}

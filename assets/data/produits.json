@@ -118,7 +118,10 @@
       }
      ]
     }
-   ]
+   ],
+   "badge": "Nouveau",
+   "ajouteLe": "2026-12-17",
+   "contenance": "Téléphone, clés, agenda, petit porte-monnaie, petits crayons et rouge à lèvres."
   },
   {
    "id": "solea",
@@ -451,7 +454,10 @@
       }
      ]
     }
-   ]
+   ],
+   "badge": "Nouveau",
+   "ajouteLe": "2026-12-17",
+   "contenance": "Téléphone, clés, agenda, petit porte-monnaie, petits crayons et rouge à lèvres."
   },
   {
    "id": "alma",
@@ -648,7 +654,8 @@
       }
      ]
     }
-   ]
+   ],
+   "contenance": "Téléphone, clés, agenda, petit porte-monnaie, petits crayons et rouge à lèvres."
   },
   {
    "id": "celia",
@@ -856,7 +863,8 @@
       }
      ]
     }
-   ]
+   ],
+   "contenance": "Téléphone, clés, agenda, petit porte-monnaie, petits crayons et rouge à lèvres."
   },
   {
    "id": "naya",
@@ -1102,7 +1110,8 @@
       }
      ]
     }
-   ]
+   ],
+   "contenance": "Téléphone, clés, agenda, petit porte-monnaie, petits crayons et rouge à lèvres."
   },
   {
    "id": "oria",
@@ -1324,7 +1333,8 @@
       }
      ]
     }
-   ]
+   ],
+   "contenance": "Téléphone, clés, agenda, petit porte-monnaie, petits crayons et rouge à lèvres."
   },
   {
    "id": "leonie",
@@ -1634,7 +1644,8 @@
       }
      ]
     }
-   ]
+   ],
+   "contenance": "Téléphone, clés, agenda, petit porte-monnaie, petits crayons et rouge à lèvres."
   },
   {
    "id": "mila",
@@ -1817,7 +1828,8 @@
       }
      ]
     }
-   ]
+   ],
+   "contenance": "Téléphone, clés, agenda, petit porte-monnaie, petits crayons et rouge à lèvres."
   },
   {
    "id": "lya",
@@ -2001,7 +2013,8 @@
       }
      ]
     }
-   ]
+   ],
+   "contenance": "Téléphone, clés, agenda, petit porte-monnaie, petits crayons et rouge à lèvres."
   },
   {
    "id": "zelia",
@@ -2185,7 +2198,8 @@
       }
      ]
     }
-   ]
+   ],
+   "contenance": "Téléphone, clés, agenda, petit porte-monnaie, petits crayons et rouge à lèvres."
   },
   {
    "id": "kaya",
@@ -2327,7 +2341,8 @@
       }
      ]
     }
-   ]
+   ],
+   "contenance": "Téléphone, clés, agenda, petit porte-monnaie, petits crayons et rouge à lèvres."
   },
   {
    "id": "aura",
@@ -2665,7 +2680,10 @@
       }
      ]
     }
-   ]
+   ],
+   "badge": "Nouveau",
+   "ajouteLe": "2026-12-17",
+   "contenance": "Téléphone, clés, agenda, petit porte-monnaie, petits crayons et rouge à lèvres."
   },
   {
    "id": "elya",
@@ -3010,7 +3028,10 @@
       }
      ]
     }
-   ]
+   ],
+   "badge": "Nouveau",
+   "ajouteLe": "2026-12-17",
+   "contenance": "Téléphone, clés, agenda, petit porte-monnaie, petits crayons et rouge à lèvres."
   },
   {
    "id": "nelia",
@@ -3305,7 +3326,8 @@
       }
      ]
     }
-   ]
+   ],
+   "contenance": "Téléphone, clés, agenda, petit porte-monnaie, petits crayons et rouge à lèvres."
   },
   {
    "id": "heritage",
@@ -3763,7 +3785,10 @@
       }
      ]
     }
-   ]
+   ],
+   "badge": "Nouveau",
+   "ajouteLe": "2026-12-17",
+   "contenance": "Téléphone, clés, agenda, petit porte-monnaie, petits crayons et rouge à lèvres."
   }
  ],
  "note": "Catalogue de départ. Une fois Firebase configuré, les sacs sont gérés dans l'admin (Firestore) ; ce fichier sert alors de secours et de source pour le bouton d'import.",

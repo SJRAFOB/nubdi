@@ -183,3 +183,8 @@ firebase.json, _headers, .htaccess  hébergement et en-têtes de sécurité
 - **Nouveautés** (accueil, sous la vitrine) : les sacs avec l'étiquette « Nouveau » dans l'admin, triés par le champ « Ajouté le » (`ajouteLe`, AAAA-MM-JJ), 6 au plus. Section cachée s'il n'y en a aucun.
 - **Avis clientes** : admin, bouton « Avis clientes ». Prénom, commune, texte, sac, photo (Cloudinary) et case d'accord de la cliente, obligatoire. Le site n'affiche que les avis visibles ET avec accord ; la section reste cachée sans avis. Collection Firestore `avis` (règles dans firestore.rules, à republier dans la console). Aucun avis n'est inventé.
 - **Mode démo de l'admin** : tant que Firebase n'est pas configuré, un lien « Espace gérante (démo) » apparaît en bas du site et l'admin propose « Voir en démo » (sans mot de passe, changements gardés dans le navigateur). Lien et démo disparaissent dès que `config-firebase.js` est rempli.
+
+### Mise à jour du 17 décembre 2026
+- Étiquette « Nouveau » sur 5 modèles : PÉTALIA, SOLÉA, AURA, ÉLYA, HÉRITAGE (carte et fiche). La section Nouveautés les affiche sous la vitrine. Si un jour tous les sacs sont « Nouveau », la section se cache pour ne pas répéter la collection.
+- Contenance remplie pour les 15 sacs : téléphone, clés, agenda, petit porte-monnaie, petits crayons, rouge à lèvres.
+- Avis clientes : toujours vides, la section reste cachée.

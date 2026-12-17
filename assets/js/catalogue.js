@@ -77,7 +77,9 @@
         .sort(function (a, b) { return String(b.ajouteLe || '').localeCompare(String(a.ajouteLe || '')) || (a.ordre || 0) - (b.ordre || 0); }).slice(0, 6);
       zone.replaceChildren();
       l.forEach(function (s, k) { zone.append(N.carte(s, 20 + k, 'h3')); });
-      document.getElementById('nouveautes').hidden = !l.length;
+      /* Si tous les sacs visibles sont « Nouveau », la section répéterait la collection : on la cache. */
+      var tousNouveaux = sacs.length > 0 && sacs.every(function (s) { return s.badge === 'Nouveau'; });
+      document.getElementById('nouveautes').hidden = !l.length || tousNouveaux;
     })();
 
     /* ---- Avis clientes (seulement visibles et avec accord, filtrés au chargement) ---- */
