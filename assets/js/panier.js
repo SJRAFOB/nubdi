@@ -51,7 +51,7 @@
   function fermer() { dialog.close(); }
 
   function afficherPanier() {
-    titre.textContent = 'Votre panier'; corps.replaceChildren();
+    titre.textContent = 'Votre panier'; dialog.dataset.vue = 'panier'; corps.replaceChildren();
     if (!panier.length) {
       corps.append(el('p', 'Votre panier est vide. Découvrez la collection et choisissez votre sac.', 'note'));
       var a = el('a', 'Découvrir la collection', 'bouton'); a.href = (window.NUBDI_RACINE || '') + 'index.html#collection'; a.addEventListener('click', fermer);
@@ -85,7 +85,7 @@
 
   function afficherCommande() {
     if (!panier.length) { afficherPanier(); return; }
-    titre.textContent = 'Votre commande'; corps.replaceChildren();
+    titre.textContent = 'Votre commande'; dialog.dataset.vue = 'commande'; corps.replaceChildren();
     var retour = bouton('← Retour au panier', afficherPanier, 'lien-texte');
     var f = el('form', undefined, 'formulaire'); f.noValidate = true; f.id = 'form-commande';
     var zones = C.livraison.zones.map(function (z) { var base = N.livraison.frais(z.id); return '<option value="' + z.id + '">' + z.libelle + (base ? ' (' + N.argent(base) + ')' : '') + '</option>'; }).join('');
@@ -124,7 +124,7 @@
     f.addEventListener('submit', function (e) {
       e.preventDefault();
       var val = function (k) { return String(f.elements[k].value || '').trim(); };
-      ['nom', 'tel', 'adresse'].forEach(function (k) { var i = f.elements[k]; i.setCustomValidity(val(k) ? '' : 'Veuillez renseigner ce champ.'); i.oninput = function () { i.setCustomValidity(''); }; });
+      ['nom', 'tel', 'adresse'].forEach(function (k) { var i = f.elements[k]; i.setCustomValidity(val(k) ? '' : (window.NUBDI_T || String)('Veuillez renseigner ce champ.')); i.oninput = function () { i.setCustomValidity(''); }; });
       if (!f.reportValidity()) return;
       var zoneEl = f.elements.zone, frais = N.livraison.frais(zoneEl.value), wave = f.elements.paiement.value === 'wave';
       var texte = ['Bonjour NUB DI, je souhaite passer cette commande :', '']
@@ -146,7 +146,7 @@
   }
 
   function afficherConfirmation(url) {
-    titre.textContent = 'Commande préparée'; corps.replaceChildren();
+    titre.textContent = 'Commande préparée'; dialog.dataset.vue = 'confirmation'; corps.replaceChildren();
     var box = el('div', undefined, 'confirmation');
     box.append(el('h3', 'Merci !'), el('p', 'Votre commande est prête dans WhatsApp. Envoyez le message pour la confirmer auprès de NUB DI.', 'note'));
     var a = el('a', 'Rouvrir le message WhatsApp', 'bouton'); a.href = url; a.target = '_blank'; a.rel = 'noopener';
@@ -176,7 +176,7 @@
     dialog.querySelector('.fermer').addEventListener('click', fermer);
     dialog.addEventListener('click', function (e) { if (e.target === dialog) fermer(); });
     document.querySelectorAll('.panier-bouton').forEach(function (b) { b.addEventListener('click', N.panier.ouvrir); });
-    window.addEventListener('nub-livraison-change', function () { if (dialog.open && titre.textContent === 'Votre panier') afficherPanier(); });
+    window.addEventListener('nub-livraison-change', function () { if (dialog.open && dialog.dataset.vue === 'panier') afficherPanier(); });
     sauver();
   });
 })();

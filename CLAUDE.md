@@ -95,3 +95,11 @@ Logo : monogramme « ND » fourni par la boutique, détouré et teinté en cacao
 - Cartes en relief : classe `relief` posée par `N.relief` (commun.js) sauf si prefers-reduced-motion. Variables `--tx/--ty` (souris ou doigt), `--gx/--gy` sur :root (inclinaison du téléphone, Android seulement, sans demande d’autorisation). Photos en `mix-blend-mode: multiply` sur fond de studio crème ; la 2e vue masque la 1re via la classe `vue2`.
 - Six pages d’information générées par un script (même tête que index.html, mêmes scripts sauf catalogue.js, donc mêmes hachages CSP). Emplacements `.a-completer` à remplir. Fondatrice : ne pas la nommer sur le site (ni photo ni nom) tant qu’elle n’a pas donné son accord ; éditeur affiché : NUB DI. Boutique : Forum d’Adjamé, à côté de la banque au pied du forum, lundi au samedi 9 h à 16 h 30. Livraison 24 à 48 h max. Échange si défaut signalé dans les 2 jours ; sans défaut et payé : ni repris ni remboursé.
 - Paiement Wave par API : seulement l’emplacement `paiement.waveApi` (désactivé). Aucune clé dans le code public.
+
+## Ajout du 17 décembre 2026 : bouton EN / FR
+- Bouton « EN » à côté du panier (classe `.langue-bouton`, attribut `data-langue`). Français par défaut ; le choix est gardé dans localStorage `nubdi-langue`.
+- `assets/js/langue.js` (chargé dans le head, sans defer) gère le bouton et charge `assets/js/langue-en.js` seulement en anglais.
+- `langue-en.js` est généré : modifier `_outils/langue/textes-en.json` ou `_outils/langue/moteur.js`, puis lancer `python3 _outils/langue/faire-en.py` (il liste les textes de sacs sans traduction).
+- Un sac ajouté dans l'admin reste en français tant que ses textes ne sont pas ajoutés à `textes-en.json`.
+- Les messages WhatsApp envoyés à la boutique et l'admin restent en français.
+- Dans panier.js, ne jamais tester le texte affiché (il peut être traduit) : utiliser `dialog.dataset.vue`.

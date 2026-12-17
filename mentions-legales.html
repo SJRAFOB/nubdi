@@ -28,6 +28,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="assets/css/style.css">
+<script src="assets/js/langue.js"></script>
 <!-- Meta Pixel Code (même identifiant que le site actuel) -->
 <script>
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -47,10 +48,13 @@ fbq('init','1131599356056458');fbq('track','PageView');
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18" stroke="currentColor" stroke-width="1.5"/></svg>
     </button>
     <a class="logo" href="index.html" aria-label="NUB DI, accueil"><img class="logo-mono" src="assets/img/logo-entete.png" alt="" width="143" height="128"><span class="logo-texte"><span class="logo-nom">NUB DI</span><span class="logo-slogan">Osez vous démarquer.</span></span></a>
-    <button type="button" class="bouton-icone panier-bouton" aria-label="Ouvrir le panier, 0 article">
-      <svg viewBox="0 0 24 26" fill="none" aria-hidden="true"><path d="M4 8h16l2 16H2L4 8Z" stroke="currentColor" stroke-width="1.4"/><path d="M8 9V6a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.4"/></svg>
-      <span class="panier-compteur" data-vide="true" aria-hidden="true">0</span>
-    </button>
+    <div class="entete-droite">
+      <button type="button" class="langue-bouton" data-langue data-sans-trad lang="en" aria-label="Switch to English" title="English">EN</button>
+      <button type="button" class="bouton-icone panier-bouton" aria-label="Ouvrir le panier, 0 article">
+        <svg viewBox="0 0 24 26" fill="none" aria-hidden="true"><path d="M4 8h16l2 16H2L4 8Z" stroke="currentColor" stroke-width="1.4"/><path d="M8 9V6a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.4"/></svg>
+        <span class="panier-compteur" data-vide="true" aria-hidden="true">0</span>
+      </button>
+    </div>
   </div>
   <nav class="menu" id="menu" aria-label="Menu principal">
     <ul>
