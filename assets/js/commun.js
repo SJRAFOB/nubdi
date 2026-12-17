@@ -315,6 +315,8 @@
       var url = (C.reseaux || {})[a.getAttribute('data-reseau')];
       if (url) { a.href = url; a.parentElement.hidden = false; }
     });
+    /* Année du pied de page */
+    document.querySelectorAll('[data-annee]').forEach(function (e) { e.textContent = String(new Date().getFullYear()); });
     /* Lien WhatsApp général */
     document.querySelectorAll('[data-wa-general]').forEach(function (a) { a.href = N.wa('Bonjour NUB DI, '); });
   });

@@ -611,3 +611,38 @@ dialog.zoom button:focus-visible{outline:2px solid var(--or);outline-offset:2px}
 
 /* Étiquette sur la fiche sac (Nouveau, Épuisé) */
 .fiche-badge{display:inline-block;margin:0 0 10px;background:var(--cacao);color:#fff;font-size:10px;letter-spacing:1.4px;text-transform:uppercase;padding:6px 11px;line-height:1;border-radius:999px;box-shadow:0 0 0 1px var(--or)}
+
+/* ---- Pied de page (17 décembre 2026) : fond cacao, titres or, 4 colonnes sur grand écran ---- */
+.pied{background:var(--cacao);color:rgba(248,245,240,.78);border-top:0;box-shadow:inset 0 3px 0 var(--or);text-align:center;font-size:13px;line-height:1.6;padding:44px 20px 96px}
+.pied a{color:var(--creme);letter-spacing:.3px}
+.pied a:hover{color:var(--or);text-decoration:underline}
+.pied p{margin:0 0 6px}
+.pied-haut{max-width:var(--largeur);margin:0 auto;display:grid;gap:30px}
+.pied-logo{display:inline-block;line-height:0}
+.pied-logo img{width:64px;height:auto}
+.pied-nom{font-family:var(--serif);font-size:20px;letter-spacing:3px;color:var(--creme);margin:10px 0 2px}
+.pied-slogan{font-style:italic;color:var(--or)}
+.pied-reseaux{list-style:none;padding:0;margin:14px 0 0;display:flex;justify-content:center;gap:10px}
+.pied-reseaux a{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid rgba(184,149,90,.6);color:var(--creme);transition:background .25s,color .25s,border-color .25s}
+.pied-reseaux a:hover{background:var(--or);border-color:var(--or);color:var(--cacao);text-decoration:none}
+.pied-titre{font-family:var(--serif);font-size:15px;color:var(--or)!important;letter-spacing:1px;margin-bottom:10px!important}
+.pied-titre::after{content:"";display:block;width:28px;height:1px;background:var(--or);margin:8px auto 0;opacity:.7}
+.pied .pied-liens{list-style:none;padding:0;margin:0;display:grid;gap:6px;justify-content:normal}
+.pied-bas{max-width:var(--largeur);margin:34px auto 0;padding-top:20px;border-top:1px solid rgba(184,149,90,.3)}
+.pied .pied-legal{margin:0 0 10px;font-size:12px}
+.pied-copie{font-size:12px;opacity:.75}
+.pied .credit{font-size:12px;opacity:.85;margin-top:4px}
+.pied .credit a{color:var(--or)}
+.pied :focus-visible{outline-color:var(--or)}
+@media (min-width:760px){
+  .pied{text-align:left;padding-top:54px}
+  .pied-haut{grid-template-columns:1.2fr 1fr 1fr 1fr;gap:40px}
+  .pied-reseaux{justify-content:flex-start}
+  .pied-titre::after{margin-left:0}
+  .pied-bas{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px}
+  .pied .pied-legal{margin:0;justify-content:flex-start}
+  .pied-bas p{margin:0}
+}
+.page-texte .pied{margin-top:0}
+.pied-phrase{max-width:30ch;margin:8px auto 0!important}
+@media (min-width:760px){.pied-phrase{margin-left:0!important}}
