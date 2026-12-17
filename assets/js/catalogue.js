@@ -111,7 +111,7 @@
       var obs = new IntersectionObserver(function (entrees) {
         entrees.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
       }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-      cartes.forEach(function (c) { obs.observe(c); });
+      document.querySelectorAll('.grille .carte').forEach(function (c) { obs.observe(c); });
     }
 
     // Puces de filtre : prix présents et familles de couleur présentes, avec leur nombre de sacs
