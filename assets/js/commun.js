@@ -265,14 +265,14 @@
   N.livraison = {
     reste: reste,
     offreActive: function () { return reste() > 0; },
-    politique: function () { return reste() > 0 ? 'Livraison gratuite à Abidjan et ses alentours pendant votre offre de bienvenue.' : tarifs + '.'; },
+    politique: function () { return reste() > 0 ? 'Livraison gratuite à Abidjan et Grand-Bassam pendant votre offre de bienvenue.' : tarifs + '.'; },
     frais: function (zone) { return reste() > 0 ? 0 : (L.frais[zone] || 0); }
   };
   var actif = reste() > 0;
   function rafraichir() {
     var ms = reste(), sec = Math.ceil(ms / 1000);
     var t = [Math.floor(sec / 3600), Math.floor(sec / 60) % 60, sec % 60].map(function (n) { return String(n).padStart(2, '0'); }).join(':');
-    var txt = ms > 0 ? 'Commandez maintenant : livraison gratuite à Abidjan et ses alentours · Il vous reste ' + t + ' · Après : ' + apres
+    var txt = ms > 0 ? 'Commandez maintenant : livraison gratuite à Abidjan et Grand-Bassam · Il vous reste ' + t + ' · Après : ' + apres
                      : tarifs + ' · Paiement à la livraison';
     document.querySelectorAll('[data-bandeau]').forEach(function (n) { n.textContent = txt; });
     document.querySelectorAll('[data-politique]').forEach(function (n) { n.textContent = N.livraison.politique(); });

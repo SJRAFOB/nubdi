@@ -12,7 +12,7 @@ window.NUBDI_CONFIG = {
     offreBienvenue: false,       // false = aucune mention de livraison gratuite, frais toujours appliqués
     dureeOffreHeures: 5,         // durée de l'offre, comptée depuis la 1re visite sur cet appareil
     // Prix par commune, comptés depuis la boutique à Adjamé (distance à vol d'oiseau, à vérifier avec la boutique).
-    // 1 500 F CFA = communes proches, 2 000 F CFA = communes éloignées et hors Abidjan. Même id dans frais et zones.
+    // 1 500 F CFA = communes proches, 2 000 F CFA = communes éloignées et Grand-Bassam (l’id « alentours » est gardé pour les paniers déjà enregistrés). Même id dans frais et zones.
     frais: { // en F CFA, après l'offre
       adjame: 1500, plateau: 1500, attecoube: 1500, abobo: 1500, yopougon: 1500, cocody: 1500, treichville: 1500, marcory: 1500,
       koumassi: 2000, 'port-bouet': 2000, bingerville: 2000, anyama: 2000, songon: 2000, alentours: 2000
@@ -31,7 +31,7 @@ window.NUBDI_CONFIG = {
       { id: 'bingerville', libelle: 'Bingerville' },
       { id: 'anyama', libelle: 'Anyama' },
       { id: 'songon', libelle: 'Songon' },
-      { id: 'alentours', libelle: 'Alentours / hors Abidjan' }
+      { id: 'alentours', libelle: 'Grand-Bassam' }
     ]
   },
 
