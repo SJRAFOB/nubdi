@@ -63,7 +63,7 @@ Comptez environ 30 minutes. Tout est gratuit : Supabase plan **Free**, Cloudflar
 4. **Save and Deploy**. Le site est en ligne sur `https://nubdi.pages.dev` (ou un nom proche si celui-ci est pris). Chaque push sur la branche principale le met à jour ; les autres branches ont une adresse d’aperçu.
 5. Le fichier **`_headers`** applique tout seul les en-têtes de sécurité (CSP, HSTS…). Rien à régler.
 6. Si l’adresse n’est pas `nubdi.pages.dev`, mettre la vraie adresse dans Supabase (étape 3, point 4).
-7. Plus tard, pour `nub-di.com` : **Custom domains → Set up a custom domain**. Cela demande de changer les DNS du domaine : c’est une décision à prendre avec la gérante. Penser alors à changer l’hébergeur dans `mentions-legales.html` (aujourd’hui GitHub Pages).
+7. Pour `nub-di.com`, suivre **`docs/MISE-EN-LIGNE.md`** (partie domaine). Cela demande de changer les DNS du domaine : c’est une décision à prendre avec la gérante. Penser alors à changer l’hébergeur dans `mentions-legales.html` (aujourd’hui GitHub Pages).
 
 ### Étape 5 — Importer les 15 sacs actuels
 1. Ouvrir **`/admin/`** sur le site en ligne (ou en local, voir « Tester sur l’ordinateur »), se connecter avec le compte de l’étape 3.
@@ -118,7 +118,7 @@ L’emplacement est prévu : `paiement.waveApi` dans `config.js` (désactivé) e
 ## Tester sur l’ordinateur
 ```bash
 cd NUBDI
-python3 -m http.server 8000
+python _outils/serveur_cloudflare.py
 ```
 Ouvrir http://localhost:8000. L’admin est sur http://localhost:8000/admin/. Pour tester le lien « Mot de passe oublié » en local, ajouter `http://localhost:8000/admin/` dans les Redirect URLs (étape 3).
 

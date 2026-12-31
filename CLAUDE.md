@@ -4,7 +4,10 @@
 - Le site est en ligne sur **GitHub Pages** : https://sjrafob.github.io/nubdi (dépôt `SJRAFOB/nubdi`, branche principale). Chaque push met le site à jour.
 - **Choix du 31 déc. 2026 : Supabase à la place de Firebase, et Cloudflare Pages comme hébergeur** (demande du développeur). Le passage a été fusionné sur la branche principale le 31 déc. 2026. Le site sur GitHub Pages tourne en mode démo / produits.json tant que `config-supabase.js` est vide.
 - **Supabase n'est pas encore configuré** : `assets/js/config-supabase.js` est vide, l'admin tourne en mode démo, le site lit `assets/data/produits.json`.
-- **Livraison** : prix par commune depuis Adjamé (1 500 / 2 000 F CFA, voir `frais` et `zones` dans `config.js`). L'offre de 5 h gratuite est **éteinte** (`offreBienvenue: false`). Les lignes plus bas qui parlent du compte à rebours de 5 h décrivent l'ancienne règle.
+- **Lancement (31 déc. 2026)** : la boutique veut utiliser cette version en 2027. Ordre validé : corrections, mise en ligne, design, widgets. Voir `docs/superpowers/specs/2026-12-31-lancement-design.md` et le guide `docs/MISE-EN-LIGNE.md`.
+- **Adresses sans `.html`** : Cloudflare renvoie `/faq.html` vers `/faq`. Les liens internes gardent `.html`, les adresses publiques (canonical, Open Graph, sitemap, JSON-LD) ne l'ont pas. Un nouveau dossier interne doit être ajouté à `_redirects`.
+- **Commande** : la commune est obligatoire et aucune n'est choisie d'office. Le panier n'est vidé que sur « J’ai envoyé le message ».
+- **Livraison** : prix par commune depuis Adjamé (1 500 / 2 000 F CFA, 3 000 à Grand-Bassam, voir `frais` et `zones` dans `config.js`). L'offre de 5 h gratuite est **éteinte** (`offreBienvenue: false`). Les lignes plus bas qui parlent du compte à rebours de 5 h décrivent l'ancienne règle.
 - Bouton EN/FR en place (17 déc.). Étiquette « Nouveau » sur 5 sacs, contenance remplie pour les 15 sacs, avis clientes vides (section cachée).
 - Reste à faire : projet Supabase (README étapes 1 à 3), Cloudflare Pages (étape 4), import des 15 sacs (étape 5), domaine nub-di.com (DNS), vrais avis avec accord des clientes, fiche Google et bios des réseaux, lien/QR Wave.
 - Après toute modification d'un fichier mis en cache, changer `VERSION` dans `sw.js` (et `admin/sw.js` pour l'admin), sinon les téléphones gardent l'ancienne version.
@@ -87,7 +90,7 @@
 - Textes de la politique d’échange et avis clientes (sections masquées dans `index.html`, marquées EMPLACEMENT).
 
 ## Tester
-- `python3 -m http.server 8000` dans le dossier, puis http://localhost:8000 et http://localhost:8000/admin/.
+- `python _outils/serveur_cloudflare.py` dans le dossier (imite Cloudflare : adresses, CSP, 404), puis http://localhost:8000 et http://localhost:8000/admin/.
 - Sans Supabase configuré, l’admin propose un mode démonstration (localStorage).
 
 ## Convention du développeur SJRAFOB (tous ses projets)
