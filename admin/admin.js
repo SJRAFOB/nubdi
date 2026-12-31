@@ -120,10 +120,10 @@ class StockageDemo {
     if (!d.commandes) {
       const l = (d.sacs || []).filter(s => s.variantes[0]).slice(0, 2).map(s => ({ sac: s.id, nom: s.nom, couleur: s.variantes[0].nom, qte: 1, prix: s.prix }));
       const faire = (numero, statut, lignes, email, heures) => { const sous_total = lignes.reduce((t, x) => t + x.prix * x.qte, 0); return { id: 'exemple-' + numero, numero, statut, cree_le: new Date(Date.now() - heures * 3600000).toISOString(), nom: 'Cliente d’exemple', telephone: '+225 00 00 00 00 00', email, commune: 'Cocody', adresse: 'Adresse d’exemple', lignes, sous_total, livraison: 1500, total: sous_total + 1500, paiement: 'livraison', emails: email ? { boutique: true, recue: true } : { boutique: true } }; };
-      d.commandes = l.length ? [faire(1002, 'nouvelle', l, 'cliente@exemple.com', 1), faire(1001, 'nouvelle', l.slice(0, 1), null, 26)] : [];
+      d.commandes = l.length ? [faire(1002, 'nouvelle', l, 'cliente@exemple.com', 1), { ...faire(1003, 'nouvelle', l.slice(-1), 'cliente@exemple.com', 0.2), paiement: 'wave', paiement_statut: 'paye', wave_transaction: 'EXEMPLE' }, faire(1001, 'nouvelle', l.slice(0, 1), null, 26)] : [];
       this.ecrire(d);
     }
-    return d.commandes;
+    return d.commandes.slice().sort((a, b) => b.numero - a.numero);
   }
   async statutCommande(c, statut) {
     const d = this.lire(), x = d.commandes.find(y => y.id === c.id); x.statut = statut;
@@ -180,7 +180,7 @@ class StockageSupabase {
   }
   async supprimerAvis(id) { verifier(await this.sb.from('avis').delete().eq('id', id)); }
   async listerCommandes() {
-    return verifier(await this.sb.from('commandes').select('id,numero,cree_le,statut,nom,telephone,email,commune,adresse,lignes,sous_total,livraison,total,paiement,emails').order('cree_le', { ascending: false }).limit(300));
+    return verifier(await this.sb.from('commandes').select('id,numero,cree_le,statut,nom,telephone,email,commune,adresse,lignes,sous_total,livraison,total,paiement,paiement_statut,wave_transaction,emails').order('cree_le', { ascending: false }).limit(300));
   }
   /* Le statut passe par la fonction serveur : c'est elle qui envoie l'e-mail de confirmation */
   async appelCommande(corps) {
@@ -190,6 +190,7 @@ class StockageSupabase {
     throw new Error(m || 'La commande n’a pas pu être modifiée. Vérifiez la connexion, puis réessayez.');
   }
   statutCommande(c, statut) { return this.appelCommande({ id: c.id, statut }); }
+  verifierPaiement(c) { return this.appelCommande({ id: c.id, verifier: true }); }
   renvoyerConfirmation(c) { return this.appelCommande({ id: c.id, renvoyer: true }); }
   async supprimerCommande(id) { verifier(await this.sb.from('commandes').delete().eq('id', id)); }
   /* Chaque photo part en deux tailles : nom.jpg (1 600 px) et nom-mini.jpg (600 px, pour les cartes) */
@@ -566,7 +567,8 @@ function blocCommande(c, ouverte) {
     catch (e) { occupe(); toast(messageErreur(e)); }
   };
   const statut = (s, texte, cls, question, fait) => el('button', { type: 'button', class: 'btn ' + cls, text: texte, onclick: () => agir(question, () => S.statutCommande(c, s), fait) });
-  const m = c.emails || {}, suivi = [];
+  const m = c.emails || {}, suivi = [], ps = c.paiement_statut || 'aucun', paye = ps === 'paye';
+  const nomPaiement = { attente: 'Wave, pas encore payé', paye: 'Payé par Wave' + (c.wave_transaction ? ` (${c.wave_transaction})` : ''), a_verifier: 'Wave, montant à vérifier dans Wave Business' }[ps] || (c.paiement === 'wave' ? 'Wave, à vérifier' : 'À la livraison');
   if (m.boutique === false) suivi.push('L’e-mail à la boutique n’est pas parti.');
   if (c.email && m.recue === false) suivi.push('L’e-mail « commande reçue » n’est pas parti à la cliente.');
   if (c.email && m.confirmee === true) suivi.push('E-mail de confirmation envoyé à la cliente.');
@@ -574,19 +576,20 @@ function blocCommande(c, ouverte) {
   const ligne = (a, b) => el('tr', {}, el('td', { text: a }), el('td', { text: b }));
   const message = `Bonjour, c’est la boutique NUB DI, au sujet de votre commande n° ${c.numero}.`;
   const actions = [];
-  if (c.statut === 'nouvelle') actions.push(statut('confirmee', 'Confirmer la commande', '', c.email ? 'Confirmer cette commande ? La cliente recevra un e-mail de confirmation.' : 'Confirmer cette commande ? La cliente n’a pas donné d’e-mail : prévenez-la sur WhatsApp.',
+  if (c.statut === 'nouvelle') actions.push(statut('confirmee', 'Confirmer la commande', ps === 'attente' ? 'btn-secondaire' : '', ps === 'attente' ? 'Cette commande n’est pas encore payée. La confirmer quand même ?' : c.email ? 'Confirmer cette commande ? La cliente recevra un e-mail de confirmation.' : 'Confirmer cette commande ? La cliente n’a pas donné d’e-mail : prévenez-la sur WhatsApp.',
     r => 'Commande confirmée.' + (r.email === false ? ' L’e-mail n’est pas parti : prévenez la cliente sur WhatsApp.' : '')));
   if (c.statut === 'confirmee') actions.push(statut('livree', 'Marquer comme livrée', '', '', 'Commande livrée.'));
+  if (ps === 'attente' && S.verifierPaiement) actions.unshift(el('button', { type: 'button', class: 'btn', text: 'Vérifier le paiement', onclick: () => agir('', () => S.verifierPaiement(c), r => r.paye ? 'Paiement reçu.' : 'Wave n’a pas reçu de paiement.') }));
   actions.push(el('a', { class: 'btn btn-secondaire', href: lienWa(c.telephone, message), target: '_blank', rel: 'noopener', text: 'Écrire sur WhatsApp' }));
   if (c.statut === 'confirmee' && c.email && m.confirmee === false && S.renvoyerConfirmation) actions.push(el('button', { type: 'button', class: 'btn btn-secondaire', text: 'Renvoyer l’e-mail', onclick: () => agir('', () => S.renvoyerConfirmation(c), r => r.email ? 'E-mail envoyé.' : 'L’e-mail n’est pas parti.') }));
-  if (c.statut === 'nouvelle' || c.statut === 'confirmee') actions.push(statut('annulee', 'Annuler', 'btn-secondaire', 'Annuler cette commande ? Aucun e-mail ne part : prévenez la cliente sur WhatsApp.', 'Commande annulée.'));
+  if (c.statut === 'nouvelle' || c.statut === 'confirmee') actions.push(statut('annulee', 'Annuler', 'btn-secondaire', paye ? 'Annuler cette commande déjà payée ? Le remboursement n’est pas automatique : faites-le dans Wave Business, puis prévenez la cliente.' : 'Annuler cette commande ? Aucun e-mail ne part : prévenez la cliente sur WhatsApp.', 'Commande annulée.'));
   if (c.statut === 'annulee') actions.push(statut('nouvelle', 'Remettre à confirmer', 'btn-secondaire', '', 'Commande remise à confirmer.'));
   if (c.statut === 'livree' || c.statut === 'annulee') actions.push(el('button', { type: 'button', class: 'btn btn-danger', text: 'Supprimer', onclick: () => agir(`Supprimer définitivement la commande n° ${c.numero} et les coordonnées de la cliente ?`, () => S.supprimerCommande(c.id), 'Commande supprimée.') }));
   return el('details', { class: 'commande', open: ouverte === true },
-    el('summary', {}, el('strong', { text: `N° ${c.numero}, ${c.nom}` }), el('span', { class: 'statut statut-' + c.statut, text: NOMS_STATUTS[c.statut] }),
+    el('summary', {}, el('strong', { text: `N° ${c.numero}, ${c.nom}` }), el('span', { class: 'statut statut-' + c.statut, text: c.statut === 'nouvelle' && ps === 'attente' ? 'Paiement en attente' : c.statut === 'nouvelle' && paye ? 'Payée, à confirmer' : NOMS_STATUTS[c.statut] }),
       el('small', { text: `${dateCourte(c.cree_le)}, ${c.commune}` }), el('span', { text: argent(c.total) })),
     el('table', {}, el('tbody', {}, c.lignes.map(x => ligne(`${x.nom}, ${x.couleur} × ${x.qte}`, argent(x.prix * x.qte))), ligne('Livraison', argent(c.livraison)), ligne('Total', argent(c.total)))),
-    el('dl', {}, [['Téléphone', c.telephone], ['E-mail', c.email || 'Non donné'], ['Adresse', `${c.commune}, ${c.adresse}`], ['Paiement', c.paiement === 'wave' ? 'Wave, à vérifier' : 'À la livraison']].flatMap(([a, b]) => [el('dt', { text: a }), el('dd', { text: b })])),
+    el('dl', {}, [['Téléphone', c.telephone], ['E-mail', c.email || 'Non donné'], ['Adresse', `${c.commune}, ${c.adresse}`], ['Paiement', nomPaiement]].flatMap(([a, b]) => [el('dt', { text: a }), el('dd', { text: b })])),
     suivi.map(t => el('p', { class: 'aide', text: t })),
     el('div', { class: 'commande-actions' }, actions));
 }

@@ -90,6 +90,18 @@ Une fois allumé : chaque commande est enregistrée, la boutique reçoit un e-ma
 
 Tests de la fonction, sans compte ni envoi : `node --test _outils/tests/commandes.test.mjs`. Si un prix de livraison change dans `config.js`, le changer aussi en haut de la fonction et la redéployer : ce test signale un oubli.
 
+### Étape 8 — Paiement automatique avec Wave
+La cliente choisit « Payer maintenant avec Wave », paie le total dans Wave et revient sur le site. Wave prévient la fonction par un message signé : la commande passe à « Payée », puis les e-mails partent. Le paiement à la livraison reste proposé. À faire après l’étape 7.
+1. Ouvrir un compte **Wave Business** au nom de la boutique et vérifier auprès de Wave que l’API Checkout est disponible pour lui, ainsi que les frais.
+2. Wave Business → **Développeurs → API Keys** : créer une clé qui a accès **seulement à Checkout** (jamais Payout), avec la **signature des demandes** activée. La clé et son secret ne s’affichent qu’une fois.
+3. Wave Business → **Webhooks → Add New Webhook** : adresse `https://VOTRE-PROJET.supabase.co/functions/v1/commandes`, stratégie **Signing Secret**, événement `checkout.session.completed`. Noter le secret affiché.
+4. Supabase → **Edge Functions → Secrets** : `WAVE_API_KEY`, `WAVE_SIGNING_SECRET` (étape 2) et `WAVE_WEBHOOK_SECRET` (étape 3). **Jamais dans le site, sur GitHub, dans un message ou un chat.**
+5. Relancer `supabase/schema.sql` si la table `commandes` n’existe pas encore, et redéployer la fonction `commandes`.
+6. Dans `assets/js/config.js`, mettre `waveApi: { actif: true }`, puis `python _outils/version.py` et envoyer sur GitHub.
+7. Faire un vrai achat du sac le moins cher, vérifier l’admin et les e-mails, puis se rembourser dans Wave Business.
+
+Bon à savoir : un montant différent du total n’est jamais accepté comme payé, la boutique reçoit une alerte. Les remboursements se font à la main dans Wave Business. Si une commande reste « Paiement en attente », le bouton « Vérifier le paiement » de l’admin interroge Wave. Ne pas activer la liste d’adresses IP de Wave : l’adresse des fonctions Supabase n’est pas fixe.
+
 ### Autres hébergeurs
 - **GitHub Pages** (adresse actuelle `sjrafob.github.io/nubdi`) : marche aussi, mais n’applique pas `_headers` (pas de CSP par en-tête).
 - **Apache / cPanel** : le fichier `.htaccess` applique les en-têtes de sécurité.
@@ -118,12 +130,7 @@ Classement fait à vol d’oiseau (coordonnées Wikipédia/Wikidata), pas par la
 
 **Promo « livraison gratuite » (éteinte).** L’ancien site offrait la livraison pendant 5 h après la première visite. Elle est éteinte : aucune mention de livraison gratuite n’apparaît, ni sur le site ni dans les messages WhatsApp. Pour la relancer (par exemple début 2027), dans `assets/js/config.js` mettre `offreBienvenue: true` (et changer `dureeOffreHeures` si besoin), puis lancer `python _outils/version.py` pour que les téléphones prennent la nouvelle version. Le bandeau, le panier et les messages affichent alors l’offre et son compte à rebours.
 
-**Paiement Wave par API (pas encore branché).** Pour l’instant, le paiement se fait à la livraison. Pour un vrai bouton « Payer avec Wave » (API Checkout de Wave, https://docs.wave.com/checkout) il faut :
-1. le compte Wave Business de la boutique ;
-2. une clé API créée dans l’espace Wave Business. Elle se met uniquement côté serveur, dans une variable secrète de la fonction. Jamais dans `config.js`, jamais dans le code public, jamais dans un message ou un chat ;
-3. une petite fonction serveur (par exemple une Edge Function Supabase ou une Cloudflare Pages Function) qui crée la session de paiement et renvoie le lien Wave ;
-4. un webhook (https://docs.wave.com/webhook) pour que Wave confirme le paiement (événement `checkout.session.completed`), vérifié avec le secret de signature.
-L’emplacement est prévu : `paiement.waveApi` dans `config.js` (désactivé) et un commentaire dans `assets/js/panier.js`.
+**Paiement automatique par Wave (éteint).** Programmé, à allumer avec `paiement.waveApi.actif` : voir l’étape 8.
 
 ## Pages d’information
 `a-propos.html`, `livraison-retours.html`, `contact.html`, `faq.html`, `mentions-legales.html`, `confidentialite.html`. Elles sont reliées depuis le menu et le pied de page. Les informations encore manquantes sont marquées en jaune « [À COMPLÉTER : …] » : chercher ce texte dans les fichiers et le remplacer. Les pages légales sont un texte de base, pas un avis juridique.
@@ -183,7 +190,7 @@ _headers, .htaccess         en-têtes de sécurité (Cloudflare Pages, Apache)
 
 ## Questions encore ouvertes
 1. **Livraison** : l’ancien site affiche à la fois « livraison gratuite pendant votre offre de bienvenue » et « 5 h puis 1 500 / 2 000 F CFA ». C’est la même règle (un compte à rebours de 5 h par appareil), et le nouveau site la reprend telle quelle. À confirmer : garder ce compte à rebours, ou passer à une règle fixe ?
-2. **Wave** : lien de paiement Wave Business et/ou QR code à fournir (`config.js`).
+2. **Wave** : ouvrir le compte Wave Business de la boutique (étape 8).
 3. **Politique d’échange** et **avis clientes** : emplacements prêts dans `index.html` (sections masquées), textes à fournir.
 4. **Domaine** : brancher nub-di.com sur Cloudflare Pages (DNS), à décider avec la gérante.
 

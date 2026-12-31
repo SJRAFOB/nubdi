@@ -83,18 +83,51 @@
 
   /* ---- Commande enregistrée et e-mails automatiques (fonction Supabase « commandes »). Éteint tant que config-supabase.js ne l'allume pas.
      WhatsApp reste le chemin principal : si l'enregistrement échoue, la cliente n'est pas bloquée. ---- */
-  var derniereCommande = null;
+  var derniereCommande = null, CLE_PAIEMENT = 'nubdi-paiement';
+  function envoyerAuServeur(d) {
+    // Texte simple et « keepalive » : la demande part même si WhatsApp prend la place de la page
+    return fetch(window.NUBDI_SUPABASE.url.replace(/\/+$/, '') + '/functions/v1/commandes', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(d) })
+      .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  }
   function enregistrerCommande(d) {
     if (!N.commandesEnLigne() || !window.crypto || !crypto.randomUUID) return Promise.resolve(null);
     var signature = JSON.stringify(d);
     // Même commande renvoyée (retour en arrière, double appui) : même identifiant, donc ni doublon ni second e-mail
     if (!derniereCommande || derniereCommande.signature !== signature) derniereCommande = { signature: signature, id: crypto.randomUUID() };
-    // Texte simple et « keepalive » : la demande part même si WhatsApp prend la place de la page
-    return fetch(window.NUBDI_SUPABASE.url.replace(/\/+$/, '') + '/functions/v1/commandes', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ id: derniereCommande.id }, d)) })
-      .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    return envoyerAuServeur(Object.assign({ id: derniereCommande.id }, d));
   }
 
-  function waveActif() { var w = (C.paiement || {}).wave || {}; return !!(w.lien || w.qrCode); }
+  /* ---- Retour de Wave (?paiement=ok ou echec). On demande au serveur si c'est vraiment payé : l'adresse seule ne prouve rien. ---- */
+  function lirePaiement() { try { return JSON.parse(localStorage.getItem(CLE_PAIEMENT) || 'null'); } catch (e) { return null; } }
+  function retourPaiement() {
+    var q = new URLSearchParams(location.search), sens = q.get('paiement'); if (!sens || !N.paiementEnLigne()) return;
+    q.delete('paiement'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
+    var p = lirePaiement(), essais = 0;
+    function ecran(t, texte, paye) {
+      titre.textContent = t; dialog.dataset.vue = 'paiement'; corps.replaceChildren();
+      var box = el('div', undefined, 'confirmation'); box.setAttribute('role', 'status'); box.append(el('h3', t), el('p', texte, 'note'));
+      var a = el('a', 'Écrire à la boutique', 'bouton bouton-secondaire'); a.href = N.wa('Bonjour NUB DI, j’ai une question sur mon paiement Wave' + (p && p.numero ? ' (commande n° ' + p.numero + ').' : '.')); a.target = '_blank'; a.rel = 'noopener';
+      if (paye === false) box.append(bouton('Réessayer', afficherCommande, 'bouton'));
+      if (paye !== undefined) box.append(a);
+      corps.append(box); ouvrir();
+    }
+    function verifier() {
+      envoyerAuServeur({ action: 'suivi', id: p.id }).then(function (r) {
+        if (r && r.paye) {
+          try { localStorage.removeItem(CLE_PAIEMENT); } catch (e) {}
+          panier = []; sauver(); return ecran('Paiement reçu', 'Merci ! Votre commande n° ' + r.numero + ' est payée. La boutique vous contacte pour organiser la livraison.', true);
+        }
+        if (sens !== 'ok') return ecran('Paiement non terminé', 'Rien n’a été confirmé par Wave. Votre panier est gardé : vous pouvez réessayer ou choisir le paiement à la livraison.', false);
+        if (++essais < 5) return setTimeout(verifier, 2500);
+        ecran('Paiement en cours de vérification', 'Wave n’a pas encore confirmé le paiement. Ne payez pas une seconde fois : écrivez à la boutique pour vérifier.', null);
+      });
+    }
+    // Wave a pu ouvrir un autre navigateur, qui ne connaît pas la commande : la boutique est prévenue de toute façon
+    if (!p || !p.id) return ecran(sens === 'ok' ? 'Merci !' : 'Paiement non terminé', sens === 'ok' ? 'Si Wave affiche que le paiement est réussi, la boutique est prévenue automatiquement.' : 'Rien n’a été confirmé par Wave. Vous pouvez reprendre votre commande.', null);
+    ecran('Vérification du paiement…', 'Un instant, nous demandons la confirmation à Wave.'); verifier();
+  }
+
+  function waveActif() { if (N.paiementEnLigne()) return false; var w = (C.paiement || {}).wave || {}; return !!(w.lien || w.qrCode); }
 
   function afficherCommande() {
     if (!panier.length) { afficherPanier(); return; }
@@ -114,9 +147,9 @@
       '<label>Quartier et repère<input name="adresse" autocomplete="street-address" required maxlength="500" placeholder="Ex. : Angré 8e tranche, près de la pharmacie"></label>' +
       '<fieldset><legend>Paiement</legend>' +
         '<label class="choix"><input type="radio" name="paiement" value="livraison" checked> <span>Paiement à la livraison<br><small>Inspectez votre sac avant de payer.</small></span></label>' +
+        // Paiement automatique : apparaît seulement si paiement.waveApi.actif est true (README, étape 8)
+        (N.paiementEnLigne() ? '<label class="choix"><input type="radio" name="paiement" value="wave-en-ligne"> <span>Payer maintenant avec Wave<br><small>L’application Wave s’ouvre pour payer le total, livraison comprise.</small></span></label>' : '') +
         /* ===== EMPLACEMENT WAVE : apparaît seulement si config.js contient un lien ou un QR code Wave ===== */
-        /* ===== EMPLACEMENT WAVE API (futur) : quand C.paiement.waveApi.actif sera true, ajouter ici une option
-           « Payer avec Wave » qui appelle C.paiement.waveApi.urlFonction (fonction serveur) puis ouvre le lien de paiement renvoyé. ===== */
         (waveActif() ? '<label class="choix"><input type="radio" name="paiement" value="wave"> <span>Payer avec Wave</span></label>' +
           '<div class="wave-bloc" data-wave hidden>' + (w.lien ? '<a class="bouton bouton-secondaire" target="_blank" rel="noopener" href="' + encodeURI(w.lien) + '">Ouvrir le paiement Wave</a>' : '') +
           (w.qrCode ? '<img src="' + (window.NUBDI_RACINE || '') + encodeURI(w.qrCode) + '" width="160" height="160" alt="QR code de paiement Wave NUB DI">' : '') +
@@ -125,17 +158,20 @@
       '<h3 class="surtitre">Récapitulatif</h3><div class="recap" data-recap></div>' +
       '<p class="note" data-politique></p>' +
       '<button type="submit" class="bouton">Confirmer sur WhatsApp</button>' +
-      '<p class="note">Finalisez votre commande sur WhatsApp. Aucun paiement en ligne.</p>';
+      '<p class="note" data-fin>Finalisez votre commande sur WhatsApp. Aucun paiement en ligne.</p><p class="erreur-paiement" role="alert" hidden></p>';
     corps.append(retour, f);
     function recap() {
       var zone = f.elements.zone.value, frais = N.livraison.frais(zone), r = f.querySelector('[data-recap]'); r.replaceChildren();
       lignes().forEach(function (x) { var d = el('div'); d.append(el('span', x.nom + ' — ' + x.couleur + ' × ' + x.qte), el('span', N.argent(x.prix * x.qte))); r.append(d); });
       var dl = el('div'); dl.append(el('span', zone ? 'Livraison (' + nomZone(zone) + ')' : 'Livraison'), el('span', !zone ? 'Selon la commune' : frais ? N.argent(frais) : 'Offerte')); r.append(dl);
+      var enLigne = f.elements.paiement.value === 'wave-en-ligne';
+      f.querySelector('button[type="submit"]').textContent = !enLigne ? 'Confirmer sur WhatsApp' : zone ? 'Payer ' + N.argent(sousTotal() + frais) + ' avec Wave' : 'Payer avec Wave';
+      f.querySelector('[data-fin]').textContent = enLigne ? 'Le paiement se fait chez Wave. Le site ne voit jamais votre code secret.' : 'Finalisez votre commande sur WhatsApp. Aucun paiement en ligne.';
       var t = el('div', undefined, 'total'); t.append(el('strong', zone ? 'Total' : 'Total hors livraison'), el('strong', N.argent(sousTotal() + frais))); r.append(t);
     }
     f.elements.zone.value = N.commune.lire(); // déjà choisie sur la page d'un sac, sinon « Choisissez votre commune »
     f.elements.zone.addEventListener('change', function () { N.commune.garder(f.elements.zone.value); window.dispatchEvent(new Event('nubdi-commune')); recap(); }); recap(); N.livraison.rafraichir();
-    f.querySelectorAll('input[name="paiement"]').forEach(function (r) { r.addEventListener('change', function () { var b = f.querySelector('[data-wave]'); if (b) b.hidden = f.elements.paiement.value !== 'wave'; }); });
+    f.querySelectorAll('input[name="paiement"]').forEach(function (r) { r.addEventListener('change', function () { var b = f.querySelector('[data-wave]'); if (b) b.hidden = f.elements.paiement.value !== 'wave'; f.querySelector('.erreur-paiement').hidden = true; recap(); }); });
     N.pixel('InitiateCheckout', lignes());
     f.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -143,6 +179,18 @@
       ['nom', 'tel', 'zone', 'adresse'].forEach(function (k) { var i = f.elements[k]; i.setCustomValidity(val(k) ? '' : (window.NUBDI_T || String)('Veuillez renseigner ce champ.')); i.oninput = function () { i.setCustomValidity(''); }; });
       if (!f.reportValidity()) return;
       var zoneEl = f.elements.zone, frais = N.livraison.frais(zoneEl.value), wave = f.elements.paiement.value === 'wave';
+      var donnees = { lignes: N.panier.contenu(), nom: val('nom'), tel: val('tel'), email: f.elements.email ? val('email') : '', site: f.elements.site ? val('site') : '',
+        zone: zoneEl.value, adresse: val('adresse'), paiement: f.elements.paiement.value, total: sousTotal() + frais, langue: document.documentElement.lang === 'en' ? 'en' : 'fr' };
+      if (donnees.paiement === 'wave-en-ligne') {
+        var payer = f.querySelector('button[type="submit"]'), err = f.querySelector('.erreur-paiement'); payer.disabled = true; payer.textContent = 'Ouverture de Wave…'; err.hidden = true;
+        enregistrerCommande(donnees).then(function (r) {
+          if (r && r.numero) try { localStorage.setItem(CLE_PAIEMENT, JSON.stringify({ id: derniereCommande.id, numero: r.numero })); } catch (e) {}
+          if (r && r.paye) { history.replaceState(null, '', '?paiement=ok'); return retourPaiement(); }
+          if (r && /^https:\/\/pay\.wave\.com\//.test(r.lien || '')) { setTimeout(function () { payer.disabled = false; recap(); }, 4000); location.href = r.lien; return; }
+          payer.disabled = false; recap(); err.textContent = 'Le paiement Wave n’a pas pu s’ouvrir et rien n’a été débité. Réessayez, ou choisissez le paiement à la livraison.'; err.hidden = false;
+        });
+        return;
+      }
       var texte = ['Bonjour NUB DI, je souhaite passer cette commande :', '']
         .concat(lignes().map(function (x) { return x.nom + ' — ' + x.couleur + ' × ' + x.qte + ' : ' + N.argent(x.prix * x.qte); }))
         .concat(['', 'Total des sacs : ' + N.argent(sousTotal()),
@@ -152,8 +200,7 @@
           wave ? 'Paiement : Wave.' : 'Paiement à la livraison, après inspection du sac.',
           'Merci de confirmer la disponibilité et le total avec la livraison.']).join('\n');
       var url = N.wa(texte);
-      var suivi = enregistrerCommande({ lignes: N.panier.contenu(), nom: val('nom'), tel: val('tel'), email: f.elements.email ? val('email') : '', site: f.elements.site ? val('site') : '',
-        zone: zoneEl.value, adresse: val('adresse'), paiement: wave ? 'wave' : 'livraison', total: sousTotal() + frais, langue: document.documentElement.lang === 'en' ? 'en' : 'fr' });
+      var suivi = enregistrerCommande(donnees);
       // Sans « noopener » ici : window.open renverrait toujours null et WhatsApp s'ouvrirait deux fois. On coupe le lien juste après.
       var fen = window.open(url, '_blank');
       if (fen) fen.opener = null;
@@ -201,6 +248,6 @@
     dialog.addEventListener('click', function (e) { if (e.target === dialog) fermer(); });
     document.querySelectorAll('.panier-bouton').forEach(function (b) { b.addEventListener('click', N.panier.ouvrir); });
     window.addEventListener('nub-livraison-change', function () { if (dialog.open && dialog.dataset.vue === 'panier') afficherPanier(); });
-    sauver();
+    sauver(); retourPaiement();
   });
 })();

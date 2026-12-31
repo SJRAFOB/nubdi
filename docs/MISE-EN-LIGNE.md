@@ -47,4 +47,9 @@ Relevé public du 31 décembre 2026 : domaine chez **Porkbun**, expire le **11 o
 - [ ] Suivre le `README.md`, étape 7 (Resend, secrets, fonction, `commandes: true`).
 - [ ] Commande de test : e-mail à la boutique, e-mail à la cliente, puis confirmation depuis l'admin.
 
+## 7. Paiement automatique avec Wave
+- [ ] Compte Wave Business de la boutique, avec l'API Checkout.
+- [ ] Suivre le `README.md`, étape 8 (clés, webhook, `waveApi: { actif: true }`).
+- [ ] Un vrai petit achat, puis le rembourser dans Wave Business.
+
 **Revenir en arrière :** retirer le domaine du projet Pages et remettre dans le DNS les enregistrements de la capture.

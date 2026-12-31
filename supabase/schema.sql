@@ -104,6 +104,10 @@ create table if not exists public.commandes (
   livraison integer not null check (livraison >= 0),
   total integer not null check (total = sous_total + livraison),
   paiement text not null check (paiement in ('livraison', 'wave')),
+  paiement_statut text not null default 'aucun' check (paiement_statut in ('aucun', 'attente', 'paye', 'a_verifier')),
+  wave_session text,
+  wave_transaction text,
+  paye_le timestamptz,
   langue text not null default 'fr' check (langue in ('fr', 'en')),
   emails jsonb not null default '{}'::jsonb,
   ip_hash text   -- empreinte illisible de l'adresse IP, contre les envois en masse ; effacée après 48 h

@@ -757,3 +757,4 @@ html.trad-attente body{visibility:hidden}
 .filtre-favoris[aria-pressed="true"] svg{color:#fff}
 .vus-recemment{margin-top:56px;margin-bottom:56px}
 @media (min-width:900px){.filtre-favoris,.lien-reinit{order:2}}
+.erreur-paiement{margin:10px 0 0;padding:10px 12px;background:#fbeeec;color:#8a1b15;font-size:14px}

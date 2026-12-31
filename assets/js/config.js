@@ -48,9 +48,9 @@ window.NUBDI_CONFIG = {
   // Tant que ces deux champs sont vides, l'option Wave n'apparaît pas (seul le paiement à la livraison est proposé).
   paiement: {
     wave: { lien: '', qrCode: '' }, // ex. lien: 'https://pay.wave.com/m/XXXX', qrCode: 'assets/img/wave-qr.png'
-    // EMPLACEMENT FUTUR « Payer avec Wave » par l'API Wave (désactivé). Ne JAMAIS mettre la clé API Wave ici :
-    // ce fichier est public. La clé reste sur un serveur (fonction). Voir README, section « Paiement Wave par API ».
-    waveApi: { actif: false, urlFonction: '' }
+    // Paiement automatique « Payer maintenant avec Wave ». Mettre true seulement après le README, étape 8.
+    // Ne JAMAIS mettre une clé Wave ici : ce fichier est public. Les clés restent dans les secrets de Supabase.
+    waveApi: { actif: false }
   },
 
   // Réseaux sociaux : laisser vide pour masquer le lien

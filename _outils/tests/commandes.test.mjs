@@ -4,16 +4,25 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { createHmac } from 'node:crypto';
 import { traiter, ZONES, emailCliente, numeroWhatsapp } from '../../supabase/functions/commandes/index.ts';
 
 const ADMIN = '11111111-1111-4111-8111-111111111111';
 const id = n => `22222222-2222-4222-8222-${String(n).padStart(12, '0')}`;
-const env = { SUPABASE_URL: 'https://base.test', SUPABASE_SECRET_KEYS: '{"default":"sb_secret_x"}', RESEND_API_KEY: 're_x', EMAIL_BOUTIQUE: 'boutique@exemple.com', EMAIL_EXPEDITEUR: 'NUB DI <commandes@exemple.com>' };
-let commandes, mails, resendOk;
+const env = { SUPABASE_URL: 'https://base.test', SUPABASE_SECRET_KEYS: '{"default":"sb_secret_x"}', RESEND_API_KEY: 're_x', EMAIL_BOUTIQUE: 'boutique@exemple.com', EMAIL_EXPEDITEUR: 'NUB DI <commandes@exemple.com>',
+  WAVE_API_KEY: 'wave_x', WAVE_SIGNING_SECRET: 'signe', WAVE_WEBHOOK_SECRET: 'webhook' };
+let commandes, mails, resendOk, sessions, waveOk;
+const signer = (secret, texte, t = Math.floor(Date.now() / 1000)) => `t=${t},v1=${createHmac('sha256', secret).update(t + texte).digest('hex')}`;
 
 globalThis.fetch = async (u, o = {}) => {
   const url = new URL(u), h = o.headers || {}, json = (x, s = 200, e = {}) => new Response(JSON.stringify(x), { status: s, headers: e });
   if (url.host === 'api.resend.com') { if (!resendOk) return json({}, 500); mails.push({ ...JSON.parse(o.body), cle: h['Idempotency-Key'] }); return json({ id: 'x' }); }
+  if (url.host === 'api.wave.com') {
+    assert.equal(h.Authorization, 'Bearer wave_x'); assert.equal(h['Wave-Signature'], signer('signe', o.body || '', h['Wave-Signature'].match(/t=(\d+)/)[1]));
+    if (!waveOk) return json({ code: 'x' }, 500);
+    if (o.method === 'POST') { const s = { id: 'cos-' + (sessions.length + 1), checkout_status: 'open', payment_status: 'processing', ...JSON.parse(o.body) }; s.wave_launch_url = 'https://pay.wave.com/c/' + s.id; sessions.push(s); return json(s); }
+    return json(sessions.find(s => url.pathname.endsWith('/' + s.id)));
+  }
   assert.equal(h.apikey, 'sb_secret_x');
   if (url.pathname === '/auth/v1/user') return h.Authorization === 'Bearer admin' ? json({ id: ADMIN }) : h.Authorization === 'Bearer autre' ? json({ id: id(999) }) : json({}, 401);
   assert.equal(h.Authorization, undefined, 'une clé sb_secret ne va jamais dans Authorization');
@@ -23,7 +32,7 @@ globalThis.fetch = async (u, o = {}) => {
   const garde = c => [...q].every(([k, v]) => { if (k === 'select' || k === 'limit') return true; const [, op, x] = v.match(/^(eq|neq|gte|lt|not)\.(.*)$/); const y = c[k];
     return op === 'eq' ? String(y) === x : op === 'neq' ? String(y) !== x : op === 'gte' ? y >= x : op === 'lt' ? y < x : y != null; });
   const l = commandes.filter(garde), m = o.method || 'GET';
-  if (m === 'POST') { const c = { numero: 1001 + commandes.length, statut: 'nouvelle', emails: {}, cree_le: new Date().toISOString(), ...JSON.parse(o.body) }; commandes.push(c); return json([c], 201); }
+  if (m === 'POST') { const c = { numero: 1001 + commandes.length, statut: 'nouvelle', emails: {}, wave_session: null, wave_transaction: null, cree_le: new Date().toISOString(), ...JSON.parse(o.body) }; commandes.push(c); return json([c], 201); }
   if (m === 'PATCH') { l.forEach(c => Object.assign(c, JSON.parse(o.body))); return json(l); }
   if (m === 'DELETE') { commandes = commandes.filter(c => !l.includes(c)); return json([]); }
   return json(l, 200, { 'content-range': `0-0/${l.length}` });
@@ -34,7 +43,7 @@ const appel = async (corps, { origine = 'https://nub-di.com', jeton, ip = '1.1.1
   const t = await r.text(); return { s: r.status, h: r.headers, d: t ? JSON.parse(t) : null };
 };
 const cmd = (n = 1, plus = {}) => ({ id: id(n), nom: 'Awa Test', tel: '07 00 00 00 00', email: 'awa@exemple.com', zone: 'koumassi', adresse: 'Près de la pharmacie', lignes: [{ sac: 'elya', couleur: 'Gris', qte: 2 }], total: 47000, paiement: 'livraison', langue: 'fr', ...plus });
-test.beforeEach(() => { commandes = []; mails = []; resendOk = true; });
+test.beforeEach(() => { commandes = []; mails = []; resendOk = true; sessions = []; waveOk = true; });
 
 test('les communes et les prix sont ceux du site', () => {
   const w = {}; vm.runInNewContext(fs.readFileSync('assets/js/config.js', 'utf8'), { window: w }); const L = w.NUBDI_CONFIG.livraison;
@@ -93,4 +102,61 @@ test('anglais, numéros et réponse OPTIONS', async () => {
   await appel(cmd(1, { langue: 'en' })); assert.match(mails[1].subject, /received your order/); assert.match(mails[1].text, /47,000 F CFA/); assert.match(emailCliente(commandes[0], true).sujet, /is confirmed/);
   assert.equal(numeroWhatsapp('+225 07 19 93 06 61'), '2250719930661'); assert.equal(numeroWhatsapp('0719930661'), '2250719930661'); assert.equal(numeroWhatsapp('0033612345678'), '33612345678');
   const o = await appel(null, { methode: 'OPTIONS' }); assert.equal(o.s, 204); assert.equal(o.h.get('access-control-allow-origin'), 'https://nub-di.com');
+});
+
+/* ---------- Paiement Wave ---------- */
+const cmdWave = (n = 1, plus = {}) => cmd(n, { paiement: 'wave-en-ligne', ...plus });
+const payer = (s, n = 1) => Object.assign(s, { checkout_status: 'complete', payment_status: 'succeeded', transaction_id: 'T' + n });
+const deWave = async (s, { secret = 'webhook', t, type = 'checkout.session.completed', signature } = {}) => {
+  const brut = JSON.stringify({ id: 'AE', type, data: s });
+  const r = await traiter(new Request('https://base.test/f', { method: 'POST', headers: { 'wave-signature': signature ?? signer(secret, brut, t) }, body: brut }), k => env[k]); return r.status;
+};
+test('Wave : lien de paiement au bon montant, aucun e-mail avant le paiement', async () => {
+  const r = await appel(cmdWave(1, { total: 10 })); assert.deepEqual(r.d, { ok: true, numero: 1001, paye: false, lien: 'https://pay.wave.com/c/cos-1' });
+  assert.equal(sessions[0].amount, '47000'); assert.equal(sessions[0].client_reference, id(1)); assert.equal(sessions[0].success_url, 'https://nub-di.com/?paiement=ok');
+  assert.equal(commandes[0].paiement_statut, 'attente'); assert.equal(mails.length, 0);
+  await appel(cmdWave(2), { origine: 'https://sjrafob.github.io' }); assert.equal(sessions[1].error_url, 'https://sjrafob.github.io/nubdi/?paiement=echec');
+});
+test('Wave : paiement reçu, e-mails une seule fois même si Wave répète', async () => {
+  await appel(cmdWave()); payer(sessions[0]); assert.equal(await deWave(sessions[0]), 200); assert.equal(await deWave(sessions[0]), 200);
+  assert.equal(commandes[0].paiement_statut, 'paye'); assert.equal(commandes[0].wave_transaction, 'T1'); assert.equal(mails.length, 2);
+  assert.match(mails[0].text, /Payé par Wave \(transaction T1\)/); assert.match(mails[1].text, /rien à payer à la livraison/);
+});
+test('Wave : faux messages refusés', async () => {
+  await appel(cmdWave()); const faux = { ...sessions[0], payment_status: 'succeeded' }, vieux = Math.floor(Date.now() / 1000) - 400;
+  for (const o of [{ secret: 'autre' }, { t: vieux }, { signature: 'n’importe'.replace('’', '') }, { signature: 't=1,v1=' }]) assert.equal(await deWave(faux, o), 401);
+  assert.equal(commandes[0].paiement_statut, 'attente'); assert.equal(mails.length, 0);
+  assert.equal(await deWave(faux, { type: 'checkout.session.payment_failed' }), 200); assert.equal(commandes[0].paiement_statut, 'attente');
+});
+test('Wave : la signature de l’exemple officiel est reconnue par le même calcul', () => {
+  const corps = '{"id": "AE_ijzo7oGgrlM7", "type": "checkout.session.completed", "data": {"id": "cos-1b01sghpg100j", "amount": "100", "checkout_status": "complete", "client_reference": null, "currency": "XOF", "error_url": "https://example.com/error", "last_payment_error": null, "business_name": "Annas Apiaries", "payment_status": "succeeded", "success_url": "https://example.com/success", "wave_launch_url": "https://pay.wave.com/c/cos-1b01sghpg100j?a=100&c=XOF&m=Annas%20Apiaries", "when_completed": "2022-11-08T15:05:45Z", "when_created": "2022-11-08T15:05:32Z", "when_expires": "2022-11-09T15:05:32Z", "transaction_id": "TCN4Y4ZC3FM"}}';
+  assert.equal(signer('wave_sn_WHS_xz4m6g8rjs9bshxy05xj4khcvjv7j3hcp4fbpvv6met0zdrjvezg', corps, 1667920421), 't=1667920421,v1=53c971695230e9c51b1030d673eee76e70bbcdf8a7c5b8c1d44e0b8b1329647b');
+});
+test('Wave : un mauvais montant n’est jamais accepté comme payé', async () => {
+  await appel(cmdWave()); payer(sessions[0]).amount = '100'; await deWave(sessions[0]);
+  assert.equal(commandes[0].paiement_statut, 'a_verifier'); assert.equal(mails.length, 1); assert.match(mails[0].subject, /Paiement à vérifier/);
+});
+test('Wave : second paiement signalé, encaissement étranger ignoré', async () => {
+  await appel(cmdWave()); payer(sessions[0]); await deWave(sessions[0]); mails = [];
+  await deWave({ ...sessions[0], id: 'cos-9', transaction_id: 'T9' }); assert.match(mails[0].subject, /Second paiement/);
+  assert.equal(await deWave({ ...sessions[0], client_reference: null }), 200); assert.equal(await deWave({ ...sessions[0], client_reference: id(77) }), 200); assert.equal(mails.length, 1);
+});
+test('Wave : réessayer reprend la session ouverte, ou en crée une si elle a expiré', async () => {
+  await appel(cmdWave()); assert.equal((await appel(cmdWave())).d.lien, 'https://pay.wave.com/c/cos-1'); assert.equal(sessions.length, 1);
+  sessions[0].checkout_status = 'expired'; assert.equal((await appel(cmdWave())).d.lien, 'https://pay.wave.com/c/cos-2'); assert.equal(commandes.length, 1);
+  payer(sessions[1]); assert.equal((await appel(cmdWave())).d.paye, true); assert.equal(sessions.length, 2);
+});
+test('Wave : au retour, le serveur vérifie lui-même si le message de Wave s’est perdu', async () => {
+  await appel(cmdWave()); const suivi = () => appel({ action: 'suivi', id: id(1) });
+  assert.deepEqual((await suivi()).d, { ok: true, numero: 1001, paye: false }); payer(sessions[0]);
+  assert.deepEqual((await suivi()).d, { ok: true, numero: 1001, paye: true }); await deWave(sessions[0]); assert.equal(mails.length, 2);
+  assert.equal((await appel({ action: 'suivi', id: id(55) })).s, 404);
+});
+test('Wave : panne ou clé absente, la cliente reçoit une erreur et rien n’est payé', async () => {
+  waveOk = false; assert.equal((await appel(cmdWave())).s, 502); assert.equal(commandes[0].paiement_statut, 'attente'); waveOk = true; assert.ok((await appel(cmdWave())).d.lien);
+  const cle = env.WAVE_API_KEY; env.WAVE_API_KEY = ''; assert.equal((await appel(cmdWave(2))).s, 503); env.WAVE_API_KEY = cle; assert.equal(commandes.length, 1);
+});
+test('Wave : « Vérifier le paiement » est réservé à l’admin', async () => {
+  await appel(cmdWave()); payer(sessions[0]); const v = { action: 'statut', id: id(1), verifier: true };
+  assert.equal((await appel(v)).s, 403); assert.equal((await appel(v, { jeton: 'admin' })).d.paye, true);
 });

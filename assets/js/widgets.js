@@ -33,6 +33,7 @@
 
   /* La page Confidentialité dit ce que le site fait vraiment : textes différents selon que les commandes sont enregistrées ou non */
   document.querySelectorAll('[data-commandes]').forEach(function (e) { e.hidden = (e.getAttribute('data-commandes') === 'oui') !== N.commandesEnLigne(); });
+  document.querySelectorAll('[data-paiement-ligne]').forEach(function (e) { e.hidden = (e.getAttribute('data-paiement-ligne') === 'oui') !== N.paiementEnLigne(); });
 
   /* ---- 2. Calculateur de livraison ---- */
   var id = new URLSearchParams(location.search).get('modele');

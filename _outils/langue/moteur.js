@@ -36,6 +36,8 @@
     [/^Total avec livraison : (.+)$/, function (m) { return 'Total with delivery: ' + chiffres(m[1]); }],
     [/^Livraison : offerte$/, function () { return 'Delivery: free'; }],
     [/^Commande n° (\d+) enregistrée\.( Un e-mail vient de vous être envoyé\.)?$/, function (m) { return 'Order no. ' + m[1] + ' saved.' + (m[2] ? ' An email has just been sent to you.' : ''); }],
+    [/^Payer (.+) avec Wave$/, function (m) { return 'Pay ' + chiffres(m[1]) + ' with Wave'; }],
+    [/^Merci ! Votre commande n° (\d+) est payée\. La boutique vous contacte pour organiser la livraison\.$/, function (m) { return 'Thank you! Your order no. ' + m[1] + ' is paid. The shop will contact you to arrange delivery.'; }],
     [/^Voir les (\d+) sacs$/, function (m) { return 'See the ' + m[1] + ' bags'; }],
     [/^Voir (.+?) : photo (\d+)$/, function (m) { return 'View ' + m[1] + ': photo ' + m[2]; }],
     [/^Voir (.+?) : (.+)$/, function (m) { return 'View ' + m[1] + ': ' + vue(m[2]); }],
