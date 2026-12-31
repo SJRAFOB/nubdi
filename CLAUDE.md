@@ -12,7 +12,7 @@
 - **Livraison** : prix par commune depuis Adjamé (1 500 / 2 000 F CFA, 3 000 à Grand-Bassam, voir `frais` et `zones` dans `config.js`). L'offre de 5 h gratuite est **éteinte** (`offreBienvenue: false`). Les lignes plus bas qui parlent du compte à rebours de 5 h décrivent l'ancienne règle.
 - Bouton EN/FR en place (17 déc.). Étiquette « Nouveau » sur 5 sacs, contenance remplie pour les 15 sacs, avis clientes vides (section cachée).
 - Reste à faire : projet Supabase (README étapes 1 à 3), Cloudflare Pages (étape 4), import des 15 sacs (étape 5), domaine nub-di.com (DNS), vrais avis avec accord des clientes, fiche Google et bios des réseaux, lien/QR Wave.
-- Après toute modification d'un fichier mis en cache, changer `VERSION` dans `sw.js` (et `admin/sw.js` pour l'admin), sinon les téléphones gardent l'ancienne version.
+- Avant chaque mise en ligne qui touche un fichier du site : `python _outils/version.py`. Il change `VERSION` dans `sw.js` et le `?v=` des JS et CSS dans toutes les pages ; sans lui, un navigateur peut mélanger anciens et nouveaux fichiers (« La collection n'a pas pu être chargée »). Pour l'admin, changer `VERSION` dans `admin/sw.js`.
 - Avant de proposer un changement, lire le fichier concerné ; faire des commits petits et en français.
 
 ## Le projet

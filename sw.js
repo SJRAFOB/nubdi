@@ -3,8 +3,8 @@
    - catalogue (produits.json) : réseau d'abord, pour voir tout de suite les changements ;
    - photos : copie locale d'abord (elles changent rarement), avec une limite de taille.
    L'admin (/admin/) a son propre service worker et n'est pas touché ici.
-   Changer VERSION après une mise à jour importante des fichiers du site. */
-var VERSION = 'nubdi-v24';
+   Avant chaque mise en ligne : python _outils/version.py (change VERSION et l'adresse des fichiers dans les pages). */
+var VERSION = 'nubdi-v25';
 var COQUILLE = ['./', 'index.html', 'sac.html', 'a-propos.html', 'livraison-retours.html', 'contact.html', 'faq.html', 'mentions-legales.html', 'confidentialite.html', 'manifest.webmanifest', 'assets/css/style.css',
   'assets/js/config.js', 'assets/js/config-supabase.js', 'assets/js/commun.js', 'assets/js/widgets.js', 'assets/js/panier.js',
   'assets/js/catalogue.js', 'assets/js/produit.js', 'assets/js/langue.js', 'assets/js/langue-en.js', 'assets/data/produits.json', 'assets/img/favicon-48.png', 'assets/img/logo-entete.png',
@@ -12,7 +12,7 @@ var COQUILLE = ['./', 'index.html', 'sac.html', 'a-propos.html', 'livraison-reto
 var MAX_PHOTOS = 150;
 
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(COQUILLE); }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(COQUILLE.map(function (u) { return new Request(u, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); }));
 });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (cles) {
@@ -27,7 +27,8 @@ function simple(r) {
 }
 function copieLocale(req) {
   var page = req.mode === 'navigate';
-  return caches.match(req, { ignoreSearch: page }).then(function (r) {
+  var fichier = /\/assets\/(js|css)\//.test(new URL(req.url).pathname); // commun.js?v=25 : gardé sous le nom commun.js
+  return caches.match(req, { ignoreSearch: page || fichier }).then(function (r) {
     if (r || !page) return r;
     return caches.match(new URL(req.url).pathname.replace(/\/$/, '/index') + '.html').then(function (h) { return h || caches.match('index.html'); });
   }).then(simple);

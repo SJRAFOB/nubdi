@@ -25,7 +25,7 @@
   window.NUBDI_MONTRER = function () { if (!montre) { montre = true; html.classList.remove('trad-attente'); } };
   setTimeout(window.NUBDI_MONTRER, 2500);
   var s = d.createElement('script');
-  s.src = src.replace(/langue\.js(\?.*)?$/, 'langue-en.js');
+  s.src = src.replace(/langue\.js(\?.*)?$/, 'langue-en.js$1');
   s.onerror = window.NUBDI_MONTRER;
   d.head.appendChild(s);
 })();
