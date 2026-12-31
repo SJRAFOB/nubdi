@@ -1,6 +1,6 @@
 /* NUB DI — panier (localStorage) + commande groupée sur WhatsApp.
    Reprend le fonctionnement de cart.js du site actuel, avec en plus :
-   frais de livraison dans le total, zone de livraison, panier vidé après la commande,
+   frais de livraison dans le total, zone de livraison, panier vidé quand la cliente confirme l'envoi,
    emplacement Wave (affiché seulement s'il est configuré). */
 (function () {
   'use strict';
@@ -95,7 +95,7 @@
       '<h3 class="surtitre">Vos coordonnées</h3>' +
       '<label>Nom et prénom<input name="nom" autocomplete="name" required maxlength="160" placeholder="Votre nom complet"></label>' +
       '<label>Téléphone / WhatsApp<input name="tel" type="tel" inputmode="tel" autocomplete="tel" required minlength="8" maxlength="30" placeholder="+225 07 00 00 00 00"></label>' +
-      '<label>Commune de livraison<select name="zone" required>' + zones + '</select></label>' +
+      '<label>Commune de livraison<select name="zone" required><option value="" selected disabled>Choisissez votre commune</option>' + zones + '</select></label>' +
       '<label>Quartier et repère<input name="adresse" autocomplete="street-address" required maxlength="500" placeholder="Ex. : Angré 8e tranche, près de la pharmacie"></label>' +
       '<fieldset><legend>Paiement</legend>' +
         '<label class="choix"><input type="radio" name="paiement" value="livraison" checked> <span>Paiement à la livraison<br><small>Inspectez votre sac avant de payer.</small></span></label>' +
@@ -115,8 +115,8 @@
     function recap() {
       var zone = f.elements.zone.value, frais = N.livraison.frais(zone), r = f.querySelector('[data-recap]'); r.replaceChildren();
       lignes().forEach(function (x) { var d = el('div'); d.append(el('span', x.nom + ' — ' + x.couleur + ' × ' + x.qte), el('span', N.argent(x.prix * x.qte))); r.append(d); });
-      var dl = el('div'); dl.append(el('span', 'Livraison (' + nomZone(f.elements.zone.value) + ')'), el('span', frais ? N.argent(frais) : 'Offerte')); r.append(dl);
-      var t = el('div', undefined, 'total'); t.append(el('strong', 'Total'), el('strong', N.argent(sousTotal() + frais))); r.append(t);
+      var dl = el('div'); dl.append(el('span', zone ? 'Livraison (' + nomZone(zone) + ')' : 'Livraison'), el('span', !zone ? 'Selon la commune' : frais ? N.argent(frais) : 'Offerte')); r.append(dl);
+      var t = el('div', undefined, 'total'); t.append(el('strong', zone ? 'Total' : 'Total hors livraison'), el('strong', N.argent(sousTotal() + frais))); r.append(t);
     }
     f.elements.zone.addEventListener('change', recap); recap(); N.livraison.rafraichir();
     f.querySelectorAll('input[name="paiement"]').forEach(function (r) { r.addEventListener('change', function () { var b = f.querySelector('[data-wave]'); if (b) b.hidden = f.elements.paiement.value !== 'wave'; }); });
@@ -124,7 +124,7 @@
     f.addEventListener('submit', function (e) {
       e.preventDefault();
       var val = function (k) { return String(f.elements[k].value || '').trim(); };
-      ['nom', 'tel', 'adresse'].forEach(function (k) { var i = f.elements[k]; i.setCustomValidity(val(k) ? '' : (window.NUBDI_T || String)('Veuillez renseigner ce champ.')); i.oninput = function () { i.setCustomValidity(''); }; });
+      ['nom', 'tel', 'zone', 'adresse'].forEach(function (k) { var i = f.elements[k]; i.setCustomValidity(val(k) ? '' : (window.NUBDI_T || String)('Veuillez renseigner ce champ.')); i.oninput = function () { i.setCustomValidity(''); }; });
       if (!f.reportValidity()) return;
       var zoneEl = f.elements.zone, frais = N.livraison.frais(zoneEl.value), wave = f.elements.paiement.value === 'wave';
       var texte = ['Bonjour NUB DI, je souhaite passer cette commande :', '']
@@ -136,11 +136,11 @@
           wave ? 'Paiement : Wave.' : 'Paiement à la livraison, après inspection du sac.',
           'Merci de confirmer la disponibilité et le total avec la livraison.']).join('\n');
       var url = N.wa(texte);
-      var fen = window.open(url, '_blank', 'noopener,noreferrer');
-      panier = []; sauver();
-      try { sessionStorage.setItem('nub-di-derniere-commande', url); } catch (err) {}
+      // Sans « noopener » ici : window.open renverrait toujours null et WhatsApp s'ouvrirait deux fois. On coupe le lien juste après.
+      var fen = window.open(url, '_blank');
+      if (fen) fen.opener = null;
       afficherConfirmation(url);
-      if (!fen) location.href = url;
+      if (!fen) location.href = url; // fenêtre bloquée (navigateur de Facebook, Instagram…)
     });
     f.querySelector('input').focus();
   }
@@ -150,7 +150,9 @@
     var box = el('div', undefined, 'confirmation');
     box.append(el('h3', 'Merci !'), el('p', 'Votre commande est prête dans WhatsApp. Envoyez le message pour la confirmer auprès de NUB DI.', 'note'));
     var a = el('a', 'Rouvrir le message WhatsApp', 'bouton'); a.href = url; a.target = '_blank'; a.rel = 'noopener';
-    box.append(a, bouton('Continuer mes achats', fermer, 'lien-texte')); corps.append(box);
+    // Le panier n'est vidé que si la cliente confirme l'envoi : si WhatsApp ne s'ouvre pas, sa commande n'est pas perdue.
+    var envoye = bouton('J’ai envoyé le message', function () { panier = []; sauver(); fermer(); N.toast('Merci pour votre commande !'); }, 'bouton bouton-secondaire');
+    box.append(a, envoye, el('p', 'Votre panier reste enregistré tant que vous n’avez pas confirmé l’envoi.', 'note'), bouton('← Retour au panier', afficherPanier, 'lien-texte')); corps.append(box);
   }
 
   N.panier = {
