@@ -1,12 +1,16 @@
 # En-têtes de sécurité (Cloudflare Pages, aussi lu par Netlify). Un hébergement Apache utilise .htaccess.
 # La CSP autorise Supabase (*.supabase.co), la bibliothèque supabase-js de l'admin (cdn.jsdelivr.net) et le pixel Facebook.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-U3A/5cgfTwu6o2h/taqY46JVt89Yies55y0HnbTU9Ow=' 'sha256-bqONCVYLWFmDssQqJQrJa4z6QUm5/jaOg7gDAM8jgBQ=' https://connect.facebook.net https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co https://res.cloudinary.com https://www.facebook.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net https://connect.facebook.net https://www.facebook.com; frame-src https://www.facebook.com; font-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-U3A/5cgfTwu6o2h/taqY46JVt89Yies55y0HnbTU9Ow=' 'sha256-bqONCVYLWFmDssQqJQrJa4z6QUm5/jaOg7gDAM8jgBQ=' https://connect.facebook.net https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co https://res.cloudinary.com https://www.facebook.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net https://connect.facebook.net https://www.facebook.com; frame-src https://www.facebook.com; font-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://www.facebook.com; frame-ancestors 'none'; upgrade-insecure-requests
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+
+# L'adresse technique pages.dev ne doit pas concurrencer nub-di.com dans Google
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
 
 /admin/*
   X-Robots-Tag: noindex

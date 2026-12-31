@@ -196,7 +196,7 @@
     var site = (C.site || '').replace(/\/?$/, '/');
     var ld = document.createElement('script'); ld.type = 'application/ld+json';
     ld.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'ItemList', name: 'La collection NUB DI',
-      itemListElement: sacs.map(function (s, i) { return { '@type': 'ListItem', position: i + 1, url: site + 'sac.html?modele=' + s.id, name: s.nom }; }) });
+      itemListElement: sacs.map(function (s, i) { return { '@type': 'ListItem', position: i + 1, url: site + 'sac?modele=' + s.id, name: s.nom }; }) });
     document.head.append(ld);
   });
 })();

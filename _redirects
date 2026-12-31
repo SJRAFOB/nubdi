@@ -1,0 +1,6 @@
+# Cloudflare Pages : les fichiers internes du projet renvoient à l'accueil (équivalent des blocages de .htaccess).
+/CLAUDE.md / 302
+/README.md / 302
+/docs/* / 302
+/_outils/* / 302
+/supabase/* / 302

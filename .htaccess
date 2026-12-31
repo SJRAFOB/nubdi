@@ -1,6 +1,6 @@
 # En-têtes de sécurité (hébergement Apache / cPanel). Nécessite mod_headers.
 <IfModule mod_headers.c>
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-U3A/5cgfTwu6o2h/taqY46JVt89Yies55y0HnbTU9Ow=' 'sha256-bqONCVYLWFmDssQqJQrJa4z6QUm5/jaOg7gDAM8jgBQ=' https://connect.facebook.net https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co https://res.cloudinary.com https://www.facebook.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net https://connect.facebook.net https://www.facebook.com; frame-src https://www.facebook.com; font-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-U3A/5cgfTwu6o2h/taqY46JVt89Yies55y0HnbTU9Ow=' 'sha256-bqONCVYLWFmDssQqJQrJa4z6QUm5/jaOg7gDAM8jgBQ=' https://connect.facebook.net https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co https://res.cloudinary.com https://www.facebook.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net https://connect.facebook.net https://www.facebook.com; frame-src https://www.facebook.com; font-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://www.facebook.com; frame-ancestors 'none'; upgrade-insecure-requests"
   Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
   Header always set X-Content-Type-Options "nosniff"
   Header always set X-Frame-Options "DENY"
@@ -15,5 +15,7 @@ Options -Indexes
 <FilesMatch "^(README\.md|CLAUDE\.md)$">
   Require all denied
 </FilesMatch>
+ErrorDocument 404 /404.html
+RedirectMatch 404 ^/docs/
 RedirectMatch 404 ^/_outils/
 RedirectMatch 404 ^/supabase/

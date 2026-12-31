@@ -4,7 +4,7 @@
    - photos : copie locale d'abord (elles changent rarement), avec une limite de taille.
    L'admin (/admin/) a son propre service worker et n'est pas touché ici.
    Changer VERSION après une mise à jour importante des fichiers du site. */
-var VERSION = 'nubdi-v21';
+var VERSION = 'nubdi-v22';
 var COQUILLE = ['./', 'index.html', 'sac.html', 'a-propos.html', 'livraison-retours.html', 'contact.html', 'faq.html', 'mentions-legales.html', 'confidentialite.html', 'manifest.webmanifest', 'assets/css/style.css',
   'assets/js/config.js', 'assets/js/config-supabase.js', 'assets/js/commun.js', 'assets/js/panier.js',
   'assets/js/catalogue.js', 'assets/js/produit.js', 'assets/js/langue.js', 'assets/js/langue-en.js', 'assets/data/produits.json', 'assets/img/favicon-48.png', 'assets/img/logo-entete.png',
@@ -19,12 +19,25 @@ self.addEventListener('activate', function (e) {
     return Promise.all(cles.filter(function (k) { return k.indexOf('nubdi-') === 0 && k !== VERSION && k !== 'nubdi-photos'; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
+/* Cloudflare Pages renvoie /faq.html vers /faq. Un navigateur refuse une réponse « redirigée » pour ouvrir une page :
+   on en fait une copie simple, et on retrouve /faq dans la copie de faq.html. */
+function simple(r) {
+  if (!r || !r.redirected) return r;
+  return r.blob().then(function (b) { return new Response(b, { status: r.status, statusText: r.statusText, headers: r.headers }); });
+}
+function copieLocale(req) {
+  var page = req.mode === 'navigate';
+  return caches.match(req, { ignoreSearch: page }).then(function (r) {
+    if (r || !page) return r;
+    return caches.match(new URL(req.url).pathname.replace(/\/$/, '/index') + '.html').then(function (h) { return h || caches.match('index.html'); });
+  }).then(simple);
+}
 function reseauDabord(req) {
   return fetch(req).then(function (r) {
     if (r && r.ok) { var copie = r.clone(); caches.open(VERSION).then(function (c) { c.put(req, copie); }); }
     return r;
   }).catch(function () {
-    return caches.match(req, { ignoreSearch: req.mode === 'navigate' }).then(function (r) { return r || caches.match('index.html'); });
+    return copieLocale(req).then(function (r) { return r || Response.error(); });
   });
 }
 function photo(req) {

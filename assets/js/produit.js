@@ -24,7 +24,7 @@
     var choix = 0, photo = 0;
     s.variantes.forEach(function (v, i) { if (v.slug === q.get('couleur')) choix = i; });
     var $ = function (sel) { return page.querySelector(sel); };
-    var nom = titreNom(s.nom), url = site + 'sac.html?modele=' + encodeURIComponent(s.id);
+    var nom = titreNom(s.nom), url = site + 'sac?modele=' + encodeURIComponent(s.id);
 
     /* En-tête de page : titre, description, partage, référencement */
     var premiere = (s.variantes[0].description || '').split(/(?<=[.!?])\s/)[0];
