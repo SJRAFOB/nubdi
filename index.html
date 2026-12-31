@@ -73,9 +73,8 @@ fbq('init','1131599356056458');fbq('track','PageView');
 <main id="contenu">
   <section class="vitrine" aria-labelledby="titre-accueil">
     <div class="vitrine-texte">
-      <h1 id="titre-accueil">Sacs à main NUB DI</h1>
-      <p>NUB DI vous propose des sacs à main élégants et originaux à des prix accessibles. Des pièces pour exprimer votre style et sublimer vos tenues.</p>
-      <a class="bouton vitrine-bouton" href="#collection">Voir la collection</a>
+      <h1 id="titre-accueil">Quelle est votre couleur&nbsp;?</h1>
+      <p>Touchez une couleur pour voir les sacs à main NUB DI qui existent dans cette teinte.</p>
     </div>
     <div class="vitrine-scene" data-vitrine role="region" aria-roledescription="carrousel" aria-label="Sacs à la une">
       <div class="vitrine-anneau" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
@@ -86,6 +85,11 @@ fbq('init','1131599356056458');fbq('track','PageView');
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path class="i-pause" d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2"/><path class="i-lecture" d="M7 5l12 7-12 7z" fill="currentColor"/></svg>
         </button>
       </div>
+    </div>
+    <div class="vitrine-choix">
+      <!-- Une pastille par famille de couleur, remplie par catalogue.js -->
+      <div class="vitrine-couleurs" data-vitrine-couleurs role="group" aria-label="Choisir une couleur"></div>
+      <a class="bouton vitrine-bouton" href="#collection" data-vitrine-voir>Voir la collection</a>
     </div>
   </section>
 
@@ -107,9 +111,9 @@ fbq('init','1131599356056458');fbq('track','PageView');
         <div class="panneau-filtres" id="panneau-filtres" hidden>
           <fieldset class="groupe-filtre"><legend>Prix</legend><div class="puces" data-puces-prix></div></fieldset>
           <fieldset class="groupe-filtre"><legend>Couleur</legend><div class="puces" data-puces-couleur></div></fieldset>
-          <button type="button" class="lien-reinit" id="reinit" hidden>Effacer les filtres</button>
         </div>
         <p class="resultats" id="resultats" aria-live="polite">Chargement…</p>
+        <button type="button" class="lien-reinit" id="reinit" hidden>Effacer les filtres</button>
         <label class="tri">Trier <select id="tri">
           <option value="collection">Ordre de la collection</option>
           <option value="prix-croissant">Prix croissant</option>

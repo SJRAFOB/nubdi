@@ -19,34 +19,47 @@
     sacs.forEach(function (s, i) { grille.append(N.carte(s, i, 'h2')); });
     var cartes = Array.prototype.slice.call(grille.querySelectorAll('.carte'));
 
-    /* ---- Vitrine : les sacs défilent doucement en grand ---- */
-    (function vitrine() {
-      var scene = document.querySelector('[data-vitrine]'); if (!scene) return;
+    /* ---- Vitrine : le cercle montre les sacs de la couleur choisie, ou de toute la collection ---- */
+    var MAX_VITRINE = 6;
+    // Sacs d'une famille de couleur, avec la variante à montrer : d'abord les sacs unis dans cette couleur, puis les bicolores
+    function sacsDeCouleur(f) {
+      return sacs.map(function (s) {
+        var uni = s.variantes.filter(function (v) { return (v.familles || []).length === 1 && v.familles[0] === f; })[0];
+        return { s: s, uni: !!uni, v: uni || s.variantes.filter(function (v) { return (v.familles || []).indexOf(f) !== -1; })[0] };
+      }).filter(function (x) { return x.v && x.v.images[0]; }).sort(function (a, b) { return b.uni - a.uni; });
+    }
+    var vitrine = (function () {
+      var scene = document.querySelector('[data-vitrine]'); if (!scene) return { montrer: function () {} };
       var zone = scene.querySelector('.vitrine-diapos'), points = scene.querySelector('.vitrine-points'), pause = scene.querySelector('.vitrine-pause');
-      // Départ au hasard à chaque visite : on tire un sac parmi toute la collection, puis les 5 suivants
-      var tous = sacs.filter(function (s) { return s.variantes[0] && s.variantes[0].images[0]; });
-      var depart = Math.floor(Math.random() * tous.length);
-      var choix = tous.slice(depart).concat(tous.slice(0, depart)).slice(0, 6);
-      if (!choix.length) { scene.hidden = true; return; }
+      // Sans couleur choisie : départ au hasard à chaque visite, puis les sacs suivants de la collection
+      var tous = sacs.filter(function (s) { return s.variantes[0] && s.variantes[0].images[0]; }).map(function (s) { return { s: s, v: s.variantes[0] }; });
+      var depart = Math.floor(Math.random() * tous.length); tous = tous.slice(depart).concat(tous.slice(0, depart));
+      if (!tous.length) { scene.hidden = true; return { montrer: function () {} }; }
       var calme = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var diapos = [], dots = [], actuelle = 0, minuteur = null, enPause = calme;
-      choix.forEach(function (s, k) {
-        var v = s.variantes[0], im = v.images[0];
-        var d = document.createElement('a'); d.className = 'vitrine-diapo'; d.href = N.lienSac(s.id);
-        d.setAttribute('aria-hidden', k ? 'true' : 'false'); if (k) d.tabIndex = -1;
-        var cadre = document.createElement('div'); cadre.className = 'vitrine-cadre';
-        var img = document.createElement('img'); img.src = N.img(im.f, false); img.width = im.mw || 1200; img.height = im.mh || 1200;
-        img.alt = s.nom + ' — ' + v.nom; img.decoding = 'async'; img.loading = k ? 'lazy' : 'eager'; if (!k) img.setAttribute('fetchpriority', 'high');
-        cadre.append(img);
-        var leg = document.createElement('p'); leg.className = 'vitrine-legende';
-        var nom = document.createElement('span'); nom.className = 'vitrine-nom'; nom.textContent = s.nom;
-        var px = document.createElement('span'); px.className = 'vitrine-prix'; px.textContent = N.argent(s.prix);
-        leg.append(nom, px); d.append(cadre, leg); zone.append(d); diapos.push(d);
-        var b = document.createElement('button'); b.type = 'button'; b.className = 'vitrine-point';
-        b.setAttribute('aria-label', 'Afficher ' + s.nom); b.setAttribute('aria-pressed', String(!k));
-        b.addEventListener('click', function () { aller(k); relancer(); }); points.append(b); dots.push(b);
-      });
-      diapos[0].classList.add('active');
+      var diapos = [], dots = [], actuelle = 0, minuteur = null, enPause = calme, affichee;
+      function construire(liste) {
+        zone.replaceChildren(); points.replaceChildren(); diapos = []; dots = []; actuelle = 0;
+        liste.slice(0, MAX_VITRINE).forEach(function (x, k) {
+          var s = x.s, v = x.v, im = v.images[0];
+          var d = document.createElement('a'); d.className = 'vitrine-diapo'; d.href = N.lienSac(s.id, v.slug);
+          d.setAttribute('aria-hidden', k ? 'true' : 'false'); if (k) d.tabIndex = -1;
+          var cadre = document.createElement('div'); cadre.className = 'vitrine-cadre';
+          var img = document.createElement('img'); img.decoding = 'async'; img.loading = k ? 'lazy' : 'eager'; if (!k) img.setAttribute('fetchpriority', 'high');
+          img.src = N.img(im.f, false); img.width = im.mw || 1200; img.height = im.mh || 1200;
+          img.alt = s.nom + ' — ' + v.nom;
+          cadre.append(img);
+          var leg = document.createElement('p'); leg.className = 'vitrine-legende';
+          var nom = document.createElement('span'); nom.className = 'vitrine-nom'; nom.textContent = s.nom;
+          var px = document.createElement('span'); px.className = 'vitrine-prix'; px.textContent = N.argent(s.prix);
+          leg.append(nom, px); d.append(cadre, leg); zone.append(d); diapos.push(d);
+          var b = document.createElement('button'); b.type = 'button'; b.className = 'vitrine-point';
+          b.setAttribute('aria-label', 'Afficher ' + s.nom); b.setAttribute('aria-pressed', String(!k));
+          b.addEventListener('click', function () { aller(k); relancer(); }); points.append(b); dots.push(b);
+        });
+        diapos[0].classList.add('active');
+        scene.querySelector('.vitrine-commandes').style.visibility = diapos.length < 2 ? 'hidden' : ''; // garde la place : la page ne saute pas
+        relancer();
+      }
       function aller(k) {
         diapos[actuelle].classList.remove('active'); diapos[actuelle].setAttribute('aria-hidden', 'true'); diapos[actuelle].tabIndex = -1;
         dots[actuelle].setAttribute('aria-pressed', 'false');
@@ -66,8 +79,12 @@
       var x0 = null;
       zone.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
       zone.addEventListener('touchend', function (e) { if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) { aller(actuelle + (dx < 0 ? 1 : -1)); relancer(); } x0 = null; });
-      if (diapos.length < 2) scene.querySelector('.vitrine-commandes').hidden = true;
       majPause();
+      return { montrer: function (famille) { // '' = toute la collection
+        if (famille === affichee) return;
+        var l = famille ? sacsDeCouleur(famille) : tous;
+        affichee = famille; construire(l.length ? l : tous);
+      } };
     })();
 
     /* ---- Nouveautés : étiquette « Nouveau », du plus récent au plus ancien (6 au plus) ---- */
@@ -125,6 +142,7 @@
       return b;
     }
     function couleurFamille(f) {
+      if ((C.teintes || {})[f]) return N.pastille(C.teintes[f]);
       for (var i = 0; i < sacs.length; i++) for (var j = 0; j < sacs[i].variantes.length; j++) { var v = sacs[i].variantes[j]; if (v.familles && v.familles.length === 1 && v.familles[0] === f) return N.pastille(v.couleur); }
       return '#ccc';
     }
@@ -134,6 +152,17 @@
     familles.forEach(function (f) {
       var nb = sacs.filter(function (s) { return s.variantes.some(function (v) { return (v.familles || []).indexOf(f) !== -1; }); }).length;
       zc.append(puce('data-filtre-couleur', f, f, couleurFamille(f), nb));
+    });
+
+    /* Pastilles sous le cercle : une seule couleur à la fois, un 2e appui l'enlève. Même filtre que le panneau « Filtrer ». */
+    var zoneCouleurs = document.querySelector('[data-vitrine-couleurs]'), voirSacs = document.querySelector('[data-vitrine-voir]'), teintes = [];
+    if (zoneCouleurs) familles.forEach(function (f) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'vitrine-couleur'; b.setAttribute('data-famille', f);
+      var r = document.createElement('span'); r.className = 'rond'; r.style.background = couleurFamille(f); r.setAttribute('aria-hidden', 'true');
+      var t = document.createElement('span'); t.textContent = f;
+      b.append(r, t);
+      b.addEventListener('click', function () { etat.couleurs = etat.couleurs.length === 1 && etat.couleurs[0] === f ? [] : [f]; appliquer(true); });
+      zoneCouleurs.append(b); teintes.push(b);
     });
 
     var etat = { prix: [], couleurs: [], tri: 'collection' };
@@ -181,6 +210,10 @@
       ordre.forEach(function (c) { grille.appendChild(c); });
       compteur.textContent = visibles + ' sac' + (visibles > 1 ? 's' : '');
       vide.hidden = visibles > 0;
+      var seule = etat.couleurs.length === 1 && familles.indexOf(etat.couleurs[0]) !== -1 ? etat.couleurs[0] : '';
+      vitrine.montrer(seule);
+      teintes.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-famille') === seule)); });
+      if (voirSacs) voirSacs.textContent = visibles === 1 ? 'Voir le sac' : visibles ? 'Voir les ' + visibles + ' sacs' : 'Voir la collection';
       reinit.hidden = !etat.prix.length && !etat.couleurs.length && etat.tri === 'collection';
       if (maj) {
         var q = new URLSearchParams();

@@ -53,6 +53,9 @@ window.NUBDI_CONFIG = {
 
   // Familles de couleur proposées dans le filtre « Couleur » (et dans l'admin), dans cet ordre
   familles: ['Noir', 'Blanc & crème', 'Gris', 'Marron & beige', 'Rouge & bordeaux', 'Rose & violet', 'Orange', 'Jaune', 'Vert', 'Bleu'],
+  // Teinte de la pastille de chaque famille (accueil et filtre)
+  teintes: { 'Noir': '#1c1a19', 'Blanc & crème': '#f3ead9', 'Gris': '#8d8f91', 'Marron & beige': '#96683f', 'Rouge & bordeaux': '#8a1f2f',
+    'Rose & violet': '#b05a9c', 'Orange': '#ed721b', 'Jaune': '#f5cc13', 'Vert': '#6f9a35', 'Bleu': '#2a5fae' },
 
   // Couleurs épuisées. Le plus simple : cocher « Épuisé » dans l'admin.
   // Sans admin, on peut aussi écrire ici { 'id-du-sac': ['Nom exact de la couleur'] } — ex. { kaya: ['Vanille'] }

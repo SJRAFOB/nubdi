@@ -24,6 +24,7 @@
     [/^Couleurs de (.+) \((\d+)\)$/, function (m) { return m[1] + ' colours (' + m[2] + ')'; }],
     [/^Afficher (.+)$/, function (m) { return 'Show ' + m[1]; }],
     [/^Voir les (\d+) couleurs de (.+)$/, function (m) { return 'See all ' + m[1] + ' colours of ' + m[2]; }],
+    [/^Voir les (\d+) sacs$/, function (m) { return 'See the ' + m[1] + ' bags'; }],
     [/^Voir (.+?) : photo (\d+)$/, function (m) { return 'View ' + m[1] + ': photo ' + m[2]; }],
     [/^Voir (.+?) : (.+)$/, function (m) { return 'View ' + m[1] + ': ' + vue(m[2]); }],
     [/^Voir (.+?) en (.+)$/, function (m) { return 'See ' + m[1] + ' in ' + coul(m[2]); }],

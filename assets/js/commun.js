@@ -96,10 +96,8 @@
   var TEINTE = /^(#[0-9a-f]{3,8}|linear-gradient\(\d{1,3}deg,\s*#[0-9a-f]{3,8} \d{1,3}%,\s*#[0-9a-f]{3,8} \d{1,3}%\))$/i;
   N.pastille = function (couleur) { return TEINTE.test(couleur) ? couleur : '#ccc'; };
   /* Carte d'un sac (accueil et suggestions), construite sans innerHTML pour éviter toute injection */
-  var SVG_WA = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.4-.3z"/></svg>';
-  N.SVG_WA = SVG_WA;
   N.messageWa = function (s, v) { return 'Bonjour NUB DI, je souhaite commander ' + s.nom + ' — ' + v.nom + ' à ' + N.argent(s.prix) + '. Est-il disponible ?'; };
-  var SVG_SAC = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 11v6M9 14h6" stroke="currentColor" stroke-width="1.5"/></svg>';
+  var SVG_PLUS = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="i-plus" d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2"/><path class="i-fait" d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
   var survolFin = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   /* ---- Cartes en relief : la photo s'incline en 3D, suit la souris (ordinateur),
@@ -162,25 +160,19 @@
     var etiquette = toutEpuise ? 'Épuisé' : (s.badge || '');
     if (etiquette) { var bd = el('span', 'carte-badge' + (toutEpuise ? ' carte-badge-epuise' : '')); bd.textContent = etiquette; boite.append(bd); }
 
-    var acc = el('p', 'carte-accroche'); acc.textContent = s.accroche || '';
-    var h = el(niveau || 'h2'); h.textContent = s.nom;
+    var h = el(niveau || 'h2'); h.textContent = s.nom.charAt(0) + s.nom.slice(1).toLowerCase();
     var pr = el('p', 'carte-prix'); pr.textContent = N.argent(s.prix);
-    a.append(boite, acc, h, pr); li.append(a);
+    a.append(boite, h, pr); li.append(a);
 
     // Ajout rapide au panier, dans la couleur affichée sur la carte
     var ajout = el('button', 'carte-ajout'); ajout.type = 'button';
     var ajoutTexte = el('span', 'carte-ajout-texte');
-    ajout.innerHTML = SVG_SAC; ajout.append(ajoutTexte);
+    ajout.innerHTML = SVG_PLUS; ajout.append(ajoutTexte);
     li.append(ajout);
-
-    // Commander directement sur WhatsApp, avec le sac, la couleur et le prix déjà écrits
-    var wa = el('a', 'carte-wa'); wa.target = '_blank'; wa.rel = 'noopener';
-    wa.innerHTML = SVG_WA; var waTexte = el('span'); waTexte.textContent = 'Commander sur WhatsApp'; wa.append(waTexte);
-    wa.addEventListener('click', function () { N.pixel('Contact', [{ id: s.id, qte: 1, prix: s.prix }]); });
 
     /* Pastilles : des boutons hors du lien. Un appui change la photo de la carte
        sur place, sans ouvrir la page du sac. Le lien garde ensuite la couleur choisie. */
-    var n = s.variantes.length, max = 8, courante = s.variantes[0];
+    var n = s.variantes.length, max = n > 4 ? 3 : 4, courante = s.variantes[0];
     var cs = el('div', 'carte-couleurs'); cs.setAttribute('role', 'group');
     cs.setAttribute('aria-label', 'Couleurs de ' + s.nom + ' (' + n + ')');
     var nomCouleur = el('p', 'carte-nom-couleur'); nomCouleur.setAttribute('aria-live', 'polite');
@@ -193,8 +185,6 @@
     function etatAjout() {
       var ep = N.epuise(s, courante.nom);
       ajout.disabled = ep;
-      wa.hidden = ep; wa.href = N.wa(N.messageWa(s, courante));
-      wa.setAttribute('aria-label', 'Commander ' + s.nom + ' ' + courante.nom + ' sur WhatsApp');
       ajoutTexte.textContent = ep ? 'Épuisé' : 'Ajouter au panier';
       ajout.setAttribute('aria-label', ep ? s.nom + ' ' + courante.nom + ' épuisé' : 'Ajouter ' + s.nom + ' ' + courante.nom + ' au panier');
     }
@@ -212,7 +202,9 @@
       a.href = N.lienSac(s.id, garderDansLien ? v.slug : null);
       li.setAttribute('data-couleur', v.slug || '');
       nomCouleur.textContent = n > 1 ? v.nom + (N.epuise(s, v.nom) ? ' (épuisé)' : '') : '';
-      boutons.forEach(function (b) { b.setAttribute('aria-pressed', String(b._v === v)); });
+      // Quelques pastilles seulement, mais toujours celle de la couleur affichée
+      var rang = s.variantes.indexOf(v);
+      boutons.forEach(function (b, k) { b.setAttribute('aria-pressed', String(b._v === v)); b.hidden = rang < max ? k >= max : !(k < max - 1 || k === rang); });
       etatAjout();
     };
     N.relief(li, boite);
@@ -221,7 +213,7 @@
       li.addEventListener('pointerleave', function () { li.classList.remove('survol'); });
     }
     if (n > 1) {
-      s.variantes.slice(0, max).forEach(function (x) {
+      s.variantes.forEach(function (x) {
         var b = el('button', 'carte-pastille'); b.type = 'button'; b._v = x;
         b.setAttribute('aria-label', 'Voir ' + s.nom + ' en ' + x.nom); b.title = x.nom;
         var p = el('span', 'p'); p.style.background = N.pastille(x.couleur); b.append(p);
@@ -234,7 +226,7 @@
         boutons.push(b); cs.append(b);
       });
       if (n > max) { var plus = el('a', 'carte-plus'); plus.href = N.lienSac(s.id); plus.textContent = '+' + (n - max); plus.setAttribute('aria-label', 'Voir les ' + n + ' couleurs de ' + s.nom); cs.append(plus); }
-      li.append(cs, nomCouleur, wa);
+      li.append(cs, nomCouleur);
     }
     var minuteurAjout;
     ajout.addEventListener('click', function (e) {
