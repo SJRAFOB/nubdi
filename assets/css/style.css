@@ -737,3 +737,23 @@ html.trad-attente body{visibility:hidden}
   .barre-mobile.visible ~ .wa-flottant{opacity:0;visibility:hidden}
   .toast{bottom:calc(88px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100vw - 32px)}
 }
+
+/* ===== Widgets : favoris, partage, vus récemment (31 déc. 2026) ===== */
+.carte-favori{position:absolute;z-index:3;top:calc(2px + var(--pad));right:calc(2px + var(--pad));width:44px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center;color:var(--cacao);cursor:pointer}
+.carte-favori::before{content:"";position:absolute;inset:5px;border-radius:50%;background:rgba(255,255,255,.88)}
+.carte-favori svg{position:relative}
+.carte-favori[aria-pressed="true"],.sac-outil[aria-pressed="true"] svg,.filtre-favoris svg{color:#8a1f2f}
+.carte-favori[aria-pressed="true"] path,.sac-outil[aria-pressed="true"] path,.filtre-favoris path{fill:currentColor}
+.carte-favori:active svg{transform:scale(.86)}
+.sac-outils{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:12px;font-size:14px}
+.sac-outils[hidden]{display:none}
+.sac-outil{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:none;color:var(--cacao);font:inherit;text-decoration:none;cursor:pointer}
+.sac-outil:hover span{text-decoration:underline}
+.sac-outils-lien{display:inline-flex;align-items:center;min-height:44px}
+.sac-outils-lien[hidden]{display:none}
+.filtre-favoris{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border:1px solid var(--trait-fort);background:#fff;font-size:13px;cursor:pointer}
+.filtre-favoris[hidden]{display:none}
+.filtre-favoris[aria-pressed="true"]{border-color:var(--encre);background:var(--encre);color:#fff}
+.filtre-favoris[aria-pressed="true"] svg{color:#fff}
+.vus-recemment{margin-top:56px;margin-bottom:56px}
+@media (min-width:900px){.filtre-favoris,.lien-reinit{order:2}}

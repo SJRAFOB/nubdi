@@ -27,8 +27,8 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="assets/css/style.css?v=27">
-<script src="assets/js/langue.js?v=27"></script>
+<link rel="stylesheet" href="assets/css/style.css?v=28">
+<script src="assets/js/langue.js?v=28"></script>
 <!-- Meta Pixel Code (même identifiant que le site actuel) -->
 <script>
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -112,6 +112,7 @@ fbq('init','1131599356056458');fbq('track','PageView');
           <fieldset class="groupe-filtre"><legend>Prix</legend><div class="puces" data-puces-prix></div></fieldset>
           <fieldset class="groupe-filtre"><legend>Couleur</legend><div class="puces" data-puces-couleur></div></fieldset>
         </div>
+        <button type="button" class="filtre-favoris" id="filtre-favoris" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>Mes favoris</span></button>
         <p class="resultats" id="resultats" aria-live="polite">Chargement…</p>
         <button type="button" class="lien-reinit" id="reinit" hidden>Effacer les filtres</button>
         <label class="tri">Trier <select id="tri">
@@ -127,6 +128,11 @@ fbq('init','1131599356056458');fbq('track','PageView');
       <noscript><p class="vide">Activez JavaScript pour voir la collection, ou écrivez-nous sur WhatsApp au +225 07 19 93 06 61.</p></noscript>
       <p class="vide" id="aucun" hidden>Aucun sac ne correspond à ces filtres. <button type="button" class="lien-texte" id="voir-tout">Voir toute la collection</button></p>
     </div>
+  </section>
+
+  <section class="conteneur vus-recemment" data-vus hidden aria-labelledby="titre-vus">
+    <div class="tete-section"><h2 id="titre-vus">Vus récemment</h2></div>
+    <ul class="grille"></ul>
   </section>
 
   <section class="section-sable" id="livraison" aria-labelledby="titre-livraison">
@@ -216,11 +222,11 @@ fbq('init','1131599356056458');fbq('track','PageView');
   <div class="tiroir-corps"></div>
 </dialog>
 <script>window.NUBDI_RACINE='';</script>
-<script src="assets/js/config.js?v=27" defer></script>
-<script src="assets/js/config-supabase.js?v=27" defer></script>
-<script src="assets/js/commun.js?v=27" defer></script>
-<script src="assets/js/widgets.js?v=27" defer></script>
-<script src="assets/js/panier.js?v=27" defer></script>
-<script src="assets/js/catalogue.js?v=27" defer></script>
+<script src="assets/js/config.js?v=28" defer></script>
+<script src="assets/js/config-supabase.js?v=28" defer></script>
+<script src="assets/js/commun.js?v=28" defer></script>
+<script src="assets/js/widgets.js?v=28" defer></script>
+<script src="assets/js/panier.js?v=28" defer></script>
+<script src="assets/js/catalogue.js?v=28" defer></script>
 </body>
 </html>

@@ -1,7 +1,8 @@
 /* NUB DI — petits blocs utiles, chargés après commun.js :
    1. « Ouvert / fermé » de la boutique ([data-statut-boutique]) et lien d'itinéraire ([data-itineraire]) ;
    2. calculateur de livraison par commune sur la page d'un sac ([data-calcul-livraison]) ;
-   3. bouton WhatsApp flottant, en bas à gauche pour ne jamais couvrir les boutons « + » et « Ajouter ». */
+   3. bouton WhatsApp flottant, en bas à gauche pour ne jamais couvrir les boutons « + » et « Ajouter » ;
+   4. page d'un sac : favoris et partage sur WhatsApp ([data-sac-outils]) ; « Vus récemment » ([data-vus]). */
 (function () {
   'use strict';
   var N = window.NUBDI, C = window.NUBDI_CONFIG, B = C.boutique || {};
@@ -47,6 +48,36 @@
     window.addEventListener('nubdi-commune', reprendre);      // commune choisie dans le panier
     window.addEventListener('nub-livraison-change', calculer); // fin de la promo, si elle est allumée
     reprendre(); bloc.hidden = false;
+  });
+
+  /* ---- 4. Favoris, partage et derniers sacs vus ---- */
+  N.quandPret(function () {
+    var s = id && N.sac(id), outils = document.querySelector('[data-sac-outils]');
+    if (s && outils) {
+      var fav = outils.querySelector('[data-favori]'), voir = outils.querySelector('[data-voir-favoris]'), partage = outils.querySelector('[data-partage]');
+      var majFav = function () {
+        var oui = N.favoris.a(s.id); fav.setAttribute('aria-pressed', String(oui));
+        fav.querySelector('span').textContent = oui ? 'Dans vos favoris' : 'Ajouter aux favoris'; voir.hidden = !N.favoris.lire().length;
+      };
+      fav.addEventListener('click', function () { N.favoris.basculer(s); });
+      window.addEventListener('nubdi-favoris', majFav); majFav();
+      // Le lien est refait à chaque appui, avec la couleur affichée à ce moment-là. La cliente choisit à qui l'envoyer.
+      var majPartage = function () {
+        var v = N.variante(s, new URLSearchParams(location.search).get('couleur')) || s.variantes[0];
+        var lien = new URL(N.lienSac(s.id, v.slug), location.href).href, nom = s.nom.charAt(0) + s.nom.slice(1).toLowerCase();
+        var debut = document.documentElement.lang === 'en' ? 'Look at this NUB DI bag: ' : 'Regarde ce sac NUB DI : ';
+        partage.href = 'https://wa.me/?text=' + encodeURIComponent(debut + nom + ', ' + N.argent(s.prix) + '\n' + lien);
+      };
+      partage.addEventListener('click', majPartage); partage.addEventListener('pointerdown', majPartage); majPartage();
+      outils.hidden = false;
+    }
+    var bloc = document.querySelector('[data-vus]');
+    if (bloc) {
+      var l = N.vus.lire().filter(function (x) { return x !== id; }).slice(0, 4);
+      l.forEach(function (x) { bloc.querySelector('.grille').append(N.carte(N.sac(x), 9, 'h3')); });
+      bloc.hidden = !l.length;
+    }
+    if (s) N.vus.ajouter(s.id);
   });
 
   /* ---- 3. WhatsApp flottant (sauf sur la page Contact, déjà faite pour ça) ---- */

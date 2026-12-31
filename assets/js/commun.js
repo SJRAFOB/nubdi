@@ -144,6 +144,29 @@
     });
   }
 
+  /* ---- Listes gardées sur l'appareil de la cliente seulement : sacs favoris et derniers sacs vus ---- */
+  function listeLocale(cle, max) {
+    function brute() { try { var l = JSON.parse(localStorage.getItem(cle) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+    function garder(l) { try { localStorage.setItem(cle, JSON.stringify(l.slice(0, max))); } catch (e) {} }
+    return {
+      lire: function () { return brute().filter(function (id, i, l) { return typeof id === 'string' && l.indexOf(id) === i && N.sac(id); }); }, // un sac retiré du site disparaît de la liste
+      ajouter: function (id) { garder([id].concat(brute().filter(function (x) { return x !== id; }))); },
+      enlever: function (id) { garder(brute().filter(function (x) { return x !== id; })); }
+    };
+  }
+  N.vus = listeLocale('nubdi-vus', 12);
+  var favoris = listeLocale('nubdi-favoris', 100);
+  N.favoris = {
+    lire: favoris.lire,
+    a: function (id) { return favoris.lire().indexOf(id) !== -1; },
+    basculer: function (s) {
+      var oui = !N.favoris.a(s.id);
+      if (oui) favoris.ajouter(s.id); else favoris.enlever(s.id);
+      N.toast(s.nom + (N.favoris.a(s.id) ? ' est dans vos favoris.' : ' n’est plus dans vos favoris.'));
+      window.dispatchEvent(new Event('nubdi-favoris'));
+    }
+  };
+  var SVG_COEUR = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';
   N.carte = function (s, i, niveau) {
     var el = function (t, c) { var e = document.createElement(t); if (c) e.className = c; return e; };
     var li = el('li', 'carte'); li.setAttribute('data-sac', s.id);
@@ -169,6 +192,16 @@
     var ajoutTexte = el('span', 'carte-ajout-texte');
     ajout.innerHTML = SVG_PLUS; ajout.append(ajoutTexte);
     li.append(ajout);
+
+    // Cœur : garder le sac dans ses favoris (le même sac peut être affiché deux fois sur la page)
+    var coeur = el('button', 'carte-favori'); coeur.type = 'button'; coeur.innerHTML = SVG_COEUR;
+    function etatCoeur() {
+      var oui = N.favoris.a(s.id); coeur.setAttribute('aria-pressed', String(oui));
+      coeur.setAttribute('aria-label', oui ? 'Retirer ' + s.nom + ' des favoris' : 'Garder ' + s.nom + ' dans les favoris');
+    }
+    coeur.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); N.favoris.basculer(s); });
+    window.addEventListener('nubdi-favoris', etatCoeur); etatCoeur();
+    li.append(coeur);
 
     /* Pastilles : des boutons hors du lien. Un appui change la photo de la carte
        sur place, sans ouvrir la page du sac. Le lien garde ensuite la couleur choisie. */

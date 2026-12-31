@@ -16,7 +16,7 @@
 
     var grille = document.getElementById('grille'); if (!grille) return;
     grille.replaceChildren();
-    sacs.forEach(function (s, i) { grille.append(N.carte(s, i, 'h2')); });
+    sacs.forEach(function (s, i) { grille.append(N.carte(s, i, 'h2')); }); grille.removeAttribute('aria-busy');
     var cartes = Array.prototype.slice.call(grille.querySelectorAll('.carte'));
 
     /* ---- Vitrine : le cercle montre les sacs de la couleur choisie, ou de toute la collection ---- */
@@ -165,14 +165,18 @@
       zoneCouleurs.append(b); teintes.push(b);
     });
 
-    var etat = { prix: [], couleurs: [], tri: 'collection' };
+    var etat = { prix: [], couleurs: [], tri: 'collection', favoris: false };
     var p = new URLSearchParams(location.search);
     if (p.get('prix')) etat.prix = p.get('prix').split(',').map(Number).filter(Boolean);
     if (p.get('couleur')) etat.couleurs = p.get('couleur').split(',');
     if (p.get('tri')) etat.tri = p.get('tri');
+    etat.favoris = p.get('favoris') === '1';
     var compteur = document.getElementById('resultats'), vide = document.getElementById('aucun'), tri = document.getElementById('tri');
     var reinit = document.getElementById('reinit');
     tri.value = etat.tri;
+    var filtreFav = document.getElementById('filtre-favoris');
+    filtreFav.addEventListener('click', function () { etat.favoris = !etat.favoris; appliquer(true); });
+    window.addEventListener('nubdi-favoris', function () { appliquer(etat.favoris); });
 
     function bascule(liste, val) { var i = liste.indexOf(val); if (i === -1) liste.push(val); else liste.splice(i, 1); }
     document.querySelectorAll('[data-filtre-prix]').forEach(function (b) {
@@ -182,7 +186,7 @@
       b.addEventListener('click', function () { bascule(etat.couleurs, b.getAttribute('data-filtre-couleur')); appliquer(true); });
     });
     tri.addEventListener('change', function () { etat.tri = tri.value; appliquer(true); });
-    reinit.addEventListener('click', function () { etat.prix = []; etat.couleurs = []; etat.tri = 'collection'; tri.value = 'collection'; appliquer(true); });
+    reinit.addEventListener('click', function () { etat.prix = []; etat.couleurs = []; etat.favoris = false; etat.tri = 'collection'; tri.value = 'collection'; appliquer(true); });
     var voirTout = document.getElementById('voir-tout'); if (voirTout) voirTout.addEventListener('click', function () { reinit.click(); });
 
     var ouvrirF = document.getElementById('filtres-ouvrir'), panneau = document.getElementById('panneau-filtres');
@@ -193,12 +197,16 @@
     function appliquer(maj) {
       document.querySelectorAll('[data-filtre-prix]').forEach(function (b) { b.setAttribute('aria-pressed', String(etat.prix.indexOf(Number(b.getAttribute('data-filtre-prix'))) !== -1)); });
       document.querySelectorAll('[data-filtre-couleur]').forEach(function (b) { b.setAttribute('aria-pressed', String(etat.couleurs.indexOf(b.getAttribute('data-filtre-couleur')) !== -1)); });
+      // « Mes favoris (3) » : visible dès qu'un sac est gardé ; s'il n'y en a plus, on revient à toute la collection
+      var favs = N.favoris.lire(); if (!favs.length) etat.favoris = false;
+      filtreFav.hidden = !favs.length; filtreFav.setAttribute('aria-pressed', String(etat.favoris));
+      filtreFav.querySelector('span').textContent = 'Mes favoris (' + favs.length + ')';
       var visibles = 0;
       cartes.forEach(function (c) {
         var s = N.sac(c.getAttribute('data-sac'));
         var okPrix = !etat.prix.length || etat.prix.indexOf(s.prix) !== -1;
         var match = !etat.couleurs.length ? null : s.variantes.filter(function (v) { return (v.familles || []).some(function (f) { return etat.couleurs.indexOf(f) !== -1; }); })[0];
-        var ok = okPrix && (match !== undefined);
+        var ok = okPrix && (match !== undefined) && (!etat.favoris || favs.indexOf(s.id) !== -1);
         c.hidden = !ok; if (ok) visibles++;
         // La carte montre la couleur du filtre, sinon garde celle choisie par la cliente
         if (match) c.choisirCouleur(match, true);
@@ -214,11 +222,12 @@
       vitrine.montrer(seule);
       teintes.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-famille') === seule)); });
       if (voirSacs) voirSacs.textContent = visibles === 1 ? 'Voir le sac' : visibles ? 'Voir les ' + visibles + ' sacs' : 'Voir la collection';
-      reinit.hidden = !etat.prix.length && !etat.couleurs.length && etat.tri === 'collection';
+      reinit.hidden = !etat.prix.length && !etat.couleurs.length && !etat.favoris && etat.tri === 'collection';
       if (maj) {
         var q = new URLSearchParams();
         if (etat.prix.length) q.set('prix', etat.prix.join(','));
         if (etat.couleurs.length) q.set('couleur', etat.couleurs.join(','));
+        if (etat.favoris) q.set('favoris', '1');
         if (etat.tri !== 'collection') q.set('tri', etat.tri);
         history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + '#collection');
       }

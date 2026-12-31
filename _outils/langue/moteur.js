@@ -21,6 +21,11 @@
   var JOURS_EN = { 'aujourd’hui': 'today', demain: 'tomorrow', lundi: 'on Monday', mardi: 'on Tuesday', mercredi: 'on Wednesday', jeudi: 'on Thursday', vendredi: 'on Friday', samedi: 'on Saturday', dimanche: 'on Sunday' };
   function heureEn(t) { var m = t.match(/^(\d+) h(?: (\d+))?$/); if (!m) return t; var h = Number(m[1]); return (h % 12 || 12) + (m[2] ? ':' + m[2] : '') + (h < 12 ? ' am' : ' pm'); }
   var MOTIFS = [
+    [/^Mes favoris \((\d+)\)$/, function (m) { return 'My favourites (' + m[1] + ')'; }],
+    [/^Garder (.+) dans les favoris$/, function (m) { return 'Keep ' + m[1] + ' in favourites'; }],
+    [/^Retirer (.+) des favoris$/, function (m) { return 'Remove ' + m[1] + ' from favourites'; }],
+    [/^(.+) est dans vos favoris\.$/, function (m) { return m[1] + ' is in your favourites.'; }],
+    [/^(.+) n’est plus dans vos favoris\.$/, function (m) { return m[1] + ' is no longer in your favourites.'; }],
     [/^Ajouter (.+) au panier$/, function (m) { return 'Add ' + nomCouleur(m[1]) + ' to cart'; }],
     [/^Commander (.+) sur WhatsApp$/, function (m) { return 'Order ' + nomCouleur(m[1]) + ' on WhatsApp'; }],
     [/^Couleurs de (.+) \((\d+)\)$/, function (m) { return m[1] + ' colours (' + m[2] + ')'; }],
