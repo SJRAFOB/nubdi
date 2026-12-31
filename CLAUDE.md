@@ -1,5 +1,14 @@
 # CLAUDE.md — contexte du projet NUBDI (pour une session Claude Code)
 
+## État actuel (31 décembre 2026) — à lire en premier
+- Le site est en ligne sur **GitHub Pages** : https://sjrafob.github.io/nubdi (dépôt `SJRAFOB/nubdi`, branche principale). Chaque push met le site à jour.
+- **Firebase et Cloudinary ne sont pas encore configurés** : `config-firebase.js` est vide, l'admin tourne en mode démo, le site lit `assets/data/produits.json`.
+- **Livraison** : prix par commune depuis Adjamé (1 500 / 2 000 F CFA, voir `frais` et `zones` dans `config.js`). L'offre de 5 h gratuite est **éteinte** (`offreBienvenue: false`). Les lignes plus bas qui parlent du compte à rebours de 5 h décrivent l'ancienne règle.
+- Bouton EN/FR en place (17 déc.). Étiquette « Nouveau » sur 5 sacs, contenance remplie pour les 15 sacs, avis clientes vides (section cachée).
+- Reste à faire : Firebase (Firestore + Auth + compte admin), Cloudinary, domaine nub-di.com (DNS), vrais avis avec accord des clientes, fiche Google et bios des réseaux, lien/QR Wave.
+- Après toute modification d'un fichier mis en cache, changer `VERSION` dans `sw.js` (et `admin/sw.js` pour l'admin), sinon les téléphones gardent l'ancienne version.
+- Avant de proposer un changement, lire le fichier concerné ; faire des commits petits et en français.
+
 ## Le projet
 - Site de la boutique de sacs à main **NUB DI**, tenue par la cousine du développeur (SJRAFOB), à Abidjan (Côte d’Ivoire).
 - Prix en **F CFA**. Commandes par **WhatsApp** au 2250719930661.
