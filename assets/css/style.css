@@ -661,3 +661,25 @@ dialog.zoom button:focus-visible{outline:2px solid var(--or);outline-offset:2px}
 @media (min-width:900px){.entete-ligne{grid-template-columns:120px 1fr 120px}}
 @media (max-width:359px){.entete-ligne{grid-template-columns:80px 1fr 80px;padding-left:8px;padding-right:8px}.langue-bouton{min-width:34px;padding:0 6px}}
 html.trad-attente body{visibility:hidden}
+
+/* ---- En-tête compact : logo et menu toujours sur une seule ligne ---- */
+.logo-nom,.logo-slogan,.menu>ul>li>a,.menu summary{white-space:nowrap}
+@media (max-width:899px){
+  .entete-ligne{padding-top:8px;padding-bottom:8px}
+  .logo{gap:8px}
+  .logo-mono{height:36px}
+  .logo-nom{font-size:21px;letter-spacing:4px;line-height:1.2}
+  .logo-slogan{font-size:10px;letter-spacing:.2px}
+}
+@media (max-width:389px){.logo-slogan{letter-spacing:0}}
+@media (max-width:374px){.logo-mono{height:32px}.logo-nom{font-size:19px;letter-spacing:3px}.logo-slogan{display:none}}
+@media (max-width:339px){.logo{gap:6px}.logo-mono{height:28px}.logo-nom{font-size:17px;letter-spacing:2px}}
+@media (min-width:900px){
+  .entete-ligne{padding-top:10px;padding-bottom:10px}
+  .logo-mono{height:46px}
+  .logo-nom{font-size:30px;line-height:1.2}
+  .menu>ul{gap:clamp(14px,2.2vw,32px)}
+  .menu>ul>li>a,.menu summary{font-size:11.5px;letter-spacing:1.3px}
+  .menu>ul>li:nth-last-child(-n+2){display:none} /* Facebook et Instagram : déjà dans le pied de page */
+}
+@media (min-width:900px) and (max-width:1199px){.menu>ul>li:nth-last-child(3){display:none}} /* WhatsApp : place réservée aux pages */
