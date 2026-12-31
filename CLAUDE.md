@@ -2,7 +2,7 @@
 
 ## État actuel (31 décembre 2026) — à lire en premier
 - Le site est en ligne sur **GitHub Pages** : https://sjrafob.github.io/nubdi (dépôt `SJRAFOB/nubdi`, branche principale). Chaque push met le site à jour.
-- **Choix du 31 déc. 2026 : Supabase à la place de Firebase, et Cloudflare Pages comme hébergeur** (demande du développeur). Le passage est fait sur une branche à part (`claude/project-thread-s6xrfk`), pas encore fusionnée sur la branche principale : tant que ce n'est pas fait, le site en ligne reste l'ancienne version Firebase/démo.
+- **Choix du 31 déc. 2026 : Supabase à la place de Firebase, et Cloudflare Pages comme hébergeur** (demande du développeur). Le passage a été fusionné sur la branche principale le 31 déc. 2026. Le site sur GitHub Pages tourne en mode démo / produits.json tant que `config-supabase.js` est vide.
 - **Supabase n'est pas encore configuré** : `assets/js/config-supabase.js` est vide, l'admin tourne en mode démo, le site lit `assets/data/produits.json`.
 - **Livraison** : prix par commune depuis Adjamé (1 500 / 2 000 F CFA, voir `frais` et `zones` dans `config.js`). L'offre de 5 h gratuite est **éteinte** (`offreBienvenue: false`). Les lignes plus bas qui parlent du compte à rebours de 5 h décrivent l'ancienne règle.
 - Bouton EN/FR en place (17 déc.). Étiquette « Nouveau » sur 5 sacs, contenance remplie pour les 15 sacs, avis clientes vides (section cachée).
