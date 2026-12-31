@@ -17,10 +17,17 @@
 <link rel="stylesheet" href="admin.css">
 </head>
 <body>
-<header class="barre">
-  <img class="logo-mono" src="../assets/img/logo-entete-clair.png" alt="" width="107" height="96"><div class="barre-titre"><span class="logo">NUB DI</span><span class="sous">Administration</span></div>
-  <span class="badge-demo" id="badge-demo" hidden>Démo</span>
-  <button type="button" class="btn-lien" id="deconnexion" hidden>Déconnexion</button>
+<header class="entete">
+  <div class="entete-ligne">
+    <span class="entete-gauche"><span class="badge-demo" id="badge-demo" hidden>Démo</span></span>
+    <a class="logo" href="./" aria-label="NUB DI, administration"><img class="logo-mono" src="../assets/img/logo-entete.png" alt="" width="143" height="128"><span class="logo-texte"><span class="logo-nom">NUB DI</span><span class="logo-slogan">Administration</span></span></a>
+    <span class="entete-droite"><button type="button" class="btn-lien" id="deconnexion" hidden>Quitter</button></span>
+  </div>
+  <nav class="onglets" id="onglets" aria-label="Administration" hidden>
+    <button type="button" data-onglet="commandes">Commandes</button>
+    <button type="button" data-onglet="sacs">Sacs</button>
+    <button type="button" data-onglet="avis">Avis</button>
+  </nav>
 </header>
 <p class="bandeau-demo" id="bandeau-demo" role="status" hidden>Mode démo : rien n’est enregistré sur le site. Les changements restent dans ce navigateur.</p>
 
@@ -28,11 +35,23 @@
   <p class="chargement">Chargement…</p>
 </main>
 
+<footer class="pied">
+  <img class="pied-logo" src="../assets/img/logo-entete-clair.png" alt="" width="72" height="65" loading="lazy">
+  <p class="pied-nom">NUB DI</p>
+  <p class="pied-slogan">Osez vous démarquer.</p>
+  <ul class="pied-liens">
+    <li><a href="../index.html">Voir le site</a></li>
+    <li><a href="../mentions-legales.html">Mentions légales</a></li>
+    <li><a href="../confidentialite.html">Confidentialité</a></li>
+  </ul>
+  <p class="pied-copie">© <span id="annee">2026</span> NUB DI. Tous droits réservés.</p>
+  <p class="credit">Site réalisé par <a href="https://sjrafob.github.io" target="_blank" rel="noopener">SJRAFOB</a></p>
+</footer>
+
 <div class="occupe" id="occupe" hidden><div class="roue" aria-hidden="true"></div><p id="occupe-texte">Un instant…</p></div>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <noscript><p class="chargement">L’administration a besoin de JavaScript.</p></noscript>
-<p class="credit-admin">Réalisé par <a href="https://sjrafob.github.io" target="_blank" rel="noopener">SJRAFOB</a></p>
 <script src="../assets/js/config.js"></script>
 <script src="../assets/js/config-supabase.js"></script>
 <script type="module" src="admin.js"></script>

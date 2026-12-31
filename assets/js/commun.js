@@ -44,6 +44,7 @@
   }
   function supabaseConfigure() { var c = window.NUBDI_SUPABASE || {}; return !!(c.url && c.cle); }
   N.supabaseConfigure = supabaseConfigure;
+  N.commandesEnLigne = function () { return supabaseConfigure() && window.NUBDI_SUPABASE.commandes === true; };
   N.chargerCatalogue = function () {
     if (supabaseConfigure()) return depuisSupabase(window.NUBDI_SUPABASE).catch(function (e) { console.warn('Supabase indisponible, produits.json utilisé :', e); return depuisJson(); });
     try {

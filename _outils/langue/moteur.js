@@ -35,6 +35,7 @@
     [/^Fermé, ouvre (.+) à (.+)$/, function (m) { return 'Closed, opens ' + (JOURS_EN[m[1]] || m[1]) + ' at ' + heureEn(m[2]); }],
     [/^Total avec livraison : (.+)$/, function (m) { return 'Total with delivery: ' + chiffres(m[1]); }],
     [/^Livraison : offerte$/, function () { return 'Delivery: free'; }],
+    [/^Commande n° (\d+) enregistrée\.( Un e-mail vient de vous être envoyé\.)?$/, function (m) { return 'Order no. ' + m[1] + ' saved.' + (m[2] ? ' An email has just been sent to you.' : ''); }],
     [/^Voir les (\d+) sacs$/, function (m) { return 'See the ' + m[1] + ' bags'; }],
     [/^Voir (.+?) : photo (\d+)$/, function (m) { return 'View ' + m[1] + ': photo ' + m[2]; }],
     [/^Voir (.+?) : (.+)$/, function (m) { return 'View ' + m[1] + ': ' + vue(m[2]); }],

@@ -81,6 +81,19 @@
       bouton('Continuer mes achats', fermer, 'lien-texte'));
   }
 
+  /* ---- Commande enregistrée et e-mails automatiques (fonction Supabase « commandes »). Éteint tant que config-supabase.js ne l'allume pas.
+     WhatsApp reste le chemin principal : si l'enregistrement échoue, la cliente n'est pas bloquée. ---- */
+  var derniereCommande = null;
+  function enregistrerCommande(d) {
+    if (!N.commandesEnLigne() || !window.crypto || !crypto.randomUUID) return Promise.resolve(null);
+    var signature = JSON.stringify(d);
+    // Même commande renvoyée (retour en arrière, double appui) : même identifiant, donc ni doublon ni second e-mail
+    if (!derniereCommande || derniereCommande.signature !== signature) derniereCommande = { signature: signature, id: crypto.randomUUID() };
+    // Texte simple et « keepalive » : la demande part même si WhatsApp prend la place de la page
+    return fetch(window.NUBDI_SUPABASE.url.replace(/\/+$/, '') + '/functions/v1/commandes', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ id: derniereCommande.id }, d)) })
+      .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  }
+
   function waveActif() { var w = (C.paiement || {}).wave || {}; return !!(w.lien || w.qrCode); }
 
   function afficherCommande() {
@@ -95,6 +108,8 @@
       '<h3 class="surtitre">Vos coordonnées</h3>' +
       '<label>Nom et prénom<input name="nom" autocomplete="name" required maxlength="160" placeholder="Votre nom complet"></label>' +
       '<label>Téléphone / WhatsApp<input name="tel" type="tel" inputmode="tel" autocomplete="tel" required minlength="8" maxlength="30" placeholder="+225 07 00 00 00 00"></label>' +
+      (N.commandesEnLigne() ? '<label>E-mail (facultatif)<input name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" placeholder="Pour recevoir la confirmation"></label>' +
+        '<label class="visuellement-cache" aria-hidden="true">Site<input name="site" tabindex="-1" autocomplete="off"></label>' : '') +
       '<label>Commune de livraison<select name="zone" required><option value="" selected disabled>Choisissez votre commune</option>' + zones + '</select></label>' +
       '<label>Quartier et repère<input name="adresse" autocomplete="street-address" required maxlength="500" placeholder="Ex. : Angré 8e tranche, près de la pharmacie"></label>' +
       '<fieldset><legend>Paiement</legend>' +
@@ -137,19 +152,25 @@
           wave ? 'Paiement : Wave.' : 'Paiement à la livraison, après inspection du sac.',
           'Merci de confirmer la disponibilité et le total avec la livraison.']).join('\n');
       var url = N.wa(texte);
+      var suivi = enregistrerCommande({ lignes: N.panier.contenu(), nom: val('nom'), tel: val('tel'), email: f.elements.email ? val('email') : '', site: f.elements.site ? val('site') : '',
+        zone: zoneEl.value, adresse: val('adresse'), paiement: wave ? 'wave' : 'livraison', total: sousTotal() + frais, langue: document.documentElement.lang === 'en' ? 'en' : 'fr' });
       // Sans « noopener » ici : window.open renverrait toujours null et WhatsApp s'ouvrirait deux fois. On coupe le lien juste après.
       var fen = window.open(url, '_blank');
       if (fen) fen.opener = null;
-      afficherConfirmation(url);
+      afficherConfirmation(url, suivi);
       if (!fen) location.href = url; // fenêtre bloquée (navigateur de Facebook, Instagram…)
     });
     f.querySelector('input').focus();
   }
 
-  function afficherConfirmation(url) {
+  function afficherConfirmation(url, suivi) {
     titre.textContent = 'Commande préparée'; dialog.dataset.vue = 'confirmation'; corps.replaceChildren();
     var box = el('div', undefined, 'confirmation');
     box.append(el('h3', 'Merci !'), el('p', 'Votre commande est prête dans WhatsApp. Envoyez le message pour la confirmer auprès de NUB DI.', 'note'));
+    suivi.then(function (r) {
+      if (!r || !r.numero) return;
+      box.querySelector('h3').after(el('p', 'Commande n° ' + r.numero + ' enregistrée.' + (r.email ? ' Un e-mail vient de vous être envoyé.' : ''), 'commande-numero'));
+    });
     var a = el('a', 'Rouvrir le message WhatsApp', 'bouton'); a.href = url; a.target = '_blank'; a.rel = 'noopener';
     // Le panier n'est vidé que si la cliente confirme l'envoi : si WhatsApp ne s'ouvre pas, sa commande n'est pas perdue.
     var envoye = bouton('J’ai envoyé le message', function () { panier = []; sauver(); fermer(); N.toast('Merci pour votre commande !'); }, 'bouton bouton-secondaire');

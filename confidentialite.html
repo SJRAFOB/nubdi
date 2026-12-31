@@ -27,8 +27,8 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="assets/css/style.css?v=28">
-<script src="assets/js/langue.js?v=28"></script>
+<link rel="stylesheet" href="assets/css/style.css?v=29">
+<script src="assets/js/langue.js?v=29"></script>
 <!-- Meta Pixel Code (même identifiant que le site actuel) -->
 <script>
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -82,19 +82,23 @@ fbq('init','1131599356056458');fbq('track','PageView');
     <h2>Ce que nous recueillons, et pourquoi</h2>
     <ul>
       <li><strong>Pour votre commande</strong> : nom, téléphone, commune, quartier et repère, sacs choisis. Ces informations servent uniquement à préparer et livrer votre commande.</li>
-      <li><strong>Comment elles nous arrivent</strong> : le site ne les enregistre pas. Il les écrit dans un message WhatsApp que vous envoyez vous-même à la boutique. Dans WhatsApp, elles sont aussi soumises aux règles de WhatsApp (Meta).</li>
+      <li data-commandes="non"><strong>Comment elles nous arrivent</strong> : le site ne les enregistre pas. Il les écrit dans un message WhatsApp que vous envoyez vous-même à la boutique. Dans WhatsApp, elles sont aussi soumises aux règles de WhatsApp (Meta).</li>
+      <li data-commandes="oui" hidden><strong>Comment elles nous arrivent</strong> : quand vous confirmez, le site enregistre votre commande pour la boutique et prépare un message WhatsApp que vous envoyez vous-même. Dans WhatsApp, elles sont aussi soumises aux règles de WhatsApp (Meta).</li>
+      <li data-commandes="oui" hidden><strong>Votre e-mail</strong> : il est facultatif. Il sert seulement à vous envoyer le récapitulatif et la confirmation de votre commande, jamais de publicité.</li>
       <li><strong>Sur votre téléphone</strong> : votre panier, vos favoris, les derniers sacs vus et la commune choisie restent dans votre navigateur. Ils ne nous sont pas envoyés. Vous pouvez les effacer en vidant les données du site.</li>
       <li><strong>Mesure d’audience</strong> : le site utilise le Meta Pixel (Facebook) pour savoir quelles pages sont vues et combien de paniers sont commencés. Meta peut déposer des cookies et recevoir des informations techniques sur votre visite, selon sa propre politique.</li>
     </ul>
     <h2>Prestataires</h2>
     <ul>
-      <li><strong>Supabase</strong> : conserve la liste des sacs et permet à la boutique de se connecter à son espace de gestion. Aucune donnée de visiteur n’y est enregistrée.</li>
+      <li><strong>Supabase</strong> : conserve la liste des sacs et permet à la boutique de se connecter à son espace de gestion. <span data-commandes="non">Aucune donnée de visiteur n’y est enregistrée.</span><span data-commandes="oui" hidden>Vos commandes y sont aussi enregistrées, et seule la boutique peut les lire.</span></li>
+      <li data-commandes="oui" hidden><strong>Resend</strong> : envoie les e-mails de commande à la boutique et à vous.</li>
       <li><strong>Supabase Storage</strong> : héberge et affiche les photos des sacs.</li>
       <li><strong>Hébergeur du site</strong> : GitHub Pages (GitHub, Inc.)</li>
     </ul>
     <p>Ces prestataires peuvent voir des informations techniques comme l’adresse IP, nécessaires pour afficher les pages.</p>
     <h2>Combien de temps</h2>
     <p>Les messages de commande sont gardés dans WhatsApp le temps de suivre votre commande.</p>
+    <p data-commandes="oui" hidden>Les commandes enregistrées par le site sont supprimées après 12 mois. Contre les envois en masse, nous gardons aussi une empreinte illisible de votre adresse IP, effacée après 48 heures.</p>
     <h2>Vos droits</h2>
     <p>Vous pouvez demander à consulter, corriger ou supprimer vos informations, ou vous opposer à leur utilisation, en écrivant à la boutique sur WhatsApp<!-- E-MAIL (masqué en attendant l’adresse) : <span class="a-completer">[À COMPLÉTER : adresse e-mail]</span> -->. Ces droits sont prévus par la loi n° 2013-450 du 19 juin 2013 relative à la protection des données à caractère personnel. Vous pouvez aussi saisir l’ARTCI, l’autorité ivoirienne chargée de la protection des données.</p>
     <p>Nous ne vendons pas vos informations.</p>
@@ -153,10 +157,10 @@ fbq('init','1131599356056458');fbq('track','PageView');
   <div class="tiroir-corps"></div>
 </dialog>
 <script>window.NUBDI_RACINE='';</script>
-<script src="assets/js/config.js?v=28" defer></script>
-<script src="assets/js/config-supabase.js?v=28" defer></script>
-<script src="assets/js/commun.js?v=28" defer></script>
-<script src="assets/js/widgets.js?v=28" defer></script>
-<script src="assets/js/panier.js?v=28" defer></script>
+<script src="assets/js/config.js?v=29" defer></script>
+<script src="assets/js/config-supabase.js?v=29" defer></script>
+<script src="assets/js/commun.js?v=29" defer></script>
+<script src="assets/js/widgets.js?v=29" defer></script>
+<script src="assets/js/panier.js?v=29" defer></script>
 </body>
 </html>

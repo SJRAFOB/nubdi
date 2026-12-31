@@ -8,5 +8,6 @@
 window.NUBDI_SUPABASE = {
   url: '',               // ex. 'https://abcdefghijklmnop.supabase.co'
   cle: '',               // ex. 'sb_publishable_...' (ou la clé anon 'eyJ...')
-  bucketPhotos: 'photos' // nom du bucket de photos créé par supabase/schema.sql
+  bucketPhotos: 'photos', // nom du bucket de photos créé par supabase/schema.sql
+  commandes: false       // true = commandes enregistrées et e-mails automatiques. Seulement après le README, étape 7.
 };

@@ -42,4 +42,9 @@ Relevé public du 31 décembre 2026 : domaine chez **Porkbun**, expire le **11 o
 - [ ] Google Search Console : ajouter le domaine et envoyer `https://nub-di.com/sitemap.xml`.
 - [ ] Meta Events Manager : vérifier que PageView arrive.
 
+## 6. E-mails automatiques des commandes
+- [ ] Choisir avec la boutique l'adresse qui reçoit les commandes.
+- [ ] Suivre le `README.md`, étape 7 (Resend, secrets, fonction, `commandes: true`).
+- [ ] Commande de test : e-mail à la boutique, e-mail à la cliente, puis confirmation depuis l'admin.
+
 **Revenir en arrière :** retirer le domaine du projet Pages et remettre dans le DNS les enregistrements de la capture.

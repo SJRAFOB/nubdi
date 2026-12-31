@@ -31,6 +31,9 @@
   if (zones.length && B.ouverture && B.fermeture) { majStatut(); setInterval(majStatut, 30000); }
   if (B.itineraire) document.querySelectorAll('[data-itineraire]').forEach(function (a) { a.href = B.itineraire; });
 
+  /* La page Confidentialité dit ce que le site fait vraiment : textes différents selon que les commandes sont enregistrées ou non */
+  document.querySelectorAll('[data-commandes]').forEach(function (e) { e.hidden = (e.getAttribute('data-commandes') === 'oui') !== N.commandesEnLigne(); });
+
   /* ---- 2. Calculateur de livraison ---- */
   var id = new URLSearchParams(location.search).get('modele');
   N.quandPret(function () {

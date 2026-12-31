@@ -8,6 +8,7 @@ const R = '../';
 const CFG = window.NUBDI_CONFIG || {};
 const SB = window.NUBDI_SUPABASE || {};
 /* Bibliothèque officielle supabase-js, version fixée, chargée depuis le CDN jsDelivr seulement si Supabase est configuré */
+const COMMANDES_ACTIVES = SB.commandes === true;   // commandes enregistrées et e-mails automatiques (README, étape 7)
 const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/+esm';
 const CONFIGURE = !!(SB.url && SB.cle);
 const BUCKET = SB.bucketPhotos || 'photos';
@@ -113,6 +114,23 @@ class StockageDemo {
     const i = d.avis.findIndex(x => x.id === a.id); if (i === -1) d.avis.push(a); else d.avis[i] = a; this.ecrire(d);
   }
   async supprimerAvis(id) { const d = this.lire() || { sacs: [] }; d.avis = (d.avis || []).filter(x => x.id !== id); this.ecrire(d); }
+  /* Démo : des commandes d'exemple, clairement fausses, pour essayer l'écran. Aucun e-mail ne part. */
+  async listerCommandes() {
+    const d = this.lire() || { sacs: [] };
+    if (!d.commandes) {
+      const l = (d.sacs || []).filter(s => s.variantes[0]).slice(0, 2).map(s => ({ sac: s.id, nom: s.nom, couleur: s.variantes[0].nom, qte: 1, prix: s.prix }));
+      const faire = (numero, statut, lignes, email, heures) => { const sous_total = lignes.reduce((t, x) => t + x.prix * x.qte, 0); return { id: 'exemple-' + numero, numero, statut, cree_le: new Date(Date.now() - heures * 3600000).toISOString(), nom: 'Cliente d’exemple', telephone: '+225 00 00 00 00 00', email, commune: 'Cocody', adresse: 'Adresse d’exemple', lignes, sous_total, livraison: 1500, total: sous_total + 1500, paiement: 'livraison', emails: email ? { boutique: true, recue: true } : { boutique: true } }; };
+      d.commandes = l.length ? [faire(1002, 'nouvelle', l, 'cliente@exemple.com', 1), faire(1001, 'nouvelle', l.slice(0, 1), null, 26)] : [];
+      this.ecrire(d);
+    }
+    return d.commandes;
+  }
+  async statutCommande(c, statut) {
+    const d = this.lire(), x = d.commandes.find(y => y.id === c.id); x.statut = statut;
+    if (statut === 'confirmee' && x.email) x.emails.confirmee = true;
+    this.ecrire(d); return {};
+  }
+  async supprimerCommande(id) { const d = this.lire(); d.commandes = d.commandes.filter(x => x.id !== id); this.ecrire(d); }
   reinitialiser() { localStorage.removeItem(CLE_DEMO); }
 }
 
@@ -161,6 +179,19 @@ class StockageSupabase {
     verifier(await this.sb.from('avis').upsert(ligneAvis(a), { onConflict: 'id' }));
   }
   async supprimerAvis(id) { verifier(await this.sb.from('avis').delete().eq('id', id)); }
+  async listerCommandes() {
+    return verifier(await this.sb.from('commandes').select('id,numero,cree_le,statut,nom,telephone,email,commune,adresse,lignes,sous_total,livraison,total,paiement,emails').order('cree_le', { ascending: false }).limit(300));
+  }
+  /* Le statut passe par la fonction serveur : c'est elle qui envoie l'e-mail de confirmation */
+  async appelCommande(corps) {
+    const { data, error } = await this.sb.functions.invoke('commandes', { body: { action: 'statut', ...corps } });
+    if (!error) return data || {};
+    let m = ''; try { m = (await error.context.json()).erreur; } catch { /* pas de détail */ }
+    throw new Error(m || 'La commande n’a pas pu être modifiée. Vérifiez la connexion, puis réessayez.');
+  }
+  statutCommande(c, statut) { return this.appelCommande({ id: c.id, statut }); }
+  renvoyerConfirmation(c) { return this.appelCommande({ id: c.id, renvoyer: true }); }
+  async supprimerCommande(id) { verifier(await this.sb.from('commandes').delete().eq('id', id)); }
   /* Chaque photo part en deux tailles : nom.jpg (1 600 px) et nom-mini.jpg (600 px, pour les cartes) */
   async envoyerPhoto(fichier) {
     let grand, mini;
@@ -189,7 +220,19 @@ let modifie = false;   // modifications non enregistrées dans l'éditeur
 const app = $('#app');
 window.addEventListener('beforeunload', e => { if (modifie) { e.preventDefault(); e.returnValue = ''; } });
 
-function vue(...enfants) { app.replaceChildren(...enfants); window.scrollTo(0, 0); }
+function vue(...enfants) { app.replaceChildren(...enfants.flat().filter(Boolean)); window.scrollTo(0, 0); }
+
+/* Onglets de l'en-tête : cachés tant qu'on n'est pas connecté */
+function onglet(nom) {
+  $('#onglets').hidden = !nom;
+  document.querySelectorAll('[data-onglet]').forEach(b => { if (b.dataset.onglet === nom) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+}
+document.querySelectorAll('[data-onglet]').forEach(b => b.addEventListener('click', async () => {
+  if (modifie && !await demander('Quitter sans enregistrer ?')) return;
+  modifie = false;
+  ({ commandes: afficherCommandes, sacs: chargerListe, avis: afficherAvis })[b.dataset.onglet]();
+}));
+$('#annee').textContent = new Date().getFullYear();
 
 async function demarrer() {
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -198,7 +241,7 @@ async function demarrer() {
   try { await S.demarrer(); }
   catch (e) { console.error(e); return vue(el('section', { class: 'carte-info' }, el('h1', { text: 'Connexion impossible' }), el('p', { text: 'Supabase n’a pas pu se charger. Vérifiez la connexion internet, puis rouvrez l’application.' }), el('button', { class: 'btn', text: 'Réessayer', onclick: () => location.reload() }))); }
   S.surConnexion(async (u, ev) => {
-    $('#deconnexion').hidden = !u;
+    $('#deconnexion').hidden = !u; onglet(null);
     if (!u) return ecranConnexion();
     if (ev === 'PASSWORD_RECOVERY') return ecranNouveauMotDePasse();
     occupe('Vérification du compte…');
@@ -277,7 +320,7 @@ async function chargerListe() {
 }
 
 function afficherListe(filtre = '') {
-  modifie = false;
+  modifie = false; onglet('sacs');
   const recherche = el('input', { type: 'search', placeholder: 'Rechercher un sac', 'aria-label': 'Rechercher un sac', value: filtre });
   const ul = el('ul', { class: 'liste-sacs' });
   const remplir = () => {
@@ -289,7 +332,6 @@ function afficherListe(filtre = '') {
   remplir();
   vue(
     el('div', { class: 'tete-liste' }, el('h1', { text: `Mes sacs (${sacs.length})` }), el('button', { class: 'btn', text: '+ Ajouter un sac', onclick: () => editer(null) })),
-    el('button', { class: 'btn btn-secondaire btn-avis', type: 'button', text: 'Avis clientes', onclick: () => afficherAvis() }),
     S.demo ? el('p', { class: 'note-demo', text: 'Les changements restent dans ce navigateur. Ouvrez le site dans ce même navigateur pour les voir.' }) : null,
     recherche, ul,
     el('details', { class: 'outils' }, el('summary', { text: 'Outils' }),
@@ -490,12 +532,71 @@ function editer(original) {
       el('button', { type: 'submit', class: 'btn', text: 'Enregistrer' }))));
 }
 
+/* ---------- Commandes ---------- */
+const NOMS_STATUTS = { nouvelle: 'À confirmer', confirmee: 'Confirmée', livree: 'Livrée', annulee: 'Annulée' };
+const dateCourte = d => new Date(d).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Abidjan' });
+function lienWa(tel, texte) { let n = tel.replace(/\D/g, '').replace(/^00/, ''); if (n.length === 10 && n[0] === '0') n = '225' + n; return `https://wa.me/${n}?text=${encodeURIComponent(texte)}`; }
+let filtreCommandes = '';
+async function afficherCommandes(ouverte) {
+  occupe('Chargement des commandes…');
+  let liste = [], erreur = '';
+  if (S.demo || COMMANDES_ACTIVES) { try { liste = await S.listerCommandes(); } catch (e) { erreur = messageErreur(e); } }
+  occupe(); modifie = false; onglet('commandes');
+  const zone = el('div'), puces = el('div', { class: 'filtres-commandes', role: 'group', 'aria-label': 'Filtrer les commandes' });
+  const dessiner = () => {
+    puces.replaceChildren(...[['', 'Toutes'], ...Object.entries(NOMS_STATUTS)].map(([k, nom]) => {
+      const nb = liste.filter(c => !k || c.statut === k).length;
+      return el('button', { type: 'button', class: 'puce', 'aria-pressed': String(filtreCommandes === k), text: `${nom} (${nb})`, onclick: () => { filtreCommandes = k; dessiner(); } });
+    }));
+    const l = liste.filter(c => !filtreCommandes || c.statut === filtreCommandes);
+    zone.replaceChildren(...l.map(c => blocCommande(c, c.id === ouverte)));
+    if (!l.length) zone.append(el('p', { class: 'vide', text: liste.length ? 'Aucune commande dans cette liste.' : 'Aucune commande pour l’instant.' }));
+  };
+  dessiner();
+  vue(el('div', { class: 'tete-liste' }, el('h1', { text: 'Commandes' }), el('button', { class: 'btn btn-secondaire', type: 'button', text: 'Actualiser', onclick: () => afficherCommandes() })),
+    S.demo ? el('p', { class: 'note-demo', text: 'Commandes d’exemple, pour essayer. Aucun e-mail ne part en mode démo.' }) : null,
+    erreur ? el('p', { class: 'erreur', role: 'alert', text: erreur }) : null,
+    !S.demo && !COMMANDES_ACTIVES ? el('p', { class: 'note-demo', text: 'L’enregistrement des commandes n’est pas encore activé (README, étape 7). Pour l’instant, les commandes arrivent seulement sur WhatsApp.' }) : [puces, zone]);
+}
+function blocCommande(c, ouverte) {
+  const agir = async (question, action, fait) => {
+    if (question && !await demander(question)) return;
+    occupe('Un instant…');
+    try { const r = await action(); occupe(); toast(typeof fait === 'function' ? fait(r || {}) : fait); await afficherCommandes(c.id); }
+    catch (e) { occupe(); toast(messageErreur(e)); }
+  };
+  const statut = (s, texte, cls, question, fait) => el('button', { type: 'button', class: 'btn ' + cls, text: texte, onclick: () => agir(question, () => S.statutCommande(c, s), fait) });
+  const m = c.emails || {}, suivi = [];
+  if (m.boutique === false) suivi.push('L’e-mail à la boutique n’est pas parti.');
+  if (c.email && m.recue === false) suivi.push('L’e-mail « commande reçue » n’est pas parti à la cliente.');
+  if (c.email && m.confirmee === true) suivi.push('E-mail de confirmation envoyé à la cliente.');
+  if (c.email && m.confirmee === false) suivi.push('L’e-mail de confirmation n’est pas parti.');
+  const ligne = (a, b) => el('tr', {}, el('td', { text: a }), el('td', { text: b }));
+  const message = `Bonjour, c’est la boutique NUB DI, au sujet de votre commande n° ${c.numero}.`;
+  const actions = [];
+  if (c.statut === 'nouvelle') actions.push(statut('confirmee', 'Confirmer la commande', '', c.email ? 'Confirmer cette commande ? La cliente recevra un e-mail de confirmation.' : 'Confirmer cette commande ? La cliente n’a pas donné d’e-mail : prévenez-la sur WhatsApp.',
+    r => 'Commande confirmée.' + (r.email === false ? ' L’e-mail n’est pas parti : prévenez la cliente sur WhatsApp.' : '')));
+  if (c.statut === 'confirmee') actions.push(statut('livree', 'Marquer comme livrée', '', '', 'Commande livrée.'));
+  actions.push(el('a', { class: 'btn btn-secondaire', href: lienWa(c.telephone, message), target: '_blank', rel: 'noopener', text: 'Écrire sur WhatsApp' }));
+  if (c.statut === 'confirmee' && c.email && m.confirmee === false && S.renvoyerConfirmation) actions.push(el('button', { type: 'button', class: 'btn btn-secondaire', text: 'Renvoyer l’e-mail', onclick: () => agir('', () => S.renvoyerConfirmation(c), r => r.email ? 'E-mail envoyé.' : 'L’e-mail n’est pas parti.') }));
+  if (c.statut === 'nouvelle' || c.statut === 'confirmee') actions.push(statut('annulee', 'Annuler', 'btn-secondaire', 'Annuler cette commande ? Aucun e-mail ne part : prévenez la cliente sur WhatsApp.', 'Commande annulée.'));
+  if (c.statut === 'annulee') actions.push(statut('nouvelle', 'Remettre à confirmer', 'btn-secondaire', '', 'Commande remise à confirmer.'));
+  if (c.statut === 'livree' || c.statut === 'annulee') actions.push(el('button', { type: 'button', class: 'btn btn-danger', text: 'Supprimer', onclick: () => agir(`Supprimer définitivement la commande n° ${c.numero} et les coordonnées de la cliente ?`, () => S.supprimerCommande(c.id), 'Commande supprimée.') }));
+  return el('details', { class: 'commande', open: ouverte === true },
+    el('summary', {}, el('strong', { text: `N° ${c.numero}, ${c.nom}` }), el('span', { class: 'statut statut-' + c.statut, text: NOMS_STATUTS[c.statut] }),
+      el('small', { text: `${dateCourte(c.cree_le)}, ${c.commune}` }), el('span', { text: argent(c.total) })),
+    el('table', {}, el('tbody', {}, c.lignes.map(x => ligne(`${x.nom}, ${x.couleur} × ${x.qte}`, argent(x.prix * x.qte))), ligne('Livraison', argent(c.livraison)), ligne('Total', argent(c.total)))),
+    el('dl', {}, [['Téléphone', c.telephone], ['E-mail', c.email || 'Non donné'], ['Adresse', `${c.commune}, ${c.adresse}`], ['Paiement', c.paiement === 'wave' ? 'Wave, à vérifier' : 'À la livraison']].flatMap(([a, b]) => [el('dt', { text: a }), el('dd', { text: b })])),
+    suivi.map(t => el('p', { class: 'aide', text: t })),
+    el('div', { class: 'commande-actions' }, actions));
+}
+
 /* ---------- Avis clientes ---------- */
 let avisListe = [];
 async function afficherAvis() {
   occupe('Chargement des avis…');
   try { avisListe = await S.listerAvis(); } catch (e) { toast(messageErreur(e)); avisListe = []; }
-  occupe(); modifie = false;
+  occupe(); modifie = false; onglet('avis');
   const ul = el('ul', { class: 'liste-sacs' });
   ul.replaceChildren(...avisListe.map(a => el('li', { class: 'ligne-sac' + (a.visible === false ? ' masque' : '') },
     el('button', { class: 'ligne-principale', type: 'button', onclick: () => editerAvis(a), 'aria-label': `Modifier l’avis de ${a.prenom}` },
@@ -505,7 +606,6 @@ async function afficherAvis() {
         el('small', { text: (a.date || '') + (a.visible === false ? ' · Masqué du site' : '') }))))));
   if (!avisListe.length) ul.append(el('li', { class: 'vide', text: 'Aucun avis pour l’instant. La section « Elles portent NUB DI » reste cachée sur le site tant qu’il n’y a pas d’avis visible.' }));
   vue(el('div', { class: 'tete-liste' },
-      el('button', { type: 'button', class: 'btn-lien', text: '‹ Mes sacs', onclick: () => afficherListe() }),
       el('h1', { text: `Avis clientes (${avisListe.length})` }),
       el('button', { class: 'btn', type: 'button', text: '+ Ajouter un avis', onclick: () => editerAvis(null) })),
     S.demo ? el('p', { class: 'note-demo', text: 'Les changements restent dans ce navigateur. Ouvrez le site dans ce même navigateur pour les voir.' }) : null,

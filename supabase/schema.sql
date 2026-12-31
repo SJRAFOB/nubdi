@@ -85,6 +85,43 @@ drop policy if exists "avis : écriture par l'admin" on public.avis;
 create policy "avis : écriture par l'admin" on public.avis
   for all to authenticated using ((select public.est_admin())) with check ((select public.est_admin()));
 
+-- ---------- Commandes (e-mails automatiques, README étape 7) ----------
+-- Le site n'écrit jamais ici directement : seule la fonction « commandes » ajoute et modifie, avec la clé secrète du serveur.
+-- L'admin peut lire et supprimer. Les visiteurs n'ont aucun droit : noms, téléphones et adresses restent privés.
+create table if not exists public.commandes (
+  id uuid primary key,
+  numero bigint generated always as identity (start with 1001),
+  cree_le timestamptz not null default now(),
+  modifie_le timestamptz not null default now(),
+  statut text not null default 'nouvelle' check (statut in ('nouvelle', 'confirmee', 'livree', 'annulee')),
+  nom text not null check (char_length(nom) between 1 and 160),
+  telephone text not null check (char_length(telephone) between 8 and 30),
+  email text check (email is null or char_length(email) <= 254),
+  commune text not null check (char_length(commune) <= 60),
+  adresse text not null check (char_length(adresse) between 1 and 500),
+  lignes jsonb not null check (jsonb_typeof(lignes) = 'array' and jsonb_array_length(lignes) between 1 and 30),
+  sous_total integer not null check (sous_total >= 0),
+  livraison integer not null check (livraison >= 0),
+  total integer not null check (total = sous_total + livraison),
+  paiement text not null check (paiement in ('livraison', 'wave')),
+  langue text not null default 'fr' check (langue in ('fr', 'en')),
+  emails jsonb not null default '{}'::jsonb,
+  ip_hash text   -- empreinte illisible de l'adresse IP, contre les envois en masse ; effacée après 48 h
+);
+create index if not exists commandes_cree_le on public.commandes (cree_le desc);
+alter table public.commandes enable row level security;
+
+drop policy if exists "commandes : lecture par l'admin" on public.commandes;
+create policy "commandes : lecture par l'admin" on public.commandes
+  for select to authenticated using ((select public.est_admin()));
+drop policy if exists "commandes : suppression par l'admin" on public.commandes;
+create policy "commandes : suppression par l'admin" on public.commandes
+  for delete to authenticated using ((select public.est_admin()));
+revoke all on public.commandes from anon, authenticated;
+grant select, delete on public.commandes to authenticated;
+grant select, insert, update, delete on public.commandes to service_role;
+grant select on public.sacs, public.admins to service_role;
+
 -- Droits de base (la RLS ci-dessus filtre ensuite ligne par ligne)
 grant select on public.sacs, public.avis to anon;
 grant select, insert, update, delete on public.sacs, public.avis to authenticated;

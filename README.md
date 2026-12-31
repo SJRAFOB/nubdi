@@ -77,6 +77,19 @@ Le site et l’admin s’installent **séparément**, chacun avec son icône. L�
 - **iPhone (Safari)** : ouvrir la page → bouton **Partager** → **Sur l’écran d’accueil**.
 L’installation demande un site en **https** (c’est le cas sur Cloudflare Pages).
 
+### Étape 7 — E-mails automatiques des commandes
+Une fois allumé : chaque commande est enregistrée, la boutique reçoit un e-mail, la cliente aussi (si elle a donné son adresse). Quand la boutique touche « Confirmer la commande » dans l’admin, la cliente reçoit la confirmation. WhatsApp marche comme avant. À faire après les étapes 1 à 5 et une fois `nub-di.com` géré par Cloudflare.
+1. Créer un compte sur **resend.com**. Le plan gratuit est limité à 100 e-mails par jour et 3 000 par mois ; une commande en utilise 2 ou 3.
+2. Resend → **Domains → Add domain** → `nub-di.com`, puis recopier dans Cloudflare (DNS) les lignes affichées. **Garder** les lignes e-mail de Porkbun déjà présentes. Attendre « Verified ».
+3. Resend → **API Keys** → créer une clé avec le droit **Sending access** seulement, limitée à `nub-di.com`.
+4. Supabase → **SQL Editor** : relancer tout `supabase/schema.sql` (il ajoute la table `commandes`, sans rien effacer).
+5. Supabase → **Edge Functions → Secrets** : créer `RESEND_API_KEY` (la clé), `EMAIL_BOUTIQUE` (l’adresse qui reçoit les commandes) et `EMAIL_EXPEDITEUR` (`NUB DI <commandes@nub-di.com>`). **Ces valeurs ne vont jamais dans le site ni sur GitHub.** Pour essayer depuis l’adresse `pages.dev`, ajouter `SITES_AUTORISES` avec cette adresse, puis le retirer.
+6. Supabase → **Edge Functions → Deploy a new function**, nom **`commandes`** : coller tout `supabase/functions/commandes/index.ts`, déployer, puis désactiver **Verify JWT** dans ses réglages (la fonction vérifie elle-même ses droits).
+7. Dans `assets/js/config-supabase.js`, mettre `commandes: true`, puis `python _outils/version.py` et envoyer sur GitHub. La page Confidentialité se met à jour toute seule.
+8. Passer une vraie commande avec sa propre adresse, vérifier les deux e-mails (et les indésirables), puis la confirmer dans l’admin.
+
+Tests de la fonction, sans compte ni envoi : `node --test _outils/tests/commandes.test.mjs`. Si un prix de livraison change dans `config.js`, le changer aussi en haut de la fonction et la redéployer : ce test signale un oubli.
+
 ### Autres hébergeurs
 - **GitHub Pages** (adresse actuelle `sjrafob.github.io/nubdi`) : marche aussi, mais n’applique pas `_headers` (pas de CSP par en-tête).
 - **Apache / cPanel** : le fichier `.htaccess` applique les en-têtes de sécurité.
