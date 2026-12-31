@@ -62,7 +62,14 @@
     var wa = lienWa('wa-flottant'); document.body.append(wa);
     // Page d'un sac sur téléphone : WhatsApp va dans la barre du bas, et le bouton flottant s'efface quand elle est là
     var barre = document.querySelector('.barre-mobile'); if (barre) barre.insertBefore(lienWa('wa-barre'), barre.querySelector('button'));
-    // Le pied de page a déjà son lien WhatsApp : on s'efface pour ne rien couvrir
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { wa.classList.toggle('efface', e[0].isIntersecting); }).observe(document.querySelector('.pied'));
+    // On s'efface devant les couleurs de l'accueil et devant le pied de page (qui a déjà son lien WhatsApp), pour ne rien couvrir
+    if ('IntersectionObserver' in window) {
+      var genants = new Set(), oeil = new IntersectionObserver(function (liste) {
+        liste.forEach(function (e) { if (e.isIntersecting) genants.add(e.target); else genants.delete(e.target); });
+        wa.classList.toggle('efface', genants.size > 0);
+      });
+      document.querySelectorAll('.vitrine, .pied').forEach(function (z) { oeil.observe(z); });
+      if (document.querySelector('.vitrine')) wa.classList.add('efface'); // pas d'apparition furtive au chargement
+    }
   }
 })();
