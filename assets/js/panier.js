@@ -118,7 +118,8 @@
       var dl = el('div'); dl.append(el('span', zone ? 'Livraison (' + nomZone(zone) + ')' : 'Livraison'), el('span', !zone ? 'Selon la commune' : frais ? N.argent(frais) : 'Offerte')); r.append(dl);
       var t = el('div', undefined, 'total'); t.append(el('strong', zone ? 'Total' : 'Total hors livraison'), el('strong', N.argent(sousTotal() + frais))); r.append(t);
     }
-    f.elements.zone.addEventListener('change', recap); recap(); N.livraison.rafraichir();
+    f.elements.zone.value = N.commune.lire(); // déjà choisie sur la page d'un sac, sinon « Choisissez votre commune »
+    f.elements.zone.addEventListener('change', function () { N.commune.garder(f.elements.zone.value); window.dispatchEvent(new Event('nubdi-commune')); recap(); }); recap(); N.livraison.rafraichir();
     f.querySelectorAll('input[name="paiement"]').forEach(function (r) { r.addEventListener('change', function () { var b = f.querySelector('[data-wave]'); if (b) b.hidden = f.elements.paiement.value !== 'wave'; }); });
     N.pixel('InitiateCheckout', lignes());
     f.addEventListener('submit', function (e) {

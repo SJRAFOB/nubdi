@@ -18,12 +18,18 @@
     return m ? m[1] + ' ' + coul(m[2]) : s;
   }
   function vue(s) { return a(D, s) || s; }
+  var JOURS_EN = { 'aujourd’hui': 'today', demain: 'tomorrow', lundi: 'on Monday', mardi: 'on Tuesday', mercredi: 'on Wednesday', jeudi: 'on Thursday', vendredi: 'on Friday', samedi: 'on Saturday', dimanche: 'on Sunday' };
+  function heureEn(t) { var m = t.match(/^(\d+) h(?: (\d+))?$/); if (!m) return t; var h = Number(m[1]); return (h % 12 || 12) + (m[2] ? ':' + m[2] : '') + (h < 12 ? ' am' : ' pm'); }
   var MOTIFS = [
     [/^Ajouter (.+) au panier$/, function (m) { return 'Add ' + nomCouleur(m[1]) + ' to cart'; }],
     [/^Commander (.+) sur WhatsApp$/, function (m) { return 'Order ' + nomCouleur(m[1]) + ' on WhatsApp'; }],
     [/^Couleurs de (.+) \((\d+)\)$/, function (m) { return m[1] + ' colours (' + m[2] + ')'; }],
     [/^Afficher (.+)$/, function (m) { return 'Show ' + m[1]; }],
     [/^Voir les (\d+) couleurs de (.+)$/, function (m) { return 'See all ' + m[1] + ' colours of ' + m[2]; }],
+    [/^Ouvert maintenant, jusqu’à (.+)$/, function (m) { return 'Open now, until ' + heureEn(m[1]); }],
+    [/^Fermé, ouvre (.+) à (.+)$/, function (m) { return 'Closed, opens ' + (JOURS_EN[m[1]] || m[1]) + ' at ' + heureEn(m[2]); }],
+    [/^Total avec livraison : (.+)$/, function (m) { return 'Total with delivery: ' + chiffres(m[1]); }],
+    [/^Livraison : offerte$/, function () { return 'Delivery: free'; }],
     [/^Voir les (\d+) sacs$/, function (m) { return 'See the ' + m[1] + ' bags'; }],
     [/^Voir (.+?) : photo (\d+)$/, function (m) { return 'View ' + m[1] + ': photo ' + m[2]; }],
     [/^Voir (.+?) : (.+)$/, function (m) { return 'View ' + m[1] + ': ' + vue(m[2]); }],

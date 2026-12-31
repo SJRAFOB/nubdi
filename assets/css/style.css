@@ -718,3 +718,22 @@ html.trad-attente body{visibility:hidden}
 .carte-plus{font-size:13px}
 @media (hover:hover) and (pointer:fine){.carte:hover{border-color:var(--or-fonce);box-shadow:0 18px 30px -24px rgba(154,119,66,.7)}}
 @media (min-width:720px){.carte h2,.carte h3{font-size:21px}}
+
+/* ===== Widgets : ouvert / fermé, calculateur de livraison, WhatsApp flottant (31 déc. 2026) ===== */
+.statut-boutique::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#b9ab9d;margin-right:8px}
+.statut-boutique.ouvert::before{background:#4f9d63}
+.calcul-livraison{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:14px;font-size:14px}
+.calcul-livraison select{flex:1 1 200px;max-width:280px;min-height:44px;padding:0 10px;border:1px solid var(--trait-fort);border-radius:0;background:#fff;font-size:16px}
+.calcul-livraison p{flex-basis:100%;margin:0;display:flex;flex-wrap:wrap;gap:2px 18px}
+.calcul-livraison p:empty{display:none}
+.wa-flottant{position:fixed;left:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:29;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#1f7a4d;color:#fff;box-shadow:0 0 0 2px #fff,0 8px 18px -8px rgba(40,35,31,.6);transition:opacity .2s,visibility .2s}
+.wa-flottant svg{width:28px;height:28px}
+.wa-flottant:hover{background:#186540}
+.wa-flottant.efface{opacity:0;visibility:hidden}
+.wa-barre{flex:none;width:46px;height:46px;display:grid;place-items:center;border:1px solid var(--trait-fort);color:#1f7a4d}
+.wa-barre svg{width:24px;height:24px}
+@media (min-width:900px){.wa-flottant{left:24px;bottom:24px}}
+@media (max-width:899px){
+  .barre-mobile.visible ~ .wa-flottant{opacity:0;visibility:hidden}
+  .toast{bottom:calc(88px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100vw - 32px)}
+}

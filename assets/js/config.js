@@ -35,6 +35,15 @@ window.NUBDI_CONFIG = {
     ]
   },
 
+  // Boutique : sert à l'indication « Ouvert / fermé » et au lien d'itinéraire. Heures d'Abidjan.
+  // Si les horaires changent, corriger aussi le texte « Du lundi au samedi… » dans les pages.
+  boutique: {
+    jours: [1, 2, 3, 4, 5, 6],   // 0 = dimanche, 1 = lundi … 6 = samedi
+    ouverture: '09:00', fermeture: '16:30',
+    fermetures: [],              // jours de fermeture exceptionnelle, ex. ['2027-01-01', '2027-05-01']
+    itineraire: 'https://www.google.com/maps/dir/?api=1&destination=Forum+d%E2%80%99Adjam%C3%A9%2C+Abidjan' // à remplacer par le lien « Partager » de la fiche Google
+  },
+
   // Paiement. Wave : coller ici le lien de paiement Wave Business et/ou le chemin d'une image QR code.
   // Tant que ces deux champs sont vides, l'option Wave n'apparaît pas (seul le paiement à la livraison est proposé).
   paiement: {

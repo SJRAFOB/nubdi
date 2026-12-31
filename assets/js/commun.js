@@ -270,6 +270,12 @@
     politique: function () { return reste() > 0 ? 'Livraison gratuite à Abidjan et Grand-Bassam pendant votre offre de bienvenue.' : tarifs + '.'; },
     frais: function (zone) { return reste() > 0 ? 0 : (L.frais[zone] || 0); }
   };
+  /* Commune choisie par la cliente (fiche sac ou panier), gardée sur son appareil seulement */
+  var CLE_COMMUNE = 'nubdi-commune';
+  N.commune = {
+    lire: function () { try { var z = localStorage.getItem(CLE_COMMUNE) || ''; return L.zones.some(function (x) { return x.id === z; }) ? z : ''; } catch (e) { return ''; } },
+    garder: function (z) { try { if (z) localStorage.setItem(CLE_COMMUNE, z); else localStorage.removeItem(CLE_COMMUNE); } catch (e) {} }
+  };
   var actif = reste() > 0;
   function rafraichir() {
     var ms = reste(), sec = Math.ceil(ms / 1000);
