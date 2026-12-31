@@ -2,10 +2,11 @@
 
 ## État actuel (31 décembre 2026) — à lire en premier
 - Le site est en ligne sur **GitHub Pages** : https://sjrafob.github.io/nubdi (dépôt `SJRAFOB/nubdi`, branche principale). Chaque push met le site à jour.
-- **Firebase et Cloudinary ne sont pas encore configurés** : `config-firebase.js` est vide, l'admin tourne en mode démo, le site lit `assets/data/produits.json`.
+- **Choix du 31 déc. 2026 : Supabase à la place de Firebase, et Cloudflare Pages comme hébergeur** (demande du développeur). Le passage est fait sur une branche à part (`claude/project-thread-s6xrfk`), pas encore fusionnée sur la branche principale : tant que ce n'est pas fait, le site en ligne reste l'ancienne version Firebase/démo.
+- **Supabase n'est pas encore configuré** : `assets/js/config-supabase.js` est vide, l'admin tourne en mode démo, le site lit `assets/data/produits.json`.
 - **Livraison** : prix par commune depuis Adjamé (1 500 / 2 000 F CFA, voir `frais` et `zones` dans `config.js`). L'offre de 5 h gratuite est **éteinte** (`offreBienvenue: false`). Les lignes plus bas qui parlent du compte à rebours de 5 h décrivent l'ancienne règle.
 - Bouton EN/FR en place (17 déc.). Étiquette « Nouveau » sur 5 sacs, contenance remplie pour les 15 sacs, avis clientes vides (section cachée).
-- Reste à faire : Firebase (Firestore + Auth + compte admin), Cloudinary, domaine nub-di.com (DNS), vrais avis avec accord des clientes, fiche Google et bios des réseaux, lien/QR Wave.
+- Reste à faire : projet Supabase (README étapes 1 à 3), Cloudflare Pages (étape 4), import des 15 sacs (étape 5), domaine nub-di.com (DNS), vrais avis avec accord des clientes, fiche Google et bios des réseaux, lien/QR Wave.
 - Après toute modification d'un fichier mis en cache, changer `VERSION` dans `sw.js` (et `admin/sw.js` pour l'admin), sinon les téléphones gardent l'ancienne version.
 - Avant de proposer un changement, lire le fichier concerné ; faire des commits petits et en français.
 
@@ -24,18 +25,22 @@
   - images en lazy loading avec width, height et alt
 - **PWA du site** : `manifest.webmanifest`, `sw.js` à la racine.
 - **Admin** : `admin/`, PWA séparée (son propre manifest, son sw.js avec scope `admin/`, icône « ADMIN »). Mobile d’abord.
-- **Firebase plan Spark (gratuit)** :
-  - **Firestore** : collection `sacs`, un document par sac (id = identifiant du sac, ex. `solea`)
-  - **Authentication** : e-mail / mot de passe
-  - Est admin : un compte dont l’UID a un document `admins/{uid}`, créé à la main dans la console
-  - **Pas de Firebase Storage** : il exige le plan Blaze avec carte bancaire
+- **Hébergement : Cloudflare Pages**, relié au dépôt GitHub, sans framework ni commande de build (dossier publié tel quel). `_headers` donne les en-têtes de sécurité. GitHub Pages reste possible mais n'applique pas `_headers`.
+- **Supabase plan Free (gratuit)**, à la place de Firebase (plus de `firebase.json` ni de `firestore.rules`) :
+  - **Base Postgres** : tables `sacs` (une ligne par sac, `id` = identifiant du sac, ex. `solea`), `avis` et `admins`. Schéma, contraintes et RLS dans `supabase/schema.sql` (à coller dans le SQL Editor).
+  - Colonnes de `sacs` : `id, nom, accroche, prix, visible, ordre, badge, contenance, ajoute_le, variantes (jsonb)`. Dans le JS le champ s'appelle `ajouteLe` : lecture avec l'alias PostgREST `ajouteLe:ajoute_le`, écriture par `donneesSac()` dans admin.js. Les `null` renvoyés par la base sont retirés (`sansVides`).
+  - **Auth** : e-mail / mot de passe, création de compte désactivée dans le tableau de bord.
+  - Est admin : un compte qui a une ligne dans `public.admins` (ajoutée à la main par SQL). Fonction `public.est_admin()` (security definer) utilisée par la RLS et par l'admin (`rpc('est_admin')`).
+  - Config : `assets/js/config-supabase.js` (`url`, `cle` = clé publishable ou anon, `bucketPhotos`). Jamais la clé secret / service_role.
+  - Un projet gratuit se met en pause après 7 jours sans activité : le site retombe alors sur `produits.json`.
 - **Photos** :
   - les 238 photos existantes sont servies par le site en WebP (`assets/img/sacs/` + `mini/`)
-  - les nouvelles photos vont sur **Cloudinary**, en upload non signé depuis l’admin (preset limité au dossier `nubdi`)
-  - les URL Cloudinary sont stockées telles quelles dans le champ `f` des images
-- **SDK Firebase** chargé depuis le CDN gstatic, version 13.5.1, par `import()` dynamique, seulement si `config-firebase.js` est rempli.
+  - les nouvelles photos vont dans **Supabase Storage**, bucket public `photos` (écriture admin seulement), en deux tailles : `…/nom.jpg` (1 600 px) et `…/nom-mini.jpg` (600 px). `N.img` (commun.js) et `imgSrc` (admin.js) prennent la version `-mini` pour les vignettes.
+  - les URL publiques sont stockées telles quelles dans le champ `f` des images. Les anciennes URL Cloudinary restent lues si jamais il y en a.
+- **Site public** : lit Supabase par simple `fetch` sur l'API REST (`/rest/v1/sacs?visible=eq.true`, en-tête `apikey`), sans bibliothèque, pour rester léger sur mobile.
+- **Admin** : bibliothèque **supabase-js 2.121.0**, chargée depuis `cdn.jsdelivr.net` par `import()` dynamique, seulement si `config-supabase.js` est rempli. Gère aussi le lien « Mot de passe oublié » (événement `PASSWORD_RECOVERY`, écran « Nouveau mot de passe »).
 - **Source des sacs** (`assets/js/commun.js`, `N.chargerCatalogue`), dans cet ordre :
-  1. Firestore si configuré
+  1. Supabase si configuré
   2. sinon le catalogue de démo de l’admin (localStorage `nubdi-demo-catalogue`)
   3. sinon `assets/data/produits.json`, qui sert aussi de secours
 - **Paiement** :
@@ -55,7 +60,7 @@
                 details: [{ titre, lignes: [..] }],
                 images: [{ f (nom de fichier local sans extension OU URL), alt, w, h, mw, mh }] }] }
 ```
-- Dans Firestore, le champ `id` n’est pas stocké : c’est l’ID du document.
+- Dans Supabase, `id` est la clé primaire de la table `sacs`.
 - Les familles de couleur possibles sont dans `config.js` (`familles`).
 
 ## Règles importantes du code
@@ -65,15 +70,15 @@
   - 5 h d’offre gratuite à partir de la 1re visite sur l’appareil (clé `nub-di-first-visit-v1`)
   - ensuite 1 500 F CFA à Abidjan et 2 000 F CFA aux alentours
   - c’est compté côté navigateur, donc contournable (choix commercial, ne peut pas être verrouillé sans serveur)
-- **CSP** (`firebase.json`, `_headers`, `.htaccess`) : les scripts intégrés (pixel, `NUBDI_RACINE`) sont autorisés par empreinte sha256. **Recalculer les empreintes si on modifie ces scripts.**
+- **CSP** (`_headers`, `.htaccess`) : autorise `*.supabase.co` (base, connexion, photos) et `cdn.jsdelivr.net` (supabase-js). Les scripts intégrés (pixel, `NUBDI_RACINE`) sont autorisés par empreinte sha256. **Recalculer les empreintes si on modifie ces scripts.**
 - `index.html` et `sac.html` sont maintenus à la main. Le contenu des sacs est affiché en JS depuis les données.
-- `firestore.rules` : lecture publique des sacs visibles, écriture admin seulement, validation des champs. Toute nouvelle propriété d’un sac doit être ajoutée à `hasOnly([...])`.
+- `supabase/schema.sql` : lecture publique des sacs visibles (et des avis visibles avec accord), écriture admin seulement, contrôles `check`. Toute nouvelle propriété d’un sac demande une nouvelle colonne (ALTER TABLE dans le SQL Editor), son ajout dans `donneesSac()` et `COLONNES_SAC` (admin.js) et dans la lecture de commun.js.
 
 ## Ce qui reste à faire par le développeur
-1. Créer le projet Firebase (Spark), Firestore et Authentication, puis le compte admin et le document `admins/{uid}` : README, étapes 1 à 3.
-2. Créer le compte Cloudinary et l’upload preset non signé : README, étape 4.
-3. Remplir `assets/js/config-firebase.js`. **Ne jamais committer de vraies clés dans un dépôt public.** Les clés web Firebase ne sont pas secrètes, mais rester prudent.
-4. Déployer (Firebase Hosting, ou hébergeur actuel en https), puis importer les 15 sacs depuis l’admin (Outils → Importer).
+1. Créer le projet Supabase, coller `supabase/schema.sql`, créer le compte admin et sa ligne dans `admins` : README, étapes 1 à 3.
+2. Remplir `assets/js/config-supabase.js` (URL + clé publishable). **Jamais la clé secret ou service_role.**
+3. Relier le dépôt à Cloudflare Pages (aucun build) : README, étape 4.
+4. Importer les 15 sacs depuis l’admin (Outils → Importer) : README, étape 5.
 5. Décider du domaine nub-di.com (DNS) avec la cousine.
 
 ## Questions ouvertes
@@ -83,7 +88,7 @@
 
 ## Tester
 - `python3 -m http.server 8000` dans le dossier, puis http://localhost:8000 et http://localhost:8000/admin/.
-- Sans Firebase configuré, l’admin propose un mode démonstration (localStorage).
+- Sans Supabase configuré, l’admin propose un mode démonstration (localStorage).
 
 ## Convention du développeur SJRAFOB (tous ses projets)
 - Signature développeur discrète en pied de page : « Site réalisé par SJRAFOB », lien vers https://sjrafob.github.io (nouvel onglet, `rel="noopener"`).
@@ -95,7 +100,7 @@ Les couleurs, polices et boutons reprennent à l'identique l'ancien nub-di.com :
 
 Version plus vivante (déc. 2026), dans la même famille de couleurs : crème #f8f5f0, lin #efe8df, sable #e4d9cb, bandeau sombre cacao #28231f (section livraison). Accueil : vitrine qui fait défiler 6 sacs (catalogue.js), cartes avec 2e photo au survol, étiquette, ajout rapide au panier sans ouvrir le tiroir, apparition au défilement. Tout est en CSS et JS sans bibliothèque, et tout mouvement est coupé si le téléphone demande « réduire les animations ».
 
-Champ `badge` d'un sac : '' (aucun), 'Nouveau', 'Populaire' ou 'Édition limitée'. Il est choisi par la propriétaire dans l'admin (« Étiquette sur la photo ») et vide par défaut. Ne jamais en remplir un sans son accord. Les règles Firestore n'acceptent que ces valeurs.
+Champ `badge` d'un sac : '' (aucun), 'Nouveau', 'Populaire' ou 'Édition limitée'. Il est choisi par la propriétaire dans l'admin (« Étiquette sur la photo ») et vide par défaut. Ne jamais en remplir un sans son accord. La contrainte `check` de la table `sacs` n'accepte que ces valeurs.
 
 Logo : monogramme « ND » fourni par la boutique, détouré et teinté en cacao #28231f (assets/img/logo-nubdi-monogramme.png et logo-nubdi-complet.png en grande taille). En-tête : logo-entete.png (clair pour l'admin : logo-entete-clair.png). Icônes : crème avec ND cacao pour le site, cacao avec ND crème pour l'admin (assets/img/icones/, favicon-32/48.png, favicon.ico, apple-touch-icon.png).
 

@@ -3791,6 +3791,6 @@
    "contenance": "Téléphone, clés, agenda, petit porte-monnaie, petits crayons et rouge à lèvres."
   }
  ],
- "note": "Catalogue de départ. Une fois Firebase configuré, les sacs sont gérés dans l'admin (Firestore) ; ce fichier sert alors de secours et de source pour le bouton d'import.",
+ "note": "Catalogue de départ. Une fois Supabase configuré, les sacs sont gérés dans l'admin (base Supabase) ; ce fichier sert alors de secours et de source pour le bouton d'import.",
  "avis": []
 }

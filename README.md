@@ -3,11 +3,14 @@
 Nouveau site de la boutique de sacs à main **NUB DI** (Abidjan) : site public installable sur téléphone, et administration installable elle aussi, pour gérer les sacs sans toucher au code.
 
 - **Site public** : `index.html` (collection, filtres prix et couleur, tri), `sac.html?modele=…` (page d’un sac), panier, commande groupée sur WhatsApp.
-- **Administration** : `admin/` — ajouter, modifier, masquer ou supprimer un sac ; prix, photos, couleurs, « épuisé ».
+- **Administration** : `admin/` — ajouter, modifier, masquer ou supprimer un sac ; prix, photos, couleurs, « épuisé », avis clientes.
 - **Données** : une seule source pour les sacs.
-  - Une fois Firebase configuré : **Firestore** (rempli depuis l’admin).
+  - Une fois Supabase configuré : la **base Supabase** (tables `sacs` et `avis`, remplies depuis l’admin).
   - Avant cela, ou en secours : `assets/data/produits.json`.
-- **Photos** : les 238 photos actuelles sont dans le site en WebP. Les nouvelles photos ajoutées depuis l’admin vont sur **Cloudinary** (plan gratuit).
+- **Photos** : les 238 photos actuelles sont dans le site en WebP. Les nouvelles photos ajoutées depuis l’admin vont dans **Supabase Storage** (bucket `photos`).
+- **Hébergement** : **Cloudflare Pages**, relié au dépôt GitHub. Aucun framework, aucune commande de build : le dossier est publié tel quel.
+
+> **Choix des photos : Supabase Storage plutôt que Cloudinary.** Un seul compte et une seule connexion (celle de l’admin), et seul le compte admin peut envoyer une photo, alors qu’avec Cloudinary il fallait un deuxième compte et un « preset » ouvert que n’importe qui pouvait utiliser.
 
 Rien n’est publié tant que les étapes ci-dessous ne sont pas faites. Aucune clé réelle n’est incluse.
 
@@ -15,74 +18,68 @@ Rien n’est publié tant que les étapes ci-dessous ne sont pas faites. Aucune 
 
 ## Ce qu’il faut faire (une seule fois)
 
-Comptez environ 30 minutes. Tout est gratuit : Firebase plan **Spark**, Cloudinary plan **Free**. Pas de carte bancaire, car on n’utilise pas Firebase Storage.
+Comptez environ 30 minutes. Tout est gratuit : Supabase plan **Free**, Cloudflare Pages plan **Free**. Pas de carte bancaire.
 
-### Étape 1 — Créer le projet Firebase
-1. Aller sur https://console.firebase.google.com et se connecter avec le compte Google de la boutique.
-2. **Ajouter un projet** → nom par exemple `nubdi-boutique`. Google Analytics : pas nécessaire.
-3. Dans le projet, cliquer sur l’icône **Web `</>`** pour ajouter une application web, nom `NUB DI site`. Ne pas cocher Firebase Hosting à ce stade.
-4. Firebase affiche un bloc `firebaseConfig`. Copier `apiKey`, `authDomain`, `projectId` et `appId` dans **`assets/js/config-firebase.js`**.
+### Étape 1 — Créer le projet Supabase
+1. Aller sur https://supabase.com/dashboard et se connecter (compte GitHub ou e-mail).
+2. **New project** → nom par exemple `nubdi-boutique`, un mot de passe de base de données solide (à garder de côté, il ne sert pas dans le site), région proche de la Côte d’Ivoire, par exemple **West EU (Paris)** ou **Central EU (Frankfurt)**.
+3. Quand le projet est prêt : **Project Settings → API Keys** (ou bouton **Connect**). Copier :
+   - l’**URL du projet** (`https://xxxxxxxx.supabase.co`) ;
+   - la clé **publishable** (`sb_publishable_…`). Si le projet n’affiche que les anciennes clés, prendre la clé **anon public**.
+4. Les coller dans **`assets/js/config-supabase.js`** : `url` et `cle`.
+   - **Ne jamais** y mettre la clé **secret** ni la clé **service_role** : elles donnent tous les droits sur la base.
+   - La clé publishable n’est pas un mot de passe : elle est faite pour être dans le site. La sécurité vient des règles RLS de l’étape 2.
 
-### Étape 2 — Créer la base Firestore et coller les règles
-1. Menu **Créer → Firestore Database → Créer une base de données**.
-2. Choisir le **mode production** et une région proche, par exemple `europe-west1`. La région ne peut plus être changée ensuite.
-3. Onglet **Règles** : remplacer tout le contenu par celui du fichier **`firestore.rules`**, puis **Publier**.
-   - Lecture : tout le monde peut voir les sacs visibles.
-   - Écriture : seulement le compte administrateur.
+### Étape 2 — Créer les tables, les règles et le bucket de photos
+1. Menu **SQL Editor → New query**.
+2. Coller **tout** le contenu du fichier **`supabase/schema.sql`**, puis **Run**. Le message attendu est « Success. No rows returned ».
+   - Tables `sacs`, `avis` et `admins`, avec la sécurité RLS (Row Level Security) activée.
+   - Lecture : tout le monde voit les sacs visibles, et les avis visibles avec l’accord de la cliente.
+   - Écriture (sacs, avis, photos) : seulement le compte administrateur.
+   - Bucket public `photos` (5 Mo maximum par photo, JPG, PNG ou WebP).
+3. Le script peut être relancé sans danger : il ne supprime aucune donnée.
 
 ### Étape 3 — Créer le compte administrateur
-1. Menu **Créer → Authentication → Commencer**. Activer **Adresse e-mail/Mot de passe**.
-2. Onglet **Utilisateurs → Ajouter un utilisateur**. Saisir l’e-mail de la gérante et un mot de passe solide (12 caractères ou plus).
-3. Copier l’**UID** de cet utilisateur, la longue suite de lettres et chiffres.
-4. Retourner dans **Firestore Database → Données → Commencer une collection** :
-   - ID de la collection : `admins`
-   - ID du document : l’UID copié
-   - champ `role` (texte) = `admin`
-5. **Authentication → Paramètres → Domaines autorisés** : ajouter `nub-di.com`, et le domaine d’hébergement s’il est différent.
-6. Si la console le propose (**Authentication → Paramètres → Actions de l’utilisateur**), désactiver la création de compte. Ce n’est pas obligatoire, car les règles refusent déjà toute modification à un compte qui n’est pas dans `admins`.
+1. Menu **Authentication → Users → Add user → Create new user**. Saisir l’e-mail de la gérante et un mot de passe solide (12 caractères ou plus). Cocher **Auto Confirm User**.
+2. Retourner dans **SQL Editor** et lancer cette ligne, avec la bonne adresse :
+   ```sql
+   insert into public.admins (user_id) select id from auth.users where email = 'adresse@exemple.com';
+   ```
+   Le message attendu est « Success. 1 row affected » (si c’est 0, l’adresse ne correspond pas au compte).
+3. **Authentication → Sign In / Providers** : désactiver **Allow new users to sign up**. Ainsi, personne ne peut se créer un compte. (Même avec un compte, il ne pourrait rien modifier : il n’est pas dans `admins`.)
+4. **Authentication → URL Configuration** :
+   - **Site URL** : l’adresse du site, par exemple `https://nubdi.pages.dev` (puis `https://nub-di.com` le jour où le domaine est branché) ;
+   - **Redirect URLs** : ajouter `https://nubdi.pages.dev/admin/` et `http://localhost:8000/admin/`. C’est la page où arrive le lien « Mot de passe oublié ».
+5. À savoir : le service d’e-mail gratuit de Supabase envoie très peu de messages et seulement aux adresses de l’équipe du projet. Pour que « Mot de passe oublié » marche pour la gérante, il faut brancher un service d’e-mail (Authentication → Emails → **SMTP Settings**, par exemple Brevo ou Resend, gratuits). Sinon, changer son mot de passe soi-même dans **Authentication → Users**.
 
-### Étape 4 — Créer le compte Cloudinary (photos)
-1. S’inscrire sur https://cloudinary.com (plan Free).
-2. Dans le tableau de bord, noter le **Cloud name**.
-3. **Settings (roue dentée) → Upload → Upload presets → Add upload preset** :
-   - **Signing mode : Unsigned**
-   - **Folder** (ou Asset folder) : `nubdi`
-   - **Allowed formats** : `jpg, png, webp, heic`
-   - **Unique filename** : oui ; **Overwrite** : non
-   - Facultatif : **Incoming transformation** `c_limit,w_2000` (les photos énormes sont réduites)
-   - Enregistrer, puis copier le **nom du preset**.
-4. Dans **`assets/js/config-firebase.js`**, remplir `cloudName` et `uploadPreset`.
-
-> **Pourquoi un preset non signé ?** Un envoi « signé » demande un petit serveur. Sur Firebase, ce serveur (Cloud Functions) n’existe qu’avec le plan payant Blaze.
-> Le preset non signé est la solution gratuite. Son nom est visible dans le code de l’admin, donc quelqu’un de mal intentionné pourrait envoyer des images dans le dossier `nubdi` et consommer le quota gratuit.
-> **Il ne pourrait pas les afficher sur le site** : le site n’affiche que les photos enregistrées dans Firestore, et seul le compte admin peut écrire dans Firestore.
-> Les réglages ci-dessus (dossier imposé, formats limités, pas d’écrasement) limitent ce risque. Si un abus arrive, il suffit de renommer le preset dans Cloudinary et dans `config-firebase.js`.
+### Étape 4 — Mettre en ligne sur Cloudflare Pages
+1. Aller sur https://dash.cloudflare.com → **Workers & Pages → Create → Pages → Connect to Git** (pas « Workers »).
+2. Autoriser GitHub et choisir le dépôt **`SJRAFOB/nubdi`**.
+3. Réglages du build :
+   - **Production branch** : la branche principale (`main`) ;
+   - **Framework preset** : **None** ;
+   - **Build command** : laisser **vide** ;
+   - **Build output directory** : laisser **vide** (ou `/`), c’est la racine du dépôt.
+4. **Save and Deploy**. Le site est en ligne sur `https://nubdi.pages.dev` (ou un nom proche si celui-ci est pris). Chaque push sur la branche principale le met à jour ; les autres branches ont une adresse d’aperçu.
+5. Le fichier **`_headers`** applique tout seul les en-têtes de sécurité (CSP, HSTS…). Rien à régler.
+6. Si l’adresse n’est pas `nubdi.pages.dev`, mettre la vraie adresse dans Supabase (étape 3, point 4).
+7. Plus tard, pour `nub-di.com` : **Custom domains → Set up a custom domain**. Cela demande de changer les DNS du domaine : c’est une décision à prendre avec la gérante. Penser alors à changer l’hébergeur dans `mentions-legales.html` (aujourd’hui GitHub Pages).
 
 ### Étape 5 — Importer les 15 sacs actuels
-1. Mettre le site en ligne (étape 7) ou l’ouvrir en local (voir « Tester sur l’ordinateur »).
-2. Ouvrir **`/admin/`**, se connecter avec le compte de l’étape 3.
-3. **Outils → Importer les sacs du site actuel**. Les 15 sacs et leurs 62 couleurs sont copiés dans Firestore. Les photos actuelles restent servies par le site.
-4. Ouvrir le site : il lit maintenant les sacs dans Firestore. Si Firestore ne répond pas, le site affiche automatiquement `produits.json`.
+1. Ouvrir **`/admin/`** sur le site en ligne (ou en local, voir « Tester sur l’ordinateur »), se connecter avec le compte de l’étape 3.
+2. **Outils → Importer les sacs du site actuel**. Les 15 sacs et leurs 62 couleurs sont copiés dans Supabase. Les photos actuelles restent servies par le site.
+3. Ouvrir le site : il lit maintenant les sacs dans Supabase. Si Supabase ne répond pas, le site affiche automatiquement `produits.json`.
+4. Vérifier dans Supabase : **Table Editor → sacs** montre 15 lignes.
 
 ### Étape 6 — Installer sur le téléphone
 Le site et l’admin s’installent **séparément**, chacun avec son icône. L’admin a une icône foncée marquée « ADMIN ».
 - **Android (Chrome)** : ouvrir la page → menu ⋮ → **Installer l’application** ou **Ajouter à l’écran d’accueil**.
 - **iPhone (Safari)** : ouvrir la page → bouton **Partager** → **Sur l’écran d’accueil**.
-L’installation demande un site en **https** (c’est le cas sur Firebase Hosting, Netlify, Cloudflare Pages et la plupart des hébergeurs).
+L’installation demande un site en **https** (c’est le cas sur Cloudflare Pages).
 
-### Étape 7 — Mettre en ligne
-**Option A — Firebase Hosting (gratuit, plan Spark)**, avec Node.js installé :
-```bash
-npm install -g firebase-tools
-firebase login
-firebase use --add          # choisir le projet nubdi-boutique
-firebase deploy             # publie le site ET les règles Firestore
-```
-Le site sera sur `https://nubdi-boutique.web.app`. Pour utiliser `nub-di.com` : **Hosting → Ajouter un domaine personnalisé**. Cela demande de changer les DNS du domaine, c’est une décision à prendre avec la gérante.
-
-**Option B — Netlify ou Cloudflare Pages** : glisser le dossier. Le fichier `_headers` applique les en-têtes de sécurité.
-
-**Option C — hébergeur Apache/cPanel** : envoyer les fichiers. Le fichier `.htaccess` applique les en-têtes de sécurité.
+### Autres hébergeurs
+- **GitHub Pages** (adresse actuelle `sjrafob.github.io/nubdi`) : marche aussi, mais n’applique pas `_headers` (pas de CSP par en-tête).
+- **Apache / cPanel** : le fichier `.htaccess` applique les en-têtes de sécurité.
 
 ---
 
@@ -95,7 +92,7 @@ Le site sera sur `https://nubdi-boutique.web.app`. Pour utiliser `nub-di.com` : 
 - **Étiquette sur la photo** : dans la fiche du sac, choisir « Nouveau », « Populaire » ou « Édition limitée ». Elle s’affiche dans le coin de la photo. Laisser « Aucun » pour ne rien afficher (réglage par défaut).
 - **Sauvegarde** : Outils → **Télécharger une sauvegarde**. Ce fichier peut remplacer `assets/data/produits.json`.
 
-Sans Firebase configuré, l’admin propose un **mode démonstration**. Les changements restent sur l’appareil et ne sont pas publiés. Le site affiche alors un bandeau jaune pour le rappeler.
+Sans Supabase configuré, l’admin propose un **mode démonstration**. Les changements restent sur l’appareil et ne sont pas publiés. Le site affiche alors un bandeau jaune pour le rappeler.
 
 ## Réglages courants : `assets/js/config.js`
 Numéro WhatsApp, livraison (offre de bienvenue de 5 h, frais 1 500 / 2 000 F CFA), lien et QR code **Wave** (l’option Wave n’apparaît que s’ils sont remplis), réseaux sociaux, familles de couleur.
@@ -111,7 +108,7 @@ Classement fait à vol d’oiseau (coordonnées Wikipédia/Wikidata), pas par la
 **Paiement Wave par API (pas encore branché).** Pour l’instant, le paiement se fait à la livraison. Pour un vrai bouton « Payer avec Wave » (API Checkout de Wave, https://docs.wave.com/checkout) il faut :
 1. le compte Wave Business de la boutique ;
 2. une clé API créée dans l’espace Wave Business. Elle se met uniquement côté serveur, dans une variable secrète de la fonction. Jamais dans `config.js`, jamais dans le code public, jamais dans un message ou un chat ;
-3. une petite fonction serveur (par exemple Firebase Cloud Functions, qui demande le forfait payant Blaze) qui crée la session de paiement et renvoie le lien Wave ;
+3. une petite fonction serveur (par exemple une Edge Function Supabase ou une Cloudflare Pages Function) qui crée la session de paiement et renvoie le lien Wave ;
 4. un webhook (https://docs.wave.com/webhook) pour que Wave confirme le paiement (événement `checkout.session.completed`), vérifié avec le secret de signature.
 L’emplacement est prévu : `paiement.waveApi` dans `config.js` (désactivé) et un commentaire dans `assets/js/panier.js`.
 
@@ -123,20 +120,20 @@ L’emplacement est prévu : `paiement.waveApi` dans `config.js` (désactivé) e
 cd NUBDI
 python3 -m http.server 8000
 ```
-Ouvrir http://localhost:8000. L’admin est sur http://localhost:8000/admin/. `localhost` est accepté par Firebase par défaut.
+Ouvrir http://localhost:8000. L’admin est sur http://localhost:8000/admin/. Pour tester le lien « Mot de passe oublié » en local, ajouter `http://localhost:8000/admin/` dans les Redirect URLs (étape 3).
 
 ---
 
 ## Sécurité
 Ce qui est en place :
-- **Règles Firestore strictes** (`firestore.rules`) :
-  - lecture publique des seuls sacs visibles
-  - écriture réservée aux comptes listés dans `admins`, qu’on ne peut créer que depuis la console
-  - contrôle des champs et des tailles
-  - tout le reste de la base est fermé
+- **Règles RLS strictes** (`supabase/schema.sql`) :
+  - lecture publique des seuls sacs visibles, et des avis visibles avec accord
+  - écriture (sacs, avis, photos) réservée aux comptes listés dans `admins`, qu’on ne peut ajouter que depuis le SQL Editor
+  - contrôle des champs et des tailles (contraintes `check`)
+  - création de compte désactivée (étape 3)
 - **Prix toujours recalculés depuis les données** : le panier garde seulement le sac, la couleur et la quantité. Une cliente ne peut pas modifier le prix qui part dans le message WhatsApp. Sur l’ancien site, le prix était lu dans le navigateur.
-- **En-têtes de sécurité** (`firebase.json`, `_headers`, `.htaccess`) :
-  - CSP qui n’autorise que le site, Facebook (pixel), Firebase et Cloudinary
+- **En-têtes de sécurité** (`_headers` pour Cloudflare Pages, `.htaccess` pour Apache) :
+  - CSP qui n’autorise que le site, Facebook (pixel), Supabase (`*.supabase.co`) et la bibliothèque supabase-js de l’admin (`cdn.jsdelivr.net`)
   - HSTS, anti-iframe, nosniff, Referrer-Policy
   - La CSP autorise les deux petits scripts intégrés aux pages (pixel Facebook, chemin du site) par leur empreinte sha256. **Si on modifie l’un de ces scripts dans `index.html` ou `sac.html`, il faut recalculer l’empreinte**, sinon le navigateur le bloque.
 - Aucun texte saisi n’est injecté comme HTML : tout passe par `textContent` et `encodeURIComponent`.
@@ -144,12 +141,14 @@ Ce qui est en place :
 
 Limites à connaître :
 - L’**offre de livraison gratuite de 5 h** est comptée dans le navigateur. Une cliente qui efface ses données de navigation repart pour 5 h. C’était déjà le cas sur l’ancien site, et cela ne peut pas être verrouillé sans serveur. C’est un choix commercial à confirmer.
-- Le preset Cloudinary non signé : voir l’encadré de l’étape 4.
+- La clé publishable est visible dans le code : c’est normal, elle ne donne que les droits permis par la RLS.
+- Un projet Supabase gratuit est **mis en pause après 7 jours sans aucune activité**. Le site affiche alors `produits.json` et l’admin ne se connecte plus : relancer le projet avec **Restore** dans le tableau de bord Supabase.
 
 ## Photos
 - 238 photos d’origine : **174 Mo** (PNG/JPEG), conservées à part, sans modification.
 - Version du site : **19 Mo** en WebP grand format (1 200 px) + **5 Mo** de vignettes (600 px), avec largeur, hauteur et chargement différé.
-- Nouvelles photos : envoyées depuis l’admin sur Cloudinary, réduites à 1 600 px avant l’envoi. Cloudinary sert ensuite le bon format et la bonne taille automatiquement.
+- Nouvelles photos : envoyées depuis l’admin dans Supabase Storage, en JPEG, en deux tailles : 1 600 px (`nom.jpg`) et 600 px pour les cartes (`nom-mini.jpg`). Le plan gratuit donne 1 Go de stockage, assez pour plusieurs milliers de photos.
+- Retirer une photo d’un sac dans l’admin ne l’efface pas du bucket (Storage → photos) : on peut faire le ménage à la main de temps en temps.
 - `_outils/optimiser_images.py` : pour convertir à la main de nouvelles photos locales en WebP, si besoin.
 
 ## Structure
@@ -159,21 +158,21 @@ manifest.webmanifest, sw.js application installable du site
 admin/                      administration (index.html, admin.js, admin.css, manifest, sw.js)
 assets/data/produits.json   catalogue de départ (secours et import)
 assets/js/config.js         réglages courants
-assets/js/config-firebase.js clés Firebase et Cloudinary (à remplir)
-assets/js/commun.js         chargement des sacs (Firestore ou produits.json), livraison, menu
+assets/js/config-supabase.js adresse et clé publique Supabase (à remplir)
+assets/js/commun.js         chargement des sacs (Supabase ou produits.json), livraison, menu
 assets/js/panier.js         panier et commande WhatsApp
 assets/js/catalogue.js      grille, filtres, tri
 assets/js/produit.js        page d’un sac, titre et données Google
 assets/img/                 photos WebP, vignettes, images de partage, icônes
-firestore.rules             règles de sécurité Firestore
-firebase.json, _headers, .htaccess  hébergement et en-têtes de sécurité
+supabase/schema.sql         tables, règles RLS et bucket de photos (à coller dans le SQL Editor)
+_headers, .htaccess         en-têtes de sécurité (Cloudflare Pages, Apache)
 ```
 
 ## Questions encore ouvertes
 1. **Livraison** : l’ancien site affiche à la fois « livraison gratuite pendant votre offre de bienvenue » et « 5 h puis 1 500 / 2 000 F CFA ». C’est la même règle (un compte à rebours de 5 h par appareil), et le nouveau site la reprend telle quelle. À confirmer : garder ce compte à rebours, ou passer à une règle fixe ?
 2. **Wave** : lien de paiement Wave Business et/ou QR code à fournir (`config.js`).
 3. **Politique d’échange** et **avis clientes** : emplacements prêts dans `index.html` (sections masquées), textes à fournir.
-4. **Hébergement et domaine** : rester chez l’hébergeur actuel, ou passer sur Firebase Hosting ?
+4. **Domaine** : brancher nub-di.com sur Cloudflare Pages (DNS), à décider avec la gérante.
 
 
 ## Fiche sac, Nouveautés et avis clientes (16 décembre 2026)
@@ -181,8 +180,8 @@ firebase.json, _headers, .htaccess  hébergement et en-têtes de sécurité
 - **Fiche sac** : la photo s'ouvre en plein écran (bouton en bas à droite ou toucher la photo). On touche pour zoomer, on glisse pour passer à la suivante. Les dimensions (déjà dans les données) s'ouvrent d'office.
 - **« Ce qu'il peut contenir »** : nouveau champ `contenance` du sac, rempli dans l'admin. **Vide pour tous les sacs** : à remplir par la gérante après vérification (ex. « un téléphone, un portefeuille, des clés »). Tant qu'il est vide, la ligne ne s'affiche pas.
 - **Nouveautés** (accueil, sous la vitrine) : les sacs avec l'étiquette « Nouveau » dans l'admin, triés par le champ « Ajouté le » (`ajouteLe`, AAAA-MM-JJ), 6 au plus. Section cachée s'il n'y en a aucun.
-- **Avis clientes** : admin, bouton « Avis clientes ». Prénom, commune, texte, sac, photo (Cloudinary) et case d'accord de la cliente, obligatoire. Le site n'affiche que les avis visibles ET avec accord ; la section reste cachée sans avis. Collection Firestore `avis` (règles dans firestore.rules, à republier dans la console). Aucun avis n'est inventé.
-- **Mode démo de l'admin** : tant que Firebase n'est pas configuré, un lien « Espace gérante (démo) » apparaît en bas du site et l'admin propose « Voir en démo » (sans mot de passe, changements gardés dans le navigateur). Lien et démo disparaissent dès que `config-firebase.js` est rempli.
+- **Avis clientes** : admin, bouton « Avis clientes ». Prénom, commune, texte, sac, photo et case d'accord de la cliente, obligatoire. Le site n'affiche que les avis visibles ET avec accord ; la section reste cachée sans avis. Table Supabase `avis` (règles dans supabase/schema.sql). Aucun avis n'est inventé.
+- **Mode démo de l'admin** : tant que Supabase n'est pas configuré, un lien « Espace gérante (démo) » apparaît en bas du site et l'admin propose « Voir en démo » (sans mot de passe, changements gardés dans le navigateur). Lien et démo disparaissent dès que `config-supabase.js` est rempli.
 
 ### Mise à jour du 17 décembre 2026
 - Étiquette « Nouveau » sur 5 modèles : PÉTALIA, SOLÉA, AURA, ÉLYA, HÉRITAGE (carte et fiche). La section Nouveautés les affiche sous la vitrine. Si un jour tous les sacs sont « Nouveau », la section se cache pour ne pas répéter la collection.

@@ -1,15 +1,16 @@
 /* NUB DI — administration (PWA, mobile d'abord).
    Deux modes :
-   - Firebase : connexion avec le compte admin (Firebase Authentication), sacs dans Firestore,
-     photos envoyées sur Cloudinary. Activé dès que assets/js/config-firebase.js est rempli.
-   - Démonstration : tant que Firebase n'est pas configuré. Les changements restent sur cet appareil
+   - Supabase : connexion avec le compte admin (Supabase Auth), sacs et avis dans la base Postgres,
+     photos dans Supabase Storage. Activé dès que assets/js/config-supabase.js est rempli.
+   - Démonstration : tant que Supabase n'est pas configuré. Les changements restent sur cet appareil
      (localStorage) et ne sont jamais publiés. Sert à essayer l'outil. */
 const R = '../';
 const CFG = window.NUBDI_CONFIG || {};
-const FB = window.NUBDI_FIREBASE || {};
-const CL = window.NUBDI_CLOUDINARY || {};
-const FIREBASE = 'https://www.gstatic.com/firebasejs/13.5.1/';
-const CONFIGURE = !!(FB.projectId && FB.apiKey);
+const SB = window.NUBDI_SUPABASE || {};
+/* Bibliothèque officielle supabase-js, version fixée, chargée depuis le CDN jsDelivr seulement si Supabase est configuré */
+const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/+esm';
+const CONFIGURE = !!(SB.url && SB.cle);
+const BUCKET = SB.bucketPhotos || 'photos';
 const FAMILLES = CFG.familles || [];
 const CLE_DEMO = 'nubdi-demo-catalogue';
 
@@ -37,6 +38,7 @@ const aujourdhui = () => { const d = new Date(); return `${d.getFullYear()}-${St
 function imgSrc(f, mini) {
   if (/^(https?:|data:|blob:)/.test(f)) {
     if (f.includes('res.cloudinary.com') && f.includes('/upload/')) return f.replace('/upload/', `/upload/c_limit,w_${mini ? 300 : 900},f_auto,q_auto/`);
+    if (mini && f.includes('/storage/v1/object/public/') && f.endsWith('.jpg')) return f.replace(/\.jpg$/, '-mini.jpg');
     return f;
   }
   return `${R}assets/img/sacs/${mini ? 'mini/' : ''}${f}.webp`;
@@ -46,11 +48,14 @@ let toastMinuteur;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastMinuteur); toastMinuteur = setTimeout(() => { t.hidden = true; }, 3200); }
 function occupe(msg) { $('#occupe-texte').textContent = msg || 'Un instant…'; $('#occupe').hidden = !msg; }
 function messageErreur(e) {
-  const c = (e && e.code) || '';
-  if (c.includes('invalid-credential') || c.includes('wrong-password') || c.includes('user-not-found') || c.includes('invalid-email')) return 'Adresse e-mail ou mot de passe incorrect.';
-  if (c.includes('too-many-requests')) return 'Trop d’essais. Patientez quelques minutes avant de réessayer.';
-  if (c.includes('network')) return 'Pas de connexion internet. Réessayez quand le réseau revient.';
-  if (c.includes('permission-denied')) return 'Ce compte n’a pas le droit de modifier la boutique (voir README, étape 3).';
+  const c = String((e && e.code) || ''), m = String((e && e.message) || ''), st = String((e && (e.status || e.statusCode)) || '');
+  if (c === 'invalid_credentials' || /invalid login/i.test(m)) return 'Adresse e-mail ou mot de passe incorrect.';
+  if (c === 'email_not_confirmed') return 'Cette adresse e-mail n’est pas encore confirmée (voir README, étape 3).';
+  if (c.includes('rate_limit') || st === '429') return 'Trop d’essais. Patientez quelques minutes avant de réessayer.';
+  if (c === 'weak_password') return 'Mot de passe trop faible : 12 caractères ou plus, avec des lettres et des chiffres.';
+  if (/failed to fetch|networkerror|load failed/i.test(m)) return 'Pas de connexion internet. Réessayez quand le réseau revient.';
+  if (c === '42501' || /row-level security|permission denied/i.test(m) || st === '403') return 'Ce compte n’a pas le droit de modifier la boutique (voir README, étape 3).';
+  if (c === '23514' || c === '22001') return 'Une valeur n’est pas acceptée (texte trop long, prix ou identifiant incorrect).';
   if (e && e.name === 'QuotaExceededError') return 'Mémoire de démonstration pleine : retirez des photos ajoutées en démo.';
   return (e && e.message) || 'Une erreur est survenue.';
 }
@@ -111,49 +116,63 @@ class StockageDemo {
   reinitialiser() { localStorage.removeItem(CLE_DEMO); }
 }
 
-/* ---------- Stockage : Firebase (Firestore + Authentication) et Cloudinary ---------- */
-class StockageFirebase {
+/* ---------- Stockage : Supabase (base Postgres + Auth + Storage) ---------- */
+const COLONNES_SAC = 'id,nom,accroche,prix,visible,ordre,badge,contenance,ajouteLe:ajoute_le,variantes';
+const sansVides = o => { for (const k of Object.keys(o)) if (o[k] === null) delete o[k]; return o; };
+/* Une seule fonction décide ce qui part dans la base : aucun autre champ ne peut être envoyé */
+const donneesSac = s => ({
+  id: s.id, nom: s.nom, accroche: s.accroche || null, prix: Math.round(Number(s.prix) || 0), visible: s.visible !== false,
+  ordre: Math.round(Number(s.ordre) || 0), badge: s.badge || null, contenance: s.contenance || null,
+  ajoute_le: /^\d{4}-\d{2}-\d{2}$/.test(s.ajouteLe || '') ? s.ajouteLe : null, variantes: copie(s.variantes || [])
+});
+const ligneAvis = a => ({
+  id: a.id, prenom: a.prenom, commune: a.commune || null, texte: a.texte, sac: a.sac || null,
+  photo: a.photo || null, accord: a.accord === true, visible: a.visible !== false, date: a.date || aujourdhui()
+});
+const verifier = ({ data, error }) => { if (error) throw error; return data; };
+class StockageSupabase {
   demo = false;
   async demarrer() {
-    const [a, au, fs] = await Promise.all([import(FIREBASE + 'firebase-app.js'), import(FIREBASE + 'firebase-auth.js'), import(FIREBASE + 'firebase-firestore.js')]);
-    this.app = a.initializeApp(FB); this.au = au; this.fs = fs;
-    this.auth = au.getAuth(this.app); this.db = fs.getFirestore(this.app);
+    const { createClient } = await import(SUPABASE_JS);
+    this.sb = createClient(SB.url.replace(/\/+$/, ''), SB.cle, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: 'nubdi-admin-session' } });
   }
-  surConnexion(cb) { this.au.onAuthStateChanged(this.auth, cb); }
-  connecter(email, mdp) { return this.au.signInWithEmailAndPassword(this.auth, email, mdp); }
-  deconnecter() { return this.au.signOut(this.auth); }
-  motDePasseOublie(email) { return this.au.sendPasswordResetEmail(this.auth, email); }
-  async estAdmin(uid) { return (await this.fs.getDoc(this.fs.doc(this.db, 'admins', uid))).exists(); }
-  async lister() {
-    const res = await this.fs.getDocs(this.fs.collection(this.db, 'sacs'));
-    const l = []; res.forEach(d => l.push({ ...d.data(), id: d.id })); return l.sort(parOrdre);
+  /* cb(utilisateur ou null, evenement). On ne réagit qu'aux vrais changements, pas au simple rafraîchissement du jeton. */
+  surConnexion(cb) {
+    let dernier, recup = /type=recovery/.test(location.hash + location.search);   // arrivée par le lien « mot de passe oublié »
+    this.sb.auth.onAuthStateChange((ev, session) => {
+      const u = session ? session.user : null, id = u ? u.id : null;
+      if (u && (ev === 'PASSWORD_RECOVERY' || recup)) { recup = false; dernier = id; setTimeout(() => cb(u, 'PASSWORD_RECOVERY'), 0); return; }
+      if (!['INITIAL_SESSION', 'SIGNED_IN', 'SIGNED_OUT'].includes(ev) || id === dernier) return;
+      dernier = id; setTimeout(() => cb(u, ev), 0);   // hors du rappel, comme le conseille Supabase
+    });
   }
-  donnees(sac) { const { id, ...reste } = copie(sac); return reste; }
-  async enregistrer(sac) { await this.fs.setDoc(this.fs.doc(this.db, 'sacs', sac.id), this.donnees(sac)); }
-  async supprimer(id) { await this.fs.deleteDoc(this.fs.doc(this.db, 'sacs', id)); }
-  async listerAvis() {
-    const res = await this.fs.getDocs(this.fs.collection(this.db, 'avis'));
-    const l = []; res.forEach(d => l.push({ ...d.data(), id: d.id })); return l.sort(parDate);
-  }
+  async connecter(email, mdp) { verifier(await this.sb.auth.signInWithPassword({ email, password: mdp })); }
+  deconnecter() { return this.sb.auth.signOut(); }
+  async motDePasseOublie(email) { verifier(await this.sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname })); }
+  async changerMotDePasse(mdp) { verifier(await this.sb.auth.updateUser({ password: mdp })); }
+  async estAdmin() { return verifier(await this.sb.rpc('est_admin')) === true; }
+  async lister() { return verifier(await this.sb.from('sacs').select(COLONNES_SAC).order('ordre')).map(sansVides).sort(parOrdre); }
+  async enregistrer(sac) { verifier(await this.sb.from('sacs').upsert(donneesSac(sac), { onConflict: 'id' })); }
+  async supprimer(id) { verifier(await this.sb.from('sacs').delete().eq('id', id)); }
+  async importer(sacs) { verifier(await this.sb.from('sacs').upsert(sacs.map(donneesSac), { onConflict: 'id' })); }
+  async listerAvis() { return verifier(await this.sb.from('avis').select('id,prenom,commune,texte,sac,photo,accord,visible,date')).map(sansVides).sort(parDate); }
   async enregistrerAvis(a) {
-    const ref = a.id ? this.fs.doc(this.db, 'avis', a.id) : this.fs.doc(this.fs.collection(this.db, 'avis'));
-    a.id = ref.id; await this.fs.setDoc(ref, this.donnees(a));
+    if (!a.id) a.id = 'avis-' + (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36));
+    verifier(await this.sb.from('avis').upsert(ligneAvis(a), { onConflict: 'id' }));
   }
-  async supprimerAvis(id) { await this.fs.deleteDoc(this.fs.doc(this.db, 'avis', id)); }
-  async importer(sacs) {
-    const lot = this.fs.writeBatch(this.db);
-    sacs.forEach(s => lot.set(this.fs.doc(this.db, 'sacs', s.id), this.donnees(s)));
-    await lot.commit();
-  }
+  async supprimerAvis(id) { verifier(await this.sb.from('avis').delete().eq('id', id)); }
+  /* Chaque photo part en deux tailles : nom.jpg (1 600 px) et nom-mini.jpg (600 px, pour les cartes) */
   async envoyerPhoto(fichier) {
-    if (!CL.cloudName || !CL.uploadPreset) throw new Error('Cloudinary n’est pas encore configuré (README, étape 4).');
-    let corps = fichier, nom = fichier.name || 'photo.jpg';
-    try { const r = await reduire(fichier, 1600, 0.85); corps = r.blob; nom = 'photo.jpg'; } catch { /* ex. HEIC sur Android : Cloudinary le convertit */ }
-    const fd = new FormData(); fd.append('file', corps, nom); fd.append('upload_preset', CL.uploadPreset);
-    const rep = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(CL.cloudName)}/image/upload`, { method: 'POST', body: fd });
-    const j = await rep.json().catch(() => ({}));
-    if (!rep.ok || !j.secure_url) throw new Error('Envoi de la photo refusé : ' + ((j.error && j.error.message) || rep.status));
-    return { f: j.secure_url, w: j.width, h: j.height, ...tailleMini(j.width, j.height) };
+    let grand, mini;
+    try { grand = await reduire(fichier, 1600, 0.85); mini = await reduire(fichier, 600, 0.8); }
+    catch { throw new Error('Ce format de photo n’est pas lu par ce navigateur. Choisissez une photo JPG ou PNG (sur iPhone : Réglages → Appareil photo → Formats → Le plus compatible).'); }
+    const d = new Date(), nom = `sacs/${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}/${crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)}`;
+    const opts = { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false };
+    const st = this.sb.storage.from(BUCKET);
+    verifier(await st.upload(nom + '.jpg', grand.blob, opts));
+    verifier(await st.upload(nom + '-mini.jpg', mini.blob, opts));
+    const f = st.getPublicUrl(nom + '.jpg').data.publicUrl;
+    return { f, w: grand.w, h: grand.h, ...tailleMini(grand.w, grand.h) };
   }
 }
 
@@ -175,19 +194,20 @@ function vue(...enfants) { app.replaceChildren(...enfants); window.scrollTo(0, 0
 async function demarrer() {
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
   if (!CONFIGURE) return ecranConfiguration();
-  S = new StockageFirebase();
+  S = new StockageSupabase();
   try { await S.demarrer(); }
-  catch (e) { console.error(e); return vue(el('section', { class: 'carte-info' }, el('h1', { text: 'Connexion impossible' }), el('p', { text: 'Firebase n’a pas pu se charger. Vérifiez la connexion internet, puis rouvrez l’application.' }), el('button', { class: 'btn', text: 'Réessayer', onclick: () => location.reload() }))); }
-  S.surConnexion(async u => {
+  catch (e) { console.error(e); return vue(el('section', { class: 'carte-info' }, el('h1', { text: 'Connexion impossible' }), el('p', { text: 'Supabase n’a pas pu se charger. Vérifiez la connexion internet, puis rouvrez l’application.' }), el('button', { class: 'btn', text: 'Réessayer', onclick: () => location.reload() }))); }
+  S.surConnexion(async (u, ev) => {
     $('#deconnexion').hidden = !u;
     if (!u) return ecranConnexion();
+    if (ev === 'PASSWORD_RECOVERY') return ecranNouveauMotDePasse();
     occupe('Vérification du compte…');
     try {
-      if (!(await S.estAdmin(u.uid))) {
+      if (!(await S.estAdmin())) {
         occupe();
         return vue(el('section', { class: 'carte-info' }, el('h1', { text: 'Compte non autorisé' }),
           el('p', { text: 'Ce compte est bien connecté, mais il n’est pas encore déclaré comme administrateur de la boutique.' }),
-          el('p', { text: 'Identifiant à déclarer (README, étape 3) :' }), el('code', { class: 'uid', text: u.uid }),
+          el('p', { text: 'Identifiant à déclarer (README, étape 3) :' }), el('code', { class: 'uid', text: u.email || u.id }),
           el('button', { class: 'btn btn-secondaire', text: 'Se déconnecter', onclick: () => S.deconnecter() })));
       }
       await chargerListe();
@@ -198,8 +218,8 @@ async function demarrer() {
 function ecranConfiguration() {
   vue(el('section', { class: 'carte-info' },
     el('h1', { text: 'Bienvenue dans l’administration NUB DI' }),
-    el('p', { text: 'Firebase n’est pas encore configuré : la connexion et la publication en ligne ne sont pas actives.' }),
-    el('p', { text: 'Pour l’activer, suivez le README (étapes 1 à 5), puis remplissez assets/js/config-firebase.js.' }),
+    el('p', { text: 'Supabase n’est pas encore configuré : la connexion et la publication en ligne ne sont pas actives.' }),
+    el('p', { text: 'Pour l’activer, suivez le README (étapes 1 à 4), puis remplissez assets/js/config-supabase.js.' }),
     el('p', { text: 'En attendant, le mode démonstration permet d’essayer l’outil. Les changements restent sur cet appareil et ne sont pas publiés.' }),
     el('button', { class: 'btn', text: 'Voir en démo', onclick: async () => { S = new StockageDemo(); $('#badge-demo').hidden = false; $('#bandeau-demo').hidden = false; await chargerListe(); } })));
 }
@@ -225,6 +245,27 @@ function ecranConnexion() {
       try { await S.motDePasseOublie(email.value.trim()); toast('E-mail de réinitialisation envoyé.'); } catch (er) { erreur.textContent = messageErreur(er); }
     } })));
   email.focus();
+}
+/* Après le lien « mot de passe oublié » reçu par e-mail : choisir un nouveau mot de passe */
+function ecranNouveauMotDePasse() {
+  occupe();
+  const mdp = el('input', { type: 'password', id: 'nouveau-mdp', autocomplete: 'new-password', required: true, minlength: 12 });
+  const erreur = el('p', { class: 'erreur', role: 'alert' });
+  vue(el('form', { class: 'carte-info connexion', novalidate: true, onsubmit: async e => {
+      e.preventDefault(); erreur.textContent = '';
+      if (mdp.value.length < 12) { erreur.textContent = 'Choisissez au moins 12 caractères.'; return; }
+      occupe('Enregistrement…');
+      try { await S.changerMotDePasse(mdp.value); occupe(); toast('Mot de passe changé.'); history.replaceState(null, '', location.pathname); await chargerListeSiAdmin(); }
+      catch (er) { occupe(); erreur.textContent = messageErreur(er); }
+    } },
+    el('h1', { text: 'Nouveau mot de passe' }),
+    el('label', { for: 'nouveau-mdp', text: 'Nouveau mot de passe (12 caractères ou plus)' }), mdp,
+    erreur, el('button', { class: 'btn', type: 'submit', text: 'Enregistrer le mot de passe' })));
+  mdp.focus();
+}
+async function chargerListeSiAdmin() {
+  try { if (await S.estAdmin()) return chargerListe(); } catch (e) { toast(messageErreur(e)); }
+  ecranConnexion();
 }
 $('#deconnexion').addEventListener('click', async () => { if (!modifie || await demander('Quitter sans enregistrer ?')) { modifie = false; S && S.deconnecter && S.deconnecter(); } });
 

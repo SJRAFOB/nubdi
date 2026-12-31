@@ -3,13 +3,12 @@
   'use strict';
   var C = window.NUBDI_CONFIG, R = window.NUBDI_RACINE || '';
   var N = window.NUBDI = window.NUBDI || {};
-  var FIREBASE_VERSION = '13.5.1';
   N.argent = function (n) { return new Intl.NumberFormat('fr-FR').format(n).replace(/\u202f|\u00a0/g, ' ') + ' F CFA'; };
 
   /* ---- Source unique des sacs ----
-     1. Firestore, si assets/js/config-firebase.js est rempli (sacs gérés depuis l'admin) ;
+     1. Supabase, si assets/js/config-supabase.js est rempli (sacs gérés depuis l'admin) ;
      2. sinon le catalogue de démonstration de l'admin, s'il existe sur cet appareil ;
-     3. sinon assets/data/produits.json (et aussi en secours si Firestore ne répond pas). */
+     3. sinon assets/data/produits.json (et aussi en secours si Supabase ne répond pas). */
   function trier(sacs) {
     return sacs.filter(function (s) { return s && s.visible !== false && s.variantes && s.variantes.length; })
       .sort(function (a, b) { return (a.ordre || 0) - (b.ordre || 0); });
@@ -25,23 +24,28 @@
       if (!r.ok) throw new Error('produits.json introuvable'); return r.json();
     }).then(function (j) { return { sacs: trier(j.sacs), avis: avisPublics(j.avis), source: 'json' }; });
   }
-  function depuisFirestore(cfg) {
-    var base = 'https://www.gstatic.com/firebasejs/' + FIREBASE_VERSION + '/';
-    return Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-firestore.js')]).then(function (m) {
-      var app = m[0].initializeApp(cfg, 'site'), f = m[1], db = f.getFirestore(app);
-      var avis = f.getDocs(f.query(f.collection(db, 'avis'), f.where('visible', '==', true), f.where('accord', '==', true)))
-        .then(function (r) { var l = []; r.forEach(function (d) { var x = d.data(); x.id = d.id; l.push(x); }); return l; })
-        .catch(function () { return []; });
-      return Promise.all([f.getDocs(f.query(f.collection(db, 'sacs'), f.where('visible', '==', true))), avis]);
-    }).then(function (r) {
-      var sacs = []; r[0].forEach(function (d) { var x = d.data(); x.id = d.id; sacs.push(x); });
-      if (!sacs.length) throw new Error('Aucun sac dans Firestore');
-      return { sacs: trier(sacs), avis: avisPublics(r[1]), source: 'firestore' };
+  /* Supabase : simple lecture par l'API REST (pas de bibliothèque à télécharger pour les visiteuses).
+     La sécurité (sacs visibles seulement, avis avec accord) est faite par la RLS côté Supabase. */
+  function sansVides(o) { Object.keys(o).forEach(function (k) { if (o[k] === null) delete o[k]; }); return o; }
+  function lireSupabase(cfg, table, colonnes, filtres) {
+    var adresse = cfg.url.replace(/\/+$/, '') + '/rest/v1/' + table + '?select=' + encodeURIComponent(colonnes) + (filtres ? '&' + filtres : '');
+    return fetch(adresse, { headers: { apikey: cfg.cle, Accept: 'application/json' }, cache: 'no-cache' }).then(function (r) {
+      if (!r.ok) throw new Error('Supabase ' + table + ' : ' + r.status); return r.json();
+    }).then(function (l) { return (Array.isArray(l) ? l : []).map(sansVides); });
+  }
+  function depuisSupabase(cfg) {
+    var avis = lireSupabase(cfg, 'avis', 'id,prenom,commune,texte,sac,photo,accord,visible,date', 'visible=eq.true&accord=eq.true')
+      .catch(function () { return []; });
+    var sacs = lireSupabase(cfg, 'sacs', 'id,nom,accroche,prix,visible,ordre,badge,contenance,ajouteLe:ajoute_le,variantes', 'visible=eq.true');
+    return Promise.all([sacs, avis]).then(function (r) {
+      if (!r[0].length) throw new Error('Aucun sac dans Supabase');
+      return { sacs: trier(r[0]), avis: avisPublics(r[1]), source: 'supabase' };
     });
   }
+  function supabaseConfigure() { var c = window.NUBDI_SUPABASE || {}; return !!(c.url && c.cle); }
+  N.supabaseConfigure = supabaseConfigure;
   N.chargerCatalogue = function () {
-    var fb = window.NUBDI_FIREBASE || {};
-    if (fb.projectId && fb.apiKey) return depuisFirestore(fb).catch(function (e) { console.warn('Firestore indisponible, produits.json utilisé :', e); return depuisJson(); });
+    if (supabaseConfigure()) return depuisSupabase(window.NUBDI_SUPABASE).catch(function (e) { console.warn('Supabase indisponible, produits.json utilisé :', e); return depuisJson(); });
     try {
       var demo = JSON.parse(localStorage.getItem('nubdi-demo-catalogue') || 'null');
       if (demo && Array.isArray(demo.sacs) && demo.sacs.length) return Promise.resolve({ sacs: trier(demo.sacs), avis: avisPublics(demo.avis), source: 'demo' });
@@ -50,9 +54,9 @@
   };
   N.pret = N.chargerCatalogue().then(function (cat) { window.NUBDI_DATA = cat; return cat; });
   var domPret = new Promise(function (ok) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ok); else ok(); });
-  /* Tant que Firebase n'est pas configuré, un lien discret mène à l'admin en mode démo (disparaît une fois Firebase rempli) */
+  /* Tant que Supabase n'est pas configuré, un lien discret mène à l'admin en mode démo (disparaît une fois Supabase rempli) */
   domPret.then(function () {
-    var fb = window.NUBDI_FIREBASE || {}; if (fb.projectId && fb.apiKey) return;
+    if (supabaseConfigure()) return;
     document.querySelectorAll('.pied-legal').forEach(function (ul) {
       var li = document.createElement('li'), a = document.createElement('a');
       a.href = R + 'admin/index.html'; a.textContent = 'Espace gérante (démo)'; li.append(a); ul.append(li);
@@ -72,11 +76,13 @@
   N.sacs = function () { return (window.NUBDI_DATA || { sacs: [] }).sacs; };
   N.sac = function (id) { var l = N.sacs(); for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return null; };
   N.variante = function (sac, slug) { for (var i = 0; i < sac.variantes.length; i++) if (sac.variantes[i].slug === slug) return sac.variantes[i]; return null; };
-  /* Image : nom de fichier local (photos actuelles) ou adresse complète (photos ajoutées depuis l'admin, Cloudinary) */
+  /* Image : nom de fichier local (photos actuelles) ou adresse complète (photos ajoutées depuis l'admin : Supabase Storage, ou Cloudinary pour d'anciennes adresses) */
   N.img = function (f, mini) {
     if (/^(https?:|data:|blob:)/.test(f)) {
       if (f.indexOf('res.cloudinary.com') !== -1 && f.indexOf('/upload/') !== -1)
         return f.replace('/upload/', '/upload/c_limit,w_' + (mini ? 600 : 1200) + ',f_auto,q_auto/');
+      /* Supabase Storage : l'admin envoie chaque photo en deux tailles, nom.jpg et nom-mini.jpg */
+      if (mini && f.indexOf('/storage/v1/object/public/') !== -1 && /\.jpg$/.test(f)) return f.replace(/\.jpg$/, '-mini.jpg');
       return f;
     }
     return R + 'assets/img/sacs/' + (mini ? 'mini/' : '') + f + '.webp';

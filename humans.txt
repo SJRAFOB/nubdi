@@ -4,4 +4,4 @@ Site : https://sjrafob.github.io
 
 /* SITE */
 Boutique : NUB DI — sacs à main, Abidjan
-Technologies : HTML, CSS, JavaScript, PWA, Firebase (Firestore, Authentication), Cloudinary
+Technologies : HTML, CSS, JavaScript, PWA, Supabase (Postgres, Auth, Storage), Cloudflare Pages
