@@ -15,7 +15,7 @@
 - **En-tête et fond (1er janv. 2027, demande de SJRAFOB)** : en-tête cacao sur une ligne : logo à gauche, menu au milieu, langue et panier à droite sur ordinateur ; même fond crème à monogrammes sur toutes les pages (`assets/img/fond-nd.svg`, bloc en fin de `style.css`). Nouveau par rapport à la charte d'origine : à montrer à la propriétaire.
 - **Livraison** : prix par commune depuis Adjamé (1 500 / 2 000 F CFA, 3 000 à Grand-Bassam, voir `frais` et `zones` dans `config.js`). L'offre de 5 h gratuite est **éteinte** (`offreBienvenue: false`). Les lignes plus bas qui parlent du compte à rebours de 5 h décrivent l'ancienne règle.
 - Bouton EN/FR en place (17 déc.). Étiquette « Nouveau » sur 5 sacs, contenance remplie pour les 15 sacs, avis clientes vides (section cachée).
-- Compte admin créé et inscriptions fermées (1er janv. 2027). Reste à faire : Cloudflare Pages (étape 4), domaine nub-di.com (DNS), vrais avis avec accord des clientes, fiche Google et bios des réseaux, lien/QR Wave.
+- Compte admin créé et inscriptions fermées (1er janv. 2027). Cloudflare Pages est relié au dépôt (https://nubdi.pages.dev) : chaque push sur `main` met à jour GitHub Pages et Cloudflare. Reste à faire : domaine nub-di.com (DNS), vrais avis avec accord des clientes, fiche Google et bios des réseaux, lien/QR Wave.
 - Avant chaque mise en ligne qui touche un fichier du site : `python _outils/version.py`. Il change `VERSION` dans `sw.js` et le `?v=` des JS et CSS dans toutes les pages ; sans lui, un navigateur peut mélanger anciens et nouveaux fichiers (« La collection n'a pas pu être chargée »). Pour l'admin, changer `VERSION` dans `admin/sw.js`.
 - Avant de proposer un changement, lire le fichier concerné ; faire des commits petits et en français.
 

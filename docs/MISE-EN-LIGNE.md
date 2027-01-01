@@ -8,7 +8,8 @@ Le détail des étapes Supabase et Cloudflare est dans `README.md`. Ici : l'ordr
 - [x] Créer un compte admin, sa ligne dans `admins`, couper les inscriptions (étape 3).
 - [ ] Créer le compte de la gérante de la même façon, quand elle commence à utiliser l'admin.
 - [x] Mettre l'URL et la clé **publishable** dans `assets/js/config-supabase.js`. Jamais la clé secret ou service_role.
-- [ ] Relier le dépôt à Cloudflare Pages, sans build (étape 4).
+- [x] Relier le dépôt à Cloudflare Pages, sans build (étape 4) : https://nubdi.pages.dev, le 1er janvier 2027.
+- [ ] Supabase → Authentication → URL Configuration : Site URL `https://nubdi.pages.dev`, Redirect URL `https://nubdi.pages.dev/admin/`.
 
 ## 2. Contrôle sur l'adresse pages.dev
 - [x] Importer les 15 sacs (étape 5).
@@ -17,7 +18,7 @@ Le détail des étapes Supabase et Cloudflare est dans `README.md`. Ici : l'ordr
 - [ ] Marquer une couleur épuisée : l'ajout au panier est bloqué. Remettre ensuite.
 - [ ] Ajouter une photo depuis un téléphone.
 - [ ] Vraie commande de test sur Android et iPhone, et depuis un lien ouvert dans Instagram et Facebook.
-- [ ] `/CLAUDE.md` et `/supabase/schema.sql` renvoient à l'accueil. `/nimporte` affiche « Cette page n'existe pas ».
+- [x] `/CLAUDE.md` et `/supabase/schema.sql` renvoient à l'accueil. `/nimporte` affiche « Cette page n'existe pas ».
 - [ ] Mode avion : une page déjà visitée s'ouvre encore.
 
 ## 3. Accord de la boutique
@@ -42,7 +43,7 @@ Relevé public du 31 décembre 2026 : domaine chez **Porkbun**, expire le **11 o
 
 ## 5. Juste après
 - [ ] Supabase → URL Configuration : Site URL `https://nub-di.com`, Redirect URL `https://nub-di.com/admin/`.
-- [ ] `mentions-legales.html` : remplacer GitHub Pages par Cloudflare Pages (et la phrase anglaise dans `textes-en.json`).
+- [ ] `mentions-legales.html` : et `confidentialite.html` : remplacer GitHub Pages par Cloudflare Pages (et la phrase anglaise dans `textes-en.json`).
 - [ ] Google Search Console : ajouter le domaine et envoyer `https://nub-di.com/sitemap.xml`.
 - [ ] Imprimer les étiquettes QR (elles contiennent l'adresse du site).
 - [ ] Meta Events Manager : vérifier que PageView arrive.
