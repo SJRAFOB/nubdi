@@ -786,6 +786,8 @@ html.trad-attente body{visibility:hidden}
   .logo-mono{height:48px}
   .logo-nom{font-size:clamp(23px,2.1vw,29px);letter-spacing:5px}
 }
+/* Assez de place : le menu est centré sur la page, pas seulement entre le logo et le panier */
+@media (min-width:1280px){.entete{grid-template-columns:1fr auto 1fr}.entete-droite{justify-self:end}}
 /* Petit écran d'ordinateur ou tablette couchée : le monogramme seul, pour laisser la place au menu */
 @media (min-width:900px) and (max-width:1079px){.entete .logo-texte{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 
@@ -827,3 +829,45 @@ a.filtre-favoris{text-decoration:none;color:inherit}
 .comparateur-couleurs{display:flex;flex-wrap:wrap;gap:5px;padding:3px 0}
 .comparateur-couleurs .rond{width:18px;height:18px;border-radius:50%;border:1px solid var(--trait-fort)}
 .comparateur .bouton{align-self:end;padding:14px 8px;min-height:48px}
+
+/* Page d'un sac : textes plus grands (1er janv. 2027, demande de SJRAFOB) */
+[data-page-sac] .fil{font-size:14px;letter-spacing:.4px;text-transform:none}
+.infos .surtitre{font-size:13px;letter-spacing:1.4px}
+.fiche-badge{font-size:12px;letter-spacing:.8px}
+.infos .livraison-ligne{font-size:15px}
+.infos .etiquette,.infos .contenance,.infos .calcul-livraison,.infos .sac-outils{font-size:16px}
+.infos .description{font-size:17.5px;line-height:1.75}
+.infos details,.taille-mesures{font-size:16.5px}
+.infos summary{font-size:17px;min-height:28px}
+.infos .bouton{font-size:14px;min-height:54px}
+.taille h2{font-size:23px}
+.taille-note{font-size:14px}
+.barre-mobile .bm-texte{font-size:15px}
+.barre-mobile .bouton{font-size:13px}
+
+/* Noms, prix et couleurs un peu plus grands sur toutes les cartes */
+.carte-prix{font-size:16px}
+.carte-nom-couleur{font-size:13px;min-height:19px}
+
+/* De l'air entre les derniers sacs proposés et le pied de page */
+[data-page-sac]{padding-bottom:64px}
+/* Un lien vers une section s'arrête sous l'en-tête fixe */
+html{scroll-padding-top:86px}
+#collection{scroll-margin-top:0}
+
+/* Accueil : titre de la collection, filtres dans un cadre doré, étapes de commande */
+.tete-collection{padding-top:34px}
+.barre-filtres{background:none;border:0;padding:0}
+.barre-filtres .conteneur{background:#fffdf9;border:1px solid var(--or-clair);border-radius:18px;padding:18px 20px;width:calc(100% - 36px);max-width:calc(var(--largeur) - 72px);margin-inline:auto;box-sizing:border-box}
+.barre-filtres .puce,.barre-filtres .filtre-favoris,.filtres-ouvrir{border-radius:22px}
+.barre-filtres select{border-radius:12px}
+.barre-filtres .puce{font-size:14px}
+.resultats{font-size:14px;letter-spacing:.3px}
+.engagements{max-width:1040px;gap:18px}
+.engagements li{border-radius:18px;border-color:rgba(184,149,90,.6);padding:26px 22px;font-size:16px}
+.engagements strong{font:400 21px/1.3 var(--serif);letter-spacing:.3px;text-transform:none;color:#e6cfa3;margin-bottom:10px}
+.section-sable p,.marque p{font-size:17px}
+.section-sable h2{font-size:32px}
+.marque{padding:72px 18px}
+.marque h2{font-size:clamp(28px,4vw,38px)}
+@media (min-width:1100px){.grille-nouveautes{grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}} /* les 5 nouveautés sur une ligne */

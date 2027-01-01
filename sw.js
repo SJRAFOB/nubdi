@@ -4,7 +4,7 @@
    - photos : copie locale d'abord (elles changent rarement), avec une limite de taille.
    L'admin (/admin/) a son propre service worker et n'est pas touché ici.
    Avant chaque mise en ligne : python _outils/version.py (change VERSION et l'adresse des fichiers dans les pages). */
-var VERSION = 'nubdi-v33';
+var VERSION = 'nubdi-v34';
 var COQUILLE = ['./', 'index.html', 'sac.html', 'a-propos.html', 'livraison-retours.html', 'contact.html', 'faq.html', 'mentions-legales.html', 'confidentialite.html', 'manifest.webmanifest', 'assets/css/style.css',
   'assets/js/config.js', 'assets/js/config-supabase.js', 'assets/js/commun.js', 'assets/js/widgets.js', 'assets/js/outils.js', 'assets/js/panier.js',
   'assets/js/catalogue.js', 'assets/js/produit.js', 'assets/js/langue.js', 'assets/js/langue-en.js', 'assets/data/produits.json', 'assets/img/favicon-48.png', 'assets/img/logo-entete.png', 'assets/img/logo-entete-clair.png', 'assets/img/fond-nd.svg',
