@@ -142,3 +142,62 @@ body:has(.barre-enregistrer) .pied{padding-bottom:calc(100px + env(safe-area-ins
 .commande tr:last-child td{font-weight:700;border-bottom:0}
 .commande-actions{display:flex;flex-wrap:wrap;gap:.6rem}
 .commande-actions .btn{flex:1 1 200px}
+
+/* Outils de la boutique (1er janv. 2027) */
+input[type=tel],input[type=date],input[type=time]{width:100%;font:inherit;padding:.7rem .8rem;border:1px solid #d9d2c9;border-radius:2px;background:#fff;color:inherit;min-height:46px}
+.onglets button{flex:1 1 auto;max-width:150px;padding:0 4px;font-size:clamp(.8rem,3.7vw,.95rem)}
+.chiffres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+.chiffre{display:flex;flex-direction:column;align-items:flex-start;gap:.1rem;background:#fff;border:1px solid var(--trait);border-radius:var(--rayon);padding:.8rem .9rem;font:inherit;color:inherit;text-align:left}
+button.chiffre{cursor:pointer;border-color:#b8955a}
+.chiffre strong{font:400 1.5rem/1.2 Georgia,"Times New Roman",serif;overflow-wrap:anywhere}
+.chiffre small{color:var(--doux)}
+.chiffres + .aide{margin-bottom:1rem}
+@media (min-width:640px){.chiffres{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.meilleurs,.epuisees{list-style:none;margin:0 0 .75rem;padding:0}
+.meilleurs li,.epuisees li{display:flex;justify-content:space-between;align-items:center;gap:1rem;min-height:44px;border-bottom:1px solid var(--trait)}
+.recherche-stock{display:flex;gap:.6rem}
+.recherche-stock input{flex:1;min-width:0}
+.bascule-stock{font:inherit;font-size:.9rem;white-space:nowrap;color:inherit}
+.bascule-stock[aria-pressed="true"]{background:var(--bouton);border-color:var(--bouton);color:#fff}
+.ligne-sac.avec-stock{flex-wrap:wrap}
+.stock{flex-basis:100%;display:flex;flex-wrap:wrap;gap:.4rem;padding:.3rem 0 .2rem}
+.puce-stock{display:inline-flex;align-items:center;gap:.45rem;min-height:44px;padding:.3rem .75rem .3rem .45rem;border:1px solid #d9d2c9;border-radius:22px;background:#fff;color:inherit;font:inherit;font-size:.88rem;cursor:pointer}
+.puce-stock[aria-pressed="false"]{background:var(--trait);color:var(--doux);text-decoration:line-through}
+.puce-stock[aria-pressed="false"] .pastille{opacity:.35}
+.carnet-coller{margin:0 0 1rem}
+.carnet-ligne{display:grid;grid-template-columns:1fr 1fr;gap:.5rem .6rem;padding-bottom:1rem;margin-bottom:1rem;border-bottom:1px solid var(--trait)}
+.carnet-ligne label{font-size:.85rem;font-weight:600}
+.carnet-ligne .btn-lien{justify-self:start}
+.carnet-total{font:400 1.3rem Georgia,"Times New Roman",serif;margin:0}
+.messages-prets{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 1rem}
+.messages-prets .aide{flex-basis:100%;margin:0}
+.messages-prets .puce{min-height:44px;color:inherit;text-decoration:none}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;align-items:end}
+.deux .btn{margin-bottom:1rem}
+.grille-frais{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:0 .75rem}
+.btn-image{margin-bottom:1rem}
+.apercu-statut{display:block;width:auto;max-width:100%;max-height:70vh;margin:0 auto 1rem;border:1px solid #b8955a;background:#fff}
+fieldset.bloc{padding:1rem}
+.etiquettes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6rem;margin-top:1rem}
+.etiquette{margin:0;background:#fff;border:1px solid #b8955a;padding:.6rem;text-align:center;break-inside:avoid}
+.etiquette svg{display:block;width:100%;height:auto}
+.etiquette figcaption{display:flex;flex-direction:column;gap:.1rem}
+.etiquette strong{font:400 1.05rem Georgia,"Times New Roman",serif;letter-spacing:2px}
+.etiquette small{color:var(--doux)}
+@media print{
+  @page{margin:10mm}
+  body{background:#fff}
+  .entete,.pied,.toast,.occupe,.bandeau-demo,main > :not(.etiquettes){display:none!important}
+  main{max-width:none;padding:0}
+  .etiquettes{grid-template-columns:repeat(3,1fr);gap:5mm;margin:0}
+}
+
+/* En-tête foncé, comme sur le site */
+.entete{background:var(--bouton);border-bottom:2px solid #b8955a}
+.entete .logo{color:#f8f5f0}
+.entete .btn-lien{color:#f8f5f0}
+.entete .logo-slogan{color:#d9bd8b}
+.onglets{border-top-color:rgba(248,245,240,.16)}
+.onglets button{color:#f8f5f0}
+.onglets button[aria-current="page"]{border-bottom-color:#d9bd8b;color:#fff}
+.entete :focus-visible{outline-color:#d9bd8b;outline-offset:-3px}

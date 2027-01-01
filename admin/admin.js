@@ -4,6 +4,9 @@
      photos dans Supabase Storage. Activé dès que assets/js/config-supabase.js est rempli.
    - Démonstration : tant que Supabase n'est pas configuré. Les changements restent sur cet appareil
      (localStorage) et ne sont jamais publiés. Sert à essayer l'outil. */
+import { afficherAccueil, afficherReglages, noterCommande, pucesStock, imageStatut } from './outils.js';
+import { messagesPrets } from './calculs.js';
+
 const R = '../';
 const CFG = window.NUBDI_CONFIG || {};
 const SB = window.NUBDI_SUPABASE || {};
@@ -131,6 +134,14 @@ class StockageDemo {
     this.ecrire(d); return {};
   }
   async supprimerCommande(id) { const d = this.lire(); d.commandes = d.commandes.filter(x => x.id !== id); this.ecrire(d); }
+  async basculerStock(id, slugCouleur, epuise) { const d = this.lire(), v = d.sacs.find(s => s.id === id).variantes.find(x => x.slug === slugCouleur); v.epuise = epuise; this.ecrire(d); }
+  async ajouterCommande(c) {
+    await this.listerCommandes(); const d = this.lire(), numero = Math.max(1000, ...d.commandes.map(x => x.numero)) + 1;
+    const n = { ...c, id: 'carnet-' + numero, numero, origine: 'boutique', cree_le: new Date().toISOString(), emails: {} }; d.commandes.push(n); this.ecrire(d); return n;
+  }
+  async purgerCommandes() {}
+  async lireReglages() { return (this.lire() || {}).reglages || null; }
+  async enregistrerReglages(r) { const d = this.lire() || { sacs: [] }; d.reglages = r; this.ecrire(d); }
   reinitialiser() { localStorage.removeItem(CLE_DEMO); }
 }
 
@@ -179,8 +190,21 @@ class StockageSupabase {
     verifier(await this.sb.from('avis').upsert(ligneAvis(a), { onConflict: 'id' }));
   }
   async supprimerAvis(id) { verifier(await this.sb.from('avis').delete().eq('id', id)); }
+  /* Stock rapide : on relit les couleurs juste avant, pour ne pas écraser un changement fait sur un autre téléphone */
+  async basculerStock(id, slugCouleur, epuise) {
+    const [l] = verifier(await this.sb.from('sacs').select('variantes').eq('id', id)), v = l && l.variantes.find(x => x.slug === slugCouleur);
+    if (!v) throw new Error('Cette couleur a changé entre-temps. Rouvrez la liste des sacs.');
+    v.epuise = epuise;
+    if (!verifier(await this.sb.from('sacs').update({ variantes: l.variantes, modifie_le: new Date().toISOString() }).eq('id', id).select('id')).length) throw new Error('Le stock n’a pas été changé. Reconnectez-vous, puis réessayez.');
+  }
+  /* Carnet : commandes notées par la boutique. Elles ne déclenchent aucun e-mail. */
+  async ajouterCommande(c) { return verifier(await this.sb.from('commandes').insert({ ...c, id: crypto.randomUUID(), origine: 'boutique' }).select('id,numero').single()); }
+  /* Les commandes de plus de 12 mois sont effacées, comme promis dans la page Confidentialité */
+  async purgerCommandes() { const d = new Date(); d.setMonth(d.getMonth() - 12); verifier(await this.sb.from('commandes').delete().lt('cree_le', d.toISOString())); }
+  async lireReglages() { return verifier(await this.sb.from('reglages').select('jours,ouverture,fermeture,fermetures,frais,date_livraison,option_cadeau').maybeSingle()); }
+  async enregistrerReglages(r) { if (!verifier(await this.sb.from('reglages').update({ ...r, modifie_le: new Date().toISOString() }).eq('id', true).select('id')).length) throw new Error('Les réglages n’ont pas été enregistrés. Reconnectez-vous, puis réessayez.'); }
   async listerCommandes() {
-    return verifier(await this.sb.from('commandes').select('id,numero,cree_le,statut,nom,telephone,email,commune,adresse,lignes,sous_total,livraison,total,paiement,paiement_statut,wave_transaction,emails').order('cree_le', { ascending: false }).limit(300));
+    return verifier(await this.sb.from('commandes').select('id,numero,cree_le,statut,nom,telephone,email,commune,adresse,lignes,sous_total,livraison,total,paiement,paiement_statut,wave_transaction,emails,origine,note,cadeau').order('cree_le', { ascending: false }).limit(300));
   }
   /* Le statut passe par la fonction serveur : c'est elle qui envoie l'e-mail de confirmation */
   async appelCommande(corps) {
@@ -189,7 +213,11 @@ class StockageSupabase {
     let m = ''; try { m = (await error.context.json()).erreur; } catch { /* pas de détail */ }
     throw new Error(m || 'La commande n’a pas pu être modifiée. Vérifiez la connexion, puis réessayez.');
   }
-  statutCommande(c, statut) { return this.appelCommande({ id: c.id, statut }); }
+  async statutCommande(c, statut) {
+    if (c.origine !== 'boutique') return this.appelCommande({ id: c.id, statut });
+    if (!verifier(await this.sb.from('commandes').update({ statut, modifie_le: new Date().toISOString() }).eq('id', c.id).select('id')).length) throw new Error('La commande n’a pas été modifiée. Reconnectez-vous, puis réessayez.');
+    return {};
+  }
   verifierPaiement(c) { return this.appelCommande({ id: c.id, verifier: true }); }
   renvoyerConfirmation(c) { return this.appelCommande({ id: c.id, renvoyer: true }); }
   async supprimerCommande(id) { verifier(await this.sb.from('commandes').delete().eq('id', id)); }
@@ -219,6 +247,7 @@ let S = null;          // stockage actif
 let sacs = [];         // liste chargée
 let modifie = false;   // modifications non enregistrées dans l'éditeur
 const app = $('#app');
+function marquer(oui) { modifie = oui; if (oui) app.dataset.modifie = '1'; else delete app.dataset.modifie; }
 window.addEventListener('beforeunload', e => { if (modifie) { e.preventDefault(); e.returnValue = ''; } });
 
 function vue(...enfants) { app.replaceChildren(...enfants.flat().filter(Boolean)); window.scrollTo(0, 0); }
@@ -230,8 +259,8 @@ function onglet(nom) {
 }
 document.querySelectorAll('[data-onglet]').forEach(b => b.addEventListener('click', async () => {
   if (modifie && !await demander('Quitter sans enregistrer ?')) return;
-  modifie = false;
-  ({ commandes: afficherCommandes, sacs: chargerListe, avis: afficherAvis })[b.dataset.onglet]();
+  marquer(false);
+  ({ accueil: afficherAccueil, commandes: () => afficherCommandes(), sacs: chargerListe, avis: afficherAvis, reglages: afficherReglages })[b.dataset.onglet]();
 }));
 $('#annee').textContent = new Date().getFullYear();
 
@@ -254,7 +283,7 @@ async function demarrer() {
           el('p', { text: 'Identifiant à déclarer (README, étape 3) :' }), el('code', { class: 'uid', text: u.email || u.id }),
           el('button', { class: 'btn btn-secondaire', text: 'Se déconnecter', onclick: () => S.deconnecter() })));
       }
-      await chargerListe();
+      await afficherAccueil();
     } catch (e) { occupe(); toast(messageErreur(e)); ecranConnexion(); }
   });
 }
@@ -265,7 +294,7 @@ function ecranConfiguration() {
     el('p', { text: 'Supabase n’est pas encore configuré : la connexion et la publication en ligne ne sont pas actives.' }),
     el('p', { text: 'Pour l’activer, suivez le README (étapes 1 à 4), puis remplissez assets/js/config-supabase.js.' }),
     el('p', { text: 'En attendant, le mode démonstration permet d’essayer l’outil. Les changements restent sur cet appareil et ne sont pas publiés.' }),
-    el('button', { class: 'btn', text: 'Voir en démo', onclick: async () => { S = new StockageDemo(); $('#badge-demo').hidden = false; $('#bandeau-demo').hidden = false; await chargerListe(); } })));
+    el('button', { class: 'btn', text: 'Voir en démo', onclick: async () => { S = new StockageDemo(); $('#badge-demo').hidden = false; $('#bandeau-demo').hidden = false; await afficherAccueil(); } })));
 }
 
 function ecranConnexion() {
@@ -308,20 +337,20 @@ function ecranNouveauMotDePasse() {
   mdp.focus();
 }
 async function chargerListeSiAdmin() {
-  try { if (await S.estAdmin()) return chargerListe(); } catch (e) { toast(messageErreur(e)); }
+  try { if (await S.estAdmin()) return afficherAccueil(); } catch (e) { toast(messageErreur(e)); }
   ecranConnexion();
 }
 $('#deconnexion').addEventListener('click', async () => { if (!modifie || await demander('Quitter sans enregistrer ?')) { modifie = false; S && S.deconnecter && S.deconnecter(); } });
 
 /* ---------- Liste des sacs ---------- */
+async function actualiserSacs() { try { sacs = await S.lister(); } catch (e) { toast(messageErreur(e)); sacs = []; } }
 async function chargerListe() {
-  occupe('Chargement des sacs…');
-  try { sacs = await S.lister(); } catch (e) { occupe(); toast(messageErreur(e)); sacs = []; }
-  occupe(); afficherListe();
+  occupe('Chargement des sacs…'); await actualiserSacs(); occupe(); afficherListe();
 }
 
-function afficherListe(filtre = '') {
-  modifie = false; onglet('sacs');
+let stockRapide = false;   // liste des sacs : montrer les couleurs à toucher
+function afficherListe(filtre = '', stock = stockRapide) {
+  marquer(false); onglet('sacs'); stockRapide = stock;
   const recherche = el('input', { type: 'search', placeholder: 'Rechercher un sac', 'aria-label': 'Rechercher un sac', value: filtre });
   const ul = el('ul', { class: 'liste-sacs' });
   const remplir = () => {
@@ -331,13 +360,17 @@ function afficherListe(filtre = '') {
   };
   recherche.addEventListener('input', remplir);
   remplir();
+  const bascule = el('button', { type: 'button', class: 'puce bascule-stock', 'aria-pressed': String(stockRapide), text: 'Stock rapide', onclick: () => afficherListe(recherche.value, !stockRapide) });
   vue(
     el('div', { class: 'tete-liste' }, el('h1', { text: `Mes sacs (${sacs.length})` }), el('button', { class: 'btn', text: '+ Ajouter un sac', onclick: () => editer(null) })),
     S.demo ? el('p', { class: 'note-demo', text: 'Les changements restent dans ce navigateur. Ouvrez le site dans ce même navigateur pour les voir.' }) : null,
-    recherche, ul,
+    el('div', { class: 'recherche-stock' }, recherche, bascule),
+    stockRapide ? el('p', { class: 'aide', text: 'Touchez une couleur pour la marquer épuisée, touchez encore pour la remettre en vente. Le site change tout de suite.' }) : null,
+    ul,
     el('details', { class: 'outils' }, el('summary', { text: 'Outils' }),
-      el('button', { class: 'btn btn-secondaire', text: 'Importer les sacs du site actuel', onclick: importer }),
-      el('p', { class: 'aide', text: 'Copie les sacs de assets/data/produits.json (les 15 sacs de départ). Un sac déjà présent avec le même identifiant est remplacé.' }),
+      // Seulement quand la liste est vide : sinon l'import remplacerait les vrais prix par ceux de départ
+      sacs.length ? null : el('button', { class: 'btn btn-secondaire', text: 'Importer les sacs de départ', onclick: importer }),
+      sacs.length ? null : el('p', { class: 'aide', text: 'Copie les 15 sacs de assets/data/produits.json.' }),
       el('button', { class: 'btn btn-secondaire', text: 'Télécharger une sauvegarde', onclick: exporter }),
       el('p', { class: 'aide', text: 'Fichier produits.json avec tous les sacs et les avis. Peut remplacer assets/data/produits.json sur le site.' }),
       el('a', { class: 'btn btn-secondaire', href: R + 'index.html', text: 'Voir le site' }),
@@ -350,13 +383,14 @@ function ligneSac(s) {
   const infos = [`${s.variantes.length} couleur${s.variantes.length > 1 ? 's' : ''}`];
   if (epuises) infos.push(`${epuises} épuisée${epuises > 1 ? 's' : ''}`);
   const i = sacs.indexOf(s);
-  return el('li', { class: 'ligne-sac' + (s.visible === false ? ' masque' : '') },
+  return el('li', { class: 'ligne-sac' + (s.visible === false ? ' masque' : '') + (stockRapide ? ' avec-stock' : '') },
     el('button', { class: 'ligne-principale', type: 'button', onclick: () => editer(s), 'aria-label': `Modifier ${s.nom}` },
       im ? el('img', { src: imgSrc(im.f, true), alt: '', width: 64, height: 64, loading: 'lazy' }) : el('span', { class: 'sans-photo', text: '?' }),
       el('span', { class: 'ligne-texte' }, el('strong', { text: s.nom }), el('span', { text: argent(s.prix) }), el('small', { text: infos.join(' · ') + (s.visible === false ? ' · Masqué du site' : '') }))),
     el('span', { class: 'ordre' },
       el('button', { class: 'btn-icone', type: 'button', text: '↑', 'aria-label': `Monter ${s.nom}`, disabled: i === 0, onclick: () => deplacer(i, -1) }),
-      el('button', { class: 'btn-icone', type: 'button', text: '↓', 'aria-label': `Descendre ${s.nom}`, disabled: i === sacs.length - 1, onclick: () => deplacer(i, 1) })));
+      el('button', { class: 'btn-icone', type: 'button', text: '↓', 'aria-label': `Descendre ${s.nom}`, disabled: i === sacs.length - 1, onclick: () => deplacer(i, 1) })),
+    stockRapide ? pucesStock(s) : null);
 }
 
 async function deplacer(i, sens) {
@@ -370,7 +404,7 @@ async function deplacer(i, sens) {
 }
 
 async function importer() {
-  if (!await demander('Importer les sacs de départ ? Les sacs avec le même identifiant seront remplacés.')) return;
+  if (!await demander('Importer les 15 sacs de départ ?')) return;
   occupe('Import des sacs…');
   try {
     const j = await chargerCatalogueDuSite();
@@ -513,6 +547,7 @@ function editer(original) {
       el('button', { type: 'button', class: 'btn-lien', text: '‹ Mes sacs', onclick: async () => { if (!modifie || await demander('Quitter sans enregistrer ?')) { modifie = false; afficherListe(); } } }),
       el('h1', { text: nouveau ? 'Nouveau sac' : b.nom })),
     !nouveau ? el('p', { class: 'aide' }, 'Page du sac : ', el('a', { href: `${R}sac.html?modele=${encodeURIComponent(b.id)}`, text: `sac.html?modele=${b.id}` })) : null,
+    !nouveau ? el('button', { type: 'button', class: 'btn btn-secondaire btn-image', text: 'Créer une image pour statut', onclick: async () => { if (!modifie || await demander('Quitter sans enregistrer ?')) { marquer(false); imageStatut(original); } } }) : null,
     el('section', { class: 'bloc' },
       champ('Nom du modèle', nom, 'Écrit en majuscules sur le site, comme aujourd’hui.'),
       champ('Accroche (petite phrase au-dessus du nom)', accroche),
@@ -536,13 +571,14 @@ function editer(original) {
 /* ---------- Commandes ---------- */
 const NOMS_STATUTS = { nouvelle: 'À confirmer', confirmee: 'Confirmée', livree: 'Livrée', annulee: 'Annulée' };
 const dateCourte = d => new Date(d).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Abidjan' });
-function lienWa(tel, texte) { let n = tel.replace(/\D/g, '').replace(/^00/, ''); if (n.length === 10 && n[0] === '0') n = '225' + n; return `https://wa.me/${n}?text=${encodeURIComponent(texte)}`; }
+function lienWa(tel, texte) { let n = (tel || '').replace(/\D/g, '').replace(/^00/, ''); if (n.length === 10 && n[0] === '0') n = '225' + n; return `https://wa.me/${n}?text=${encodeURIComponent(texte)}`; }
 let filtreCommandes = '';
-async function afficherCommandes(ouverte) {
+async function afficherCommandes(ouverte, filtre) {
+  if (typeof filtre === 'string') filtreCommandes = filtre;
   occupe('Chargement des commandes…');
   let liste = [], erreur = '';
-  if (S.demo || COMMANDES_ACTIVES) { try { liste = await S.listerCommandes(); } catch (e) { erreur = messageErreur(e); } }
-  occupe(); modifie = false; onglet('commandes');
+  try { liste = await S.listerCommandes(); } catch (e) { erreur = messageErreur(e); }
+  occupe(); marquer(false); onglet('commandes');
   const zone = el('div'), puces = el('div', { class: 'filtres-commandes', role: 'group', 'aria-label': 'Filtrer les commandes' });
   const dessiner = () => {
     puces.replaceChildren(...[['', 'Toutes'], ...Object.entries(NOMS_STATUTS)].map(([k, nom]) => {
@@ -554,10 +590,11 @@ async function afficherCommandes(ouverte) {
     if (!l.length) zone.append(el('p', { class: 'vide', text: liste.length ? 'Aucune commande dans cette liste.' : 'Aucune commande pour l’instant.' }));
   };
   dessiner();
-  vue(el('div', { class: 'tete-liste' }, el('h1', { text: 'Commandes' }), el('button', { class: 'btn btn-secondaire', type: 'button', text: 'Actualiser', onclick: () => afficherCommandes() })),
+  vue(el('div', { class: 'tete-liste' }, el('h1', { text: 'Commandes' }), el('button', { class: 'btn', type: 'button', text: '+ Noter une commande', onclick: () => noterCommande() })),
     S.demo ? el('p', { class: 'note-demo', text: 'Commandes d’exemple, pour essayer. Aucun e-mail ne part en mode démo.' }) : null,
     erreur ? el('p', { class: 'erreur', role: 'alert', text: erreur }) : null,
-    !S.demo && !COMMANDES_ACTIVES ? el('p', { class: 'note-demo', text: 'L’enregistrement des commandes n’est pas encore activé (README, étape 7). Pour l’instant, les commandes arrivent seulement sur WhatsApp.' }) : [puces, zone]);
+    !S.demo && !COMMANDES_ACTIVES ? el('p', { class: 'aide', text: 'Les commandes du site arrivent sur WhatsApp. Notez-les ici pour les suivre : un copier-coller du message suffit.' }) : null,
+    puces, zone, el('button', { class: 'btn-lien', type: 'button', text: 'Actualiser la liste', onclick: () => afficherCommandes() }));
 }
 function blocCommande(c, ouverte) {
   const agir = async (question, action, fait) => {
@@ -574,23 +611,24 @@ function blocCommande(c, ouverte) {
   if (c.email && m.confirmee === true) suivi.push('E-mail de confirmation envoyé à la cliente.');
   if (c.email && m.confirmee === false) suivi.push('L’e-mail de confirmation n’est pas parti.');
   const ligne = (a, b) => el('tr', {}, el('td', { text: a }), el('td', { text: b }));
-  const message = `Bonjour, c’est la boutique NUB DI, au sujet de votre commande n° ${c.numero}.`;
   const actions = [];
   if (c.statut === 'nouvelle') actions.push(statut('confirmee', 'Confirmer la commande', ps === 'attente' ? 'btn-secondaire' : '', ps === 'attente' ? 'Cette commande n’est pas encore payée. La confirmer quand même ?' : c.email ? 'Confirmer cette commande ? La cliente recevra un e-mail de confirmation.' : 'Confirmer cette commande ? La cliente n’a pas donné d’e-mail : prévenez-la sur WhatsApp.',
     r => 'Commande confirmée.' + (r.email === false ? ' L’e-mail n’est pas parti : prévenez la cliente sur WhatsApp.' : '')));
   if (c.statut === 'confirmee') actions.push(statut('livree', 'Marquer comme livrée', '', '', 'Commande livrée.'));
   if (ps === 'attente' && S.verifierPaiement) actions.unshift(el('button', { type: 'button', class: 'btn', text: 'Vérifier le paiement', onclick: () => agir('', () => S.verifierPaiement(c), r => r.paye ? 'Paiement reçu.' : 'Wave n’a pas reçu de paiement.') }));
-  actions.push(el('a', { class: 'btn btn-secondaire', href: lienWa(c.telephone, message), target: '_blank', rel: 'noopener', text: 'Écrire sur WhatsApp' }));
+  actions.push(el('a', { class: 'btn btn-secondaire', href: lienWa(c.telephone, `Bonjour, c’est la boutique NUB DI, au sujet de votre commande n° ${c.numero}.`), target: '_blank', rel: 'noopener', text: 'Écrire sur WhatsApp' }));
   if (c.statut === 'confirmee' && c.email && m.confirmee === false && S.renvoyerConfirmation) actions.push(el('button', { type: 'button', class: 'btn btn-secondaire', text: 'Renvoyer l’e-mail', onclick: () => agir('', () => S.renvoyerConfirmation(c), r => r.email ? 'E-mail envoyé.' : 'L’e-mail n’est pas parti.') }));
   if (c.statut === 'nouvelle' || c.statut === 'confirmee') actions.push(statut('annulee', 'Annuler', 'btn-secondaire', paye ? 'Annuler cette commande déjà payée ? Le remboursement n’est pas automatique : faites-le dans Wave Business, puis prévenez la cliente.' : 'Annuler cette commande ? Aucun e-mail ne part : prévenez la cliente sur WhatsApp.', 'Commande annulée.'));
   if (c.statut === 'annulee') actions.push(statut('nouvelle', 'Remettre à confirmer', 'btn-secondaire', '', 'Commande remise à confirmer.'));
   if (c.statut === 'livree' || c.statut === 'annulee') actions.push(el('button', { type: 'button', class: 'btn btn-danger', text: 'Supprimer', onclick: () => agir(`Supprimer définitivement la commande n° ${c.numero} et les coordonnées de la cliente ?`, () => S.supprimerCommande(c.id), 'Commande supprimée.') }));
   return el('details', { class: 'commande', open: ouverte === true },
     el('summary', {}, el('strong', { text: `N° ${c.numero}, ${c.nom}` }), el('span', { class: 'statut statut-' + c.statut, text: c.statut === 'nouvelle' && ps === 'attente' ? 'Paiement en attente' : c.statut === 'nouvelle' && paye ? 'Payée, à confirmer' : NOMS_STATUTS[c.statut] }),
-      el('small', { text: `${dateCourte(c.cree_le)}, ${c.commune}` }), el('span', { text: argent(c.total) })),
+      el('small', { text: `${dateCourte(c.cree_le)}, ${c.commune || 'en boutique'}` }), el('span', { text: argent(c.total) })),
     el('table', {}, el('tbody', {}, c.lignes.map(x => ligne(`${x.nom}, ${x.couleur} × ${x.qte}`, argent(x.prix * x.qte))), ligne('Livraison', argent(c.livraison)), ligne('Total', argent(c.total)))),
-    el('dl', {}, [['Téléphone', c.telephone], ['E-mail', c.email || 'Non donné'], ['Adresse', `${c.commune}, ${c.adresse}`], ['Paiement', nomPaiement]].flatMap(([a, b]) => [el('dt', { text: a }), el('dd', { text: b })])),
+    el('dl', {}, [['Téléphone', c.telephone || 'Non donné'], ['E-mail', c.email || 'Non donné'], ['Adresse', [c.commune, c.adresse].filter(Boolean).join(', ') || 'Vente en boutique'], ...(c.cadeau ? [['Cadeau', c.cadeau]] : []), ...(c.note ? [['Note', c.note]] : []), ['Paiement', nomPaiement]].flatMap(([a, b]) => [el('dt', { text: a }), el('dd', { text: b })])),
     suivi.map(t => el('p', { class: 'aide', text: t })),
+    c.telephone && c.statut !== 'annulee' ? el('div', { class: 'messages-prets' }, el('p', { class: 'aide', text: 'Messages WhatsApp prêts, à relire avant d’envoyer :' }),
+      messagesPrets(c, argent).map(([titre, texte]) => el('a', { class: 'puce', href: lienWa(c.telephone, texte), target: '_blank', rel: 'noopener', text: titre }))) : null,
     el('div', { class: 'commande-actions' }, actions));
 }
 
@@ -681,4 +719,5 @@ function editerAvis(original) {
     el('div', { class: 'barre-enregistrer' }, el('button', { type: 'submit', class: 'btn', text: 'Enregistrer l’avis' }))));
 }
 
+export { $, el, argent, copie, imgSrc, toast, occupe, messageErreur, demander, informer, vue, onglet, marquer, S, sacs, R, CFG, afficherCommandes, chargerListe, afficherListe, actualiserSacs };
 demarrer();
