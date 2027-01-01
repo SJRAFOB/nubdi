@@ -871,3 +871,13 @@ html{scroll-padding-top:86px}
 .marque{padding:72px 18px}
 .marque h2{font-size:clamp(28px,4vw,38px)}
 @media (min-width:1100px){.grille-nouveautes{grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}} /* les 5 nouveautés sur une ligne */
+
+/* Zones assez grandes pour le doigt dans l'en-tête */
+.entete .langue-bouton{height:40px;min-width:44px;border-radius:20px;font-size:12px}
+.entete .logo{min-height:44px}
+@media (max-width:359px){.entete .langue-bouton{min-width:40px}}
+
+/* La page ne saute plus au chargement : menu fermé dès le départ, place gardée pour le cercle et les couleurs */
+@media (scripting:enabled) and (max-width:899px){html:not(.menu-pret) .menu{display:none}}
+.vitrine-diapos:empty::before{content:"";display:block;padding-top:100%;margin-bottom:calc(var(--anneau) + 46px)}
+.vitrine-couleurs:empty{min-height:186px}

@@ -375,7 +375,7 @@
     /* Menu mobile */
     var entete = document.querySelector('.entete'), bouton = document.querySelector('.menu-bouton');
     if (entete && bouton) {
-      entete.classList.add('menu-mobile-ferme');
+      entete.classList.add('menu-mobile-ferme'); document.documentElement.classList.add('menu-pret');
       bouton.addEventListener('click', function () {
         var ferme = entete.classList.toggle('menu-mobile-ferme');
         bouton.setAttribute('aria-expanded', String(!ferme));

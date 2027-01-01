@@ -149,7 +149,7 @@ input[type=tel],input[type=date],input[type=time]{width:100%;font:inherit;paddin
 .chiffres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
 .chiffre{display:flex;flex-direction:column;align-items:flex-start;gap:.1rem;background:#fff;border:1px solid var(--trait);border-radius:var(--rayon);padding:.8rem .9rem;font:inherit;color:inherit;text-align:left}
 button.chiffre{cursor:pointer;border-color:#b8955a}
-.chiffre strong{font:400 1.5rem/1.2 Georgia,"Times New Roman",serif;overflow-wrap:anywhere}
+.chiffre strong{font:400 clamp(1.15rem,5.2vw,1.5rem)/1.2 Georgia,"Times New Roman",serif;overflow-wrap:anywhere}
 .chiffre small{color:var(--doux)}
 .chiffres + .aide{margin-bottom:1rem}
 @media (min-width:640px){.chiffres{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -201,3 +201,14 @@ fieldset.bloc{padding:1rem}
 .onglets button{color:#f8f5f0}
 .onglets button[aria-current="page"]{border-bottom-color:#d9bd8b;color:#fff}
 .entete :focus-visible{outline-color:#d9bd8b;outline-offset:-3px}
+
+/* Mode d'emploi (guide.html) */
+.guide h2{margin-top:0}
+.guide .bloc{scroll-margin-top:90px}
+.guide li{margin-bottom:.5rem}
+.guide-sommaire{list-style:none;padding:0;margin:0}
+.guide-sommaire li{margin:0;border-bottom:1px solid var(--trait)}
+.guide-sommaire a{display:flex;align-items:center;min-height:46px;color:inherit}
+.guide-etape img{display:block;width:100%;max-width:290px;height:auto;margin:1rem auto 0;border:1px solid #b8955a;border-radius:16px}
+.guide main>p>.btn{display:inline-flex;align-items:center;text-decoration:none}
+@media (min-width:640px){.guide-etape{display:grid;grid-template-columns:1fr 260px;gap:1.5rem;align-items:start}.guide-etape img{margin:0}}

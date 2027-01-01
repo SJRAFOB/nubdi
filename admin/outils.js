@@ -33,6 +33,7 @@ export async function afficherAccueil() {
   const ventes = n => `${n} vente${n > 1 ? 's' : ''}`;
   vue(el('div', { class: 'tete-liste' }, el('h1', { text: 'Ma boutique' }), el('button', { class: 'btn', type: 'button', text: '+ Noter une commande', onclick: () => noterCommande() })),
     erreur ? el('p', { class: 'erreur', role: 'alert', text: erreur }) : null,
+    el('p', {}, el('a', { class: 'btn-lien', href: 'guide.html', text: 'Comment ça marche ? Voir le mode d’emploi' })),
     el('div', { class: 'chiffres' },
       chiffre(String(r.aConfirmer), 'à confirmer', '', () => afficherCommandes(null, 'nouvelle')),
       chiffre(String(r.aLivrer), 'à livrer', '', () => afficherCommandes(null, 'confirmee')),

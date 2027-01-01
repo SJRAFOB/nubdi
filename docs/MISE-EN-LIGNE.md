@@ -6,7 +6,7 @@ Le détail des étapes Supabase et Cloudflare est dans `README.md`. Ici : l'ordr
 - [x] Créer le projet Supabase (README, étape 1).
 - [x] Coller `supabase/schema.sql` dans SQL Editor (étape 2).
 - [x] Créer un compte admin, sa ligne dans `admins`, couper les inscriptions (étape 3).
-- [ ] Créer le compte de la gérante de la même façon, quand elle commence à utiliser l'admin.
+- [x] Créer le compte de la gérante de la même façon. Mode d'emploi pour elle : `/admin/guide`.
 - [x] Mettre l'URL et la clé **publishable** dans `assets/js/config-supabase.js`. Jamais la clé secret ou service_role.
 - [x] Relier le dépôt à Cloudflare Pages, sans build (étape 4) : https://nubdi.pages.dev, le 1er janvier 2027.
 - [ ] Supabase → Authentication → URL Configuration : Site URL `https://nubdi.pages.dev`, Redirect URL `https://nubdi.pages.dev/admin/`.
@@ -31,6 +31,8 @@ Le détail des étapes Supabase et Cloudflare est dans `README.md`. Ici : l'ordr
 - [ ] Nouvel en-tête foncé et fond à monogrammes.
 
 ## 4. Domaine nub-di.com
+**Suivre `docs/BRANCHER-NUB-DI.md`, pas à pas.** Résumé :
+
 Relevé public du 31 décembre 2026 : domaine chez **Porkbun**, expire le **11 octobre 2027**, DNS chez Porkbun. Des redirections d'e-mail Porkbun sont déclarées (`fwd1.porkbun.com`, `fwd2.porkbun.com`) : si la boutique reçoit du courrier sur une adresse @nub-di.com, il faut les garder.
 
 - [ ] Vérifier que la boutique a accès au compte Porkbun, que le domaine est à son nom et que le renouvellement est réglé.
@@ -43,7 +45,7 @@ Relevé public du 31 décembre 2026 : domaine chez **Porkbun**, expire le **11 o
 
 ## 5. Juste après
 - [ ] Supabase → URL Configuration : Site URL `https://nub-di.com`, Redirect URL `https://nub-di.com/admin/`.
-- [ ] `mentions-legales.html` : et `confidentialite.html` : remplacer GitHub Pages par Cloudflare Pages (et la phrase anglaise dans `textes-en.json`).
+- [x] `mentions-legales.html` et `confidentialite.html` : hébergeur Cloudflare Pages.
 - [ ] Google Search Console : ajouter le domaine et envoyer `https://nub-di.com/sitemap.xml`.
 - [ ] Imprimer les étiquettes QR (elles contiennent l'adresse du site).
 - [ ] Meta Events Manager : vérifier que PageView arrive.

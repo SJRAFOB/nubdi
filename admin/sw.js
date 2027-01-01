@@ -2,8 +2,8 @@
    Les fichiers de l'admin passent par le réseau d'abord (toujours la dernière version),
    avec une copie locale en secours. Supabase (base, connexion, photos) n'est jamais mis en cache :
    aucune donnée de la boutique n'est stockée par ce fichier. */
-var VERSION = 'nubdi-admin-v8-motdepasse';
-var COQUILLE = ['./', 'index.html', 'admin.css', 'admin.js', 'outils.js', 'calculs.js', 'qr.js', 'manifest.webmanifest',
+var VERSION = 'nubdi-admin-v9-guide';
+var COQUILLE = ['./', 'index.html', 'guide.html', 'admin.css', 'admin.js', 'outils.js', 'calculs.js', 'qr.js', 'manifest.webmanifest',
   '../assets/js/config.js', '../assets/js/config-supabase.js', '../assets/img/icones/admin-192.png', '../assets/img/logo-entete-clair.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(COQUILLE); }).then(function () { return self.skipWaiting(); }));
