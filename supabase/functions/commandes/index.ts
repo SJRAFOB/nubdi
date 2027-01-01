@@ -86,7 +86,7 @@ function base(env: Env) {
 type Ligne = { nom: string; couleur: string; qte: number; prix: number };
 type Commande = { id: string; numero: number; nom: string; telephone: string; email: string | null; commune: string; adresse: string; lignes: Ligne[];
   sous_total: number; livraison: number; total: number; paiement: string; langue: string; statut: string; emails: Record<string, boolean>;
-  paiement_statut?: string; wave_session?: string | null; wave_transaction?: string | null };
+  cadeau?: string | null; paiement_statut?: string; wave_session?: string | null; wave_transaction?: string | null };
 type Message = { sujet: string; html: string; texte: string };
 
 function gabarit(titre: string, corps: string, pied: string, langue: string) {
@@ -109,7 +109,7 @@ const paragraphe = (t: string) => `<p style="margin:0 0 12px">${echapper(t)}</p>
 const enTexte = (c: Commande, en: boolean) => lignesRecap(c, en).map((x) => x.join(' : ')).join('\n');
 
 export function emailBoutique(c: Commande, totalAffiche: number | null): Message {
-  const infos: [string, string][] = [['Cliente', c.nom], ['Téléphone', c.telephone], ['E-mail', c.email || 'non donné'], ['Commune', c.commune], ['Quartier et repère', c.adresse],
+  const infos: [string, string][] = [['Cliente', c.nom], ['Téléphone', c.telephone], ['E-mail', c.email || 'non donné'], ['Commune', c.commune], ['Quartier et repère', c.adresse], ...(c.cadeau ? [['Cadeau', c.cadeau] as [string, string]] : []),
     ['Paiement', c.paiement_statut === 'paye' ? `Payé par Wave (transaction ${c.wave_transaction || 'à retrouver dans Wave'})` : c.paiement === 'wave' ? 'Wave (à vérifier)' : 'À la livraison']];
   const alerte = totalAffiche !== null && totalAffiche !== c.total ? `Attention : la cliente a vu un total de ${argent(totalAffiche)} sur le site. Vérifiez le prix avec elle.` : '';
   const sujet = `Commande n° ${c.numero} : ${c.nom}, ${argent(c.total)}`;
@@ -235,6 +235,7 @@ async function suivi(d: Record<string, unknown>, env: Env) {
 async function nouvelleCommande(d: Record<string, unknown>, req: Request, env: Env, origine: string) {
   if (d.site) return { ok: true }; // champ piège, invisible : seul un robot le remplit
   const id = String(d.id || ''), nom = ligneSimple(d.nom, 160), telephone = ligneSimple(d.tel, 30), adresse = ligneSimple(d.adresse, 500);
+  const cadeau = ligneSimple(d.cadeau, 200) || null;
   const email = ligneSimple(d.email, 254).toLowerCase(), zone = Object.hasOwn(ZONES, String(d.zone)) ? ZONES[String(d.zone)] : null;
   if (!UUID.test(id) || !nom || !adresse || !zone) throw new Refus(400, 'Commande incomplète');
   if (!/^\+?[\d\s().-]+$/.test(telephone) || telephone.replace(/\D/g, '').length < 8) throw new Refus(400, 'Téléphone incorrect');
@@ -254,6 +255,9 @@ async function nouvelleCommande(d: Record<string, unknown>, req: Request, env: E
   const [parIp, parJour] = await Promise.all([b.compter(`ip_hash=eq.${ip_hash}&cree_le=gte.${ilYa(1)}`), b.compter(`cree_le=gte.${ilYa(24)}`)]);
   if (parIp >= MAX_PAR_IP_HEURE || parJour >= MAX_PAR_JOUR) throw new Refus(429, 'Trop de commandes, réessayez plus tard');
 
+  // Prix de livraison choisi dans l'admin (Réglages), sinon celui de ZONES
+  const [reglages] = await b.appel('GET', 'reglages?select=frais&limit=1').catch(() => []);
+  const choisi = reglages?.frais?.[String(d.zone)], frais = Number.isInteger(choisi) && choisi >= 0 && choisi <= 100000 ? choisi : zone[1];
   const sacs = await b.appel('GET', 'sacs?select=id,nom,prix,variantes&visible=eq.true');
   const lignes = d.lignes.map((x: Record<string, unknown>) => {
     const s = sacs.find((y: { id: string }) => y.id === x?.sac), v = s?.variantes.find((y: { nom: string }) => y.nom === x.couleur), qte = Number(x?.qte);
@@ -264,7 +268,7 @@ async function nouvelleCommande(d: Record<string, unknown>, req: Request, env: E
   const sous_total = lignes.reduce((t: number, x: Ligne) => t + x.prix * x.qte, 0);
   let c: Commande;
   try {
-    [c] = await b.appel('POST', 'commandes', { id, nom, telephone, email: email || null, commune: zone[0], adresse, lignes, sous_total, livraison: zone[1], total: sous_total + zone[1],
+    [c] = await b.appel('POST', 'commandes', { id, nom, telephone, email: email || null, commune: zone[0], adresse, lignes, sous_total, livraison: frais, total: sous_total + frais, cadeau,
       paiement: enLigne || d.paiement === 'wave' ? 'wave' : 'livraison', paiement_statut: enLigne ? 'attente' : 'aucun', langue: d.langue === 'en' ? 'en' : 'fr', ip_hash });
   } catch (e) { if ((e as { code?: number }).code === 409) return await dejaFaite() || { ok: true, deja: true }; throw e; }
   if (enLigne) return { ok: true, numero: c.numero, ...await lienWave(c, origine, b, env) }; // les e-mails partiront une fois le paiement reçu

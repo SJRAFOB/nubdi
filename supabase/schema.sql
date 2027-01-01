@@ -112,6 +112,16 @@ create table if not exists public.commandes (
   emails jsonb not null default '{}'::jsonb,
   ip_hash text   -- empreinte illisible de l'adresse IP, contre les envois en masse ; effacée après 48 h
 );
+-- Carnet de la boutique (1er janv. 2027) : l'admin note aussi les commandes reçues sur WhatsApp ou en boutique (origine « boutique »).
+alter table public.commandes add column if not exists origine text not null default 'site';
+alter table public.commandes add column if not exists note text;
+alter table public.commandes add column if not exists cadeau text;
+alter table public.commandes alter column telephone drop not null, alter column commune drop not null, alter column adresse drop not null;
+alter table public.commandes drop constraint if exists commandes_carnet;
+alter table public.commandes add constraint commandes_carnet check (
+  origine in ('site', 'boutique')
+  and (origine = 'boutique' or (telephone is not null and commune is not null and adresse is not null))
+  and (note is null or char_length(note) <= 300) and (cadeau is null or char_length(cadeau) <= 200));
 create index if not exists commandes_cree_le on public.commandes (cree_le desc);
 alter table public.commandes enable row level security;
 
@@ -121,10 +131,44 @@ create policy "commandes : lecture par l'admin" on public.commandes
 drop policy if exists "commandes : suppression par l'admin" on public.commandes;
 create policy "commandes : suppression par l'admin" on public.commandes
   for delete to authenticated using ((select public.est_admin()));
+-- L'admin ajoute et suit seulement les commandes de son carnet. Celles du site passent toujours par la fonction « commandes ».
+drop policy if exists "commandes : ajout au carnet par l'admin" on public.commandes;
+create policy "commandes : ajout au carnet par l'admin" on public.commandes
+  for insert to authenticated with check (origine = 'boutique' and (select public.est_admin()));
+drop policy if exists "commandes : suivi du carnet par l'admin" on public.commandes;
+create policy "commandes : suivi du carnet par l'admin" on public.commandes
+  for update to authenticated using (origine = 'boutique' and (select public.est_admin())) with check (origine = 'boutique' and (select public.est_admin()));
 revoke all on public.commandes from anon, authenticated;
 grant select, delete on public.commandes to authenticated;
+grant insert (id, origine, statut, nom, telephone, commune, adresse, lignes, sous_total, livraison, total, paiement, note, cadeau) on public.commandes to authenticated;
+grant update (statut, note, modifie_le) on public.commandes to authenticated;
 grant select, insert, update, delete on public.commandes to service_role;
 grant select on public.sacs, public.admins to service_role;
+
+-- ---------- Réglages de la boutique (horaires, fermetures, livraison) ----------
+-- Une seule ligne, lue par le site et par la fonction « commandes », modifiée dans l'admin (onglet Réglages).
+create table if not exists public.reglages (
+  id boolean primary key default true check (id),
+  jours smallint[] not null default '{1,2,3,4,5,6}' check (jours <@ '{0,1,2,3,4,5,6}'::smallint[]),
+  ouverture text not null default '09:00' check (ouverture ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'),
+  fermeture text not null default '16:30' check (fermeture ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'),
+  fermetures date[] not null default '{2027-01-01}' check (cardinality(fermetures) <= 60),
+  frais jsonb not null default '{}'::jsonb check (jsonb_typeof(frais) = 'object'),   -- prix par commune ; une commune absente garde le prix de config.js
+  date_livraison boolean not null default false,
+  option_cadeau boolean not null default false,
+  modifie_le timestamptz not null default now(),
+  check (ouverture < fermeture)
+);
+alter table public.reglages enable row level security;
+insert into public.reglages (id) values (true) on conflict (id) do nothing;
+drop policy if exists "reglages : lecture publique" on public.reglages;
+create policy "reglages : lecture publique" on public.reglages for select to anon, authenticated using (true);
+drop policy if exists "reglages : modification par l'admin" on public.reglages;
+create policy "reglages : modification par l'admin" on public.reglages
+  for update to authenticated using ((select public.est_admin())) with check ((select public.est_admin()));
+revoke all on public.reglages from anon, authenticated;
+grant select on public.reglages to anon, authenticated, service_role;
+grant update on public.reglages to authenticated;
 
 -- Droits de base (la RLS ci-dessus filtre ensuite ligne par ligne)
 grant select on public.sacs, public.avis to anon;

@@ -11,7 +11,7 @@ const ADMIN = '11111111-1111-4111-8111-111111111111';
 const id = n => `22222222-2222-4222-8222-${String(n).padStart(12, '0')}`;
 const env = { SUPABASE_URL: 'https://base.test', SUPABASE_SECRET_KEYS: '{"default":"sb_secret_x"}', RESEND_API_KEY: 're_x', EMAIL_BOUTIQUE: 'boutique@exemple.com', EMAIL_EXPEDITEUR: 'NUB DI <commandes@exemple.com>',
   WAVE_API_KEY: 'wave_x', WAVE_SIGNING_SECRET: 'signe', WAVE_WEBHOOK_SECRET: 'webhook' };
-let commandes, mails, resendOk, sessions, waveOk;
+let commandes, mails, resendOk, sessions, waveOk, frais;
 const signer = (secret, texte, t = Math.floor(Date.now() / 1000)) => `t=${t},v1=${createHmac('sha256', secret).update(t + texte).digest('hex')}`;
 
 globalThis.fetch = async (u, o = {}) => {
@@ -29,6 +29,7 @@ globalThis.fetch = async (u, o = {}) => {
   const table = url.pathname.split('/').pop(), q = url.searchParams;
   if (table === 'admins') return json(q.get('user_id') === 'eq.' + ADMIN ? [{ user_id: ADMIN }] : []);
   if (table === 'sacs') return json([{ id: 'elya', nom: 'ÉLYA', prix: 22500, variantes: [{ nom: 'Gris' }, { nom: 'Noir', epuise: true }] }]);
+  if (table === 'reglages') return frais === 'panne' ? json({}, 500) : json([{ frais }]);
   const garde = c => [...q].every(([k, v]) => { if (k === 'select' || k === 'limit') return true; const [, op, x] = v.match(/^(eq|neq|gte|lt|not)\.(.*)$/); const y = c[k];
     return op === 'eq' ? String(y) === x : op === 'neq' ? String(y) !== x : op === 'gte' ? y >= x : op === 'lt' ? y < x : y != null; });
   const l = commandes.filter(garde), m = o.method || 'GET';
@@ -43,7 +44,7 @@ const appel = async (corps, { origine = 'https://nub-di.com', jeton, ip = '1.1.1
   const t = await r.text(); return { s: r.status, h: r.headers, d: t ? JSON.parse(t) : null };
 };
 const cmd = (n = 1, plus = {}) => ({ id: id(n), nom: 'Awa Test', tel: '07 00 00 00 00', email: 'awa@exemple.com', zone: 'koumassi', adresse: 'Près de la pharmacie', lignes: [{ sac: 'elya', couleur: 'Gris', qte: 2 }], total: 47000, paiement: 'livraison', langue: 'fr', ...plus });
-test.beforeEach(() => { commandes = []; mails = []; resendOk = true; sessions = []; waveOk = true; });
+test.beforeEach(() => { commandes = []; mails = []; resendOk = true; sessions = []; waveOk = true; frais = {}; });
 
 test('les communes et les prix sont ceux du site', () => {
   const w = {}; vm.runInNewContext(fs.readFileSync('assets/js/config.js', 'utf8'), { window: w }); const L = w.NUBDI_CONFIG.livraison;
@@ -102,6 +103,15 @@ test('anglais, numéros et réponse OPTIONS', async () => {
   await appel(cmd(1, { langue: 'en' })); assert.match(mails[1].subject, /received your order/); assert.match(mails[1].text, /47,000 F CFA/); assert.match(emailCliente(commandes[0], true).sujet, /is confirmed/);
   assert.equal(numeroWhatsapp('+225 07 19 93 06 61'), '2250719930661'); assert.equal(numeroWhatsapp('0719930661'), '2250719930661'); assert.equal(numeroWhatsapp('0033612345678'), '33612345678');
   const o = await appel(null, { methode: 'OPTIONS' }); assert.equal(o.s, 204); assert.equal(o.h.get('access-control-allow-origin'), 'https://nub-di.com');
+});
+
+test('prix de livraison : celui des réglages, sinon celui du site', async () => {
+  frais = { koumassi: 2500 }; await appel(cmd(1)); assert.deepEqual([commandes[0].livraison, commandes[0].total], [2500, 47500]);
+  for (const [i, f] of [{ cocody: 1 }, { koumassi: -5 }, { koumassi: '0' }, { koumassi: 1.5 }, 'panne'].entries()) { frais = f; await appel(cmd(i + 2), { ip: '3.3.3.' + i }); assert.equal(commandes[i + 1].livraison, 2000); }
+});
+test('cadeau : dit à la boutique, jamais repris dans l’e-mail à la cliente', async () => {
+  await appel(cmd(1, { cadeau: 'Joyeux anniversaire <b>Awa</b>' })); assert.match(mails[0].text, /Cadeau : Joyeux anniversaire/); assert.doesNotMatch(mails[0].html, /<b>Awa/); assert.doesNotMatch(mails[1].html + mails[1].text, /anniversaire/);
+  await appel(cmd(2)); assert.equal(commandes[1].cadeau, null);
 });
 
 /* ---------- Paiement Wave ---------- */
