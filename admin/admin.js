@@ -56,6 +56,7 @@ function messageErreur(e) {
   if (c === 'invalid_credentials' || /invalid login/i.test(m)) return 'Adresse e-mail ou mot de passe incorrect.';
   if (c === 'email_not_confirmed') return 'Cette adresse e-mail n’est pas encore confirmée (voir README, étape 3).';
   if (c.includes('rate_limit') || st === '429') return 'Trop d’essais. Patientez quelques minutes avant de réessayer.';
+  if (c === 'same_password') return 'Choisissez un mot de passe différent de l’ancien.';
   if (c === 'weak_password') return 'Mot de passe trop faible : 12 caractères ou plus, avec des lettres et des chiffres.';
   if (/failed to fetch|networkerror|load failed/i.test(m)) return 'Pas de connexion internet. Réessayez quand le réseau revient.';
   if (c === '42501' || /row-level security|permission denied/i.test(m) || st === '403') return 'Ce compte n’a pas le droit de modifier la boutique (voir README, étape 3).';
@@ -178,7 +179,13 @@ class StockageSupabase {
   async connecter(email, mdp) { verifier(await this.sb.auth.signInWithPassword({ email, password: mdp })); }
   deconnecter() { return this.sb.auth.signOut(); }
   async motDePasseOublie(email) { verifier(await this.sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname })); }
-  async changerMotDePasse(mdp) { verifier(await this.sb.auth.updateUser({ password: mdp })); }
+  /* Avec « actuel » (changement depuis Réglages) : on vérifie d'abord l'ancien mot de passe, au cas où le téléphone serait resté ouvert.
+     Les autres appareils connectés à ce compte sont ensuite déconnectés. */
+  async changerMotDePasse(mdp, actuel) {
+    if (actuel !== undefined) { const { user } = verifier(await this.sb.auth.getUser()); await this.connecter(user.email, actuel); }
+    verifier(await this.sb.auth.updateUser({ password: mdp }));
+    try { await this.sb.auth.signOut({ scope: 'others' }); } catch { /* le mot de passe est déjà changé */ }
+  }
   async estAdmin() { return verifier(await this.sb.rpc('est_admin')) === true; }
   async lister() { return verifier(await this.sb.from('sacs').select(COLONNES_SAC).order('ordre')).map(sansVides).sort(parOrdre); }
   async enregistrer(sac) { verifier(await this.sb.from('sacs').upsert(donneesSac(sac), { onConflict: 'id' })); }
@@ -283,6 +290,7 @@ async function demarrer() {
           el('p', { text: 'Identifiant à déclarer (README, étape 3) :' }), el('code', { class: 'uid', text: u.email || u.id }),
           el('button', { class: 'btn btn-secondaire', text: 'Se déconnecter', onclick: () => S.deconnecter() })));
       }
+      if (location.hash === '#mot-de-passe') return ecranNouveauMotDePasse(true);   // lien donné à une nouvelle gérante
       await afficherAccueil();
     } catch (e) { occupe(); toast(messageErreur(e)); ecranConnexion(); }
   });
@@ -319,22 +327,28 @@ function ecranConnexion() {
     } })));
   email.focus();
 }
-/* Après le lien « mot de passe oublié » reçu par e-mail : choisir un nouveau mot de passe */
-function ecranNouveauMotDePasse() {
-  occupe();
+/* Après le lien « mot de passe oublié » reçu par e-mail, ou depuis Réglages (il faut alors l'ancien mot de passe) */
+function ecranNouveauMotDePasse(avecActuel) {
+  occupe(); marquer(false); onglet(null);
+  const champMdp = (id, auto) => el('input', { type: 'password', id, autocomplete: auto, required: true });
+  const actuel = champMdp('mdp-actuel', 'current-password'), confirmation = champMdp('mdp-confirmation', 'new-password');
   const mdp = el('input', { type: 'password', id: 'nouveau-mdp', autocomplete: 'new-password', required: true, minlength: 12 });
   const erreur = el('p', { class: 'erreur', role: 'alert' });
   vue(el('form', { class: 'carte-info connexion', novalidate: true, onsubmit: async e => {
       e.preventDefault(); erreur.textContent = '';
       if (mdp.value.length < 12) { erreur.textContent = 'Choisissez au moins 12 caractères.'; return; }
+      if (mdp.value !== confirmation.value) { erreur.textContent = 'Les deux nouveaux mots de passe sont différents.'; return; }
       occupe('Enregistrement…');
-      try { await S.changerMotDePasse(mdp.value); occupe(); toast('Mot de passe changé.'); history.replaceState(null, '', location.pathname); await chargerListeSiAdmin(); }
-      catch (er) { occupe(); erreur.textContent = messageErreur(er); }
+      try { await S.changerMotDePasse(mdp.value, avecActuel ? actuel.value : undefined); occupe(); toast('Mot de passe changé.'); history.replaceState(null, '', location.pathname); await chargerListeSiAdmin(); }
+      catch (er) { occupe(); erreur.textContent = er && er.code === 'invalid_credentials' ? 'Le mot de passe actuel est incorrect.' : messageErreur(er); }
     } },
     el('h1', { text: 'Nouveau mot de passe' }),
+    avecActuel ? [el('label', { for: 'mdp-actuel', text: 'Mot de passe actuel' }), actuel] : null,
     el('label', { for: 'nouveau-mdp', text: 'Nouveau mot de passe (12 caractères ou plus)' }), mdp,
-    erreur, el('button', { class: 'btn', type: 'submit', text: 'Enregistrer le mot de passe' })));
-  mdp.focus();
+    el('label', { for: 'mdp-confirmation', text: 'Le nouveau mot de passe, encore une fois' }), confirmation,
+    erreur, el('button', { class: 'btn', type: 'submit', text: 'Enregistrer le mot de passe' }),
+    avecActuel ? el('button', { class: 'btn-lien', type: 'button', text: 'Plus tard', onclick: () => { history.replaceState(null, '', location.pathname); afficherAccueil(); } }) : null));
+  (avecActuel ? actuel : mdp).focus();
 }
 async function chargerListeSiAdmin() {
   try { if (await S.estAdmin()) return afficherAccueil(); } catch (e) { toast(messageErreur(e)); }
@@ -719,5 +733,5 @@ function editerAvis(original) {
     el('div', { class: 'barre-enregistrer' }, el('button', { type: 'submit', class: 'btn', text: 'Enregistrer l’avis' }))));
 }
 
-export { $, el, argent, copie, imgSrc, toast, occupe, messageErreur, demander, informer, vue, onglet, marquer, S, sacs, R, CFG, afficherCommandes, chargerListe, afficherListe, actualiserSacs };
+export { $, el, argent, copie, imgSrc, toast, occupe, messageErreur, demander, informer, vue, onglet, marquer, S, sacs, R, CFG, afficherCommandes, chargerListe, afficherListe, actualiserSacs, ecranNouveauMotDePasse };
 demarrer();

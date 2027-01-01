@@ -112,6 +112,7 @@ Bon à savoir : un montant différent du total n’est jamais accepté comme pay
 - **Changer un prix** : Admin → toucher le sac → Prix → **Enregistrer**. Le site est à jour aussitôt.
 - **Noter une commande** : Accueil → **+ Noter une commande**. « Remplir avec un message WhatsApp » lit le message préparé par le site. La commande apparaît ensuite dans **Commandes**, avec trois messages WhatsApp prêts à relire et envoyer.
 - **Horaires, jours de fermeture, prix de livraison** : onglet **Réglages**. Le site change aussitôt.
+- **Changer son mot de passe** : **Réglages → Mon compte**. Pour une nouvelle gérante, lui donner le lien `…/admin/#mot-de-passe` : l’écran s’ouvre juste après sa première connexion.
 - **Date de livraison estimée et option cadeau** : deux interrupteurs dans **Réglages**, éteints au départ.
 - **Image pour statut WhatsApp et étiquettes QR** : en bas de l’**Accueil**. Attendre l’adresse nub-di.com avant d’imprimer toutes les étiquettes.
 - **Couleur épuisée** : Sacs → **Stock rapide** → toucher la couleur. Le site affiche « Épuisé » et bloque l’ajout au panier.

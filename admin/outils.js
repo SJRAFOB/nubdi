@@ -1,7 +1,7 @@
 /* NUB DI Admin — écrans de la boutique : tableau de bord, carnet de commandes, réglages, image pour statut, étiquettes QR.
    admin.js garde la connexion, les sacs, les avis et la liste des commandes. */
 import { $, el, argent, copie, imgSrc, toast, occupe, messageErreur, demander, informer, vue, onglet, marquer, S, sacs, R, CFG,
-  afficherCommandes, chargerListe, afficherListe, actualiserSacs } from './admin.js';
+  afficherCommandes, chargerListe, afficherListe, actualiserSacs, ecranNouveauMotDePasse } from './admin.js';
 import { lireMessage, resumer } from './calculs.js';
 import { qr } from './qr.js';
 
@@ -179,6 +179,7 @@ export async function afficherReglages() {
       el('p', { class: 'aide', text: 'Calculée sur 24 à 48 h, en sautant les jours de fermeture. À allumer seulement si la boutique tient ce délai.' }),
       el('label', { class: 'interrupteur' }, cadeau, el('span', { text: 'Proposer « C’est un cadeau » dans le panier' })),
       el('p', { class: 'aide', text: 'La cliente peut écrire un petit mot. À allumer seulement si la boutique prépare les cadeaux.' })),
+    S.demo ? null : el('section', { class: 'bloc' }, el('h2', { text: 'Mon compte' }), el('button', { type: 'button', class: 'btn btn-secondaire', text: 'Changer mon mot de passe', onclick: () => sansPerdre(() => ecranNouveauMotDePasse(true)) })),
     el('div', { class: 'barre-enregistrer' }, el('button', { type: 'submit', class: 'btn', text: 'Enregistrer les réglages' }))));
 }
 
