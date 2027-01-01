@@ -27,8 +27,8 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="assets/css/style.css?v=31">
-<script src="assets/js/langue.js?v=31"></script>
+<link rel="stylesheet" href="assets/css/style.css?v=32">
+<script src="assets/js/langue.js?v=32"></script>
 <!-- Meta Pixel Code (même identifiant que le site actuel) -->
 <script>
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -47,7 +47,7 @@ fbq('init','1131599356056458');fbq('track','PageView');
     <button type="button" class="bouton-icone menu-bouton" aria-expanded="false" aria-controls="menu" aria-label="Menu">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18" stroke="currentColor" stroke-width="1.5"/></svg>
     </button>
-    <a class="logo" href="index.html" aria-label="NUB DI, accueil"><img class="logo-mono" src="assets/img/logo-entete.png" alt="" width="143" height="128"><span class="logo-texte"><span class="logo-nom">NUB DI</span><span class="logo-slogan">Osez vous démarquer.</span></span></a>
+    <a class="logo" href="index.html" aria-label="NUB DI, accueil"><img class="logo-mono" src="assets/img/logo-entete-clair.png" alt="" width="143" height="128"><span class="logo-texte"><span class="logo-nom">NUB DI</span><span class="logo-slogan">Osez vous démarquer.</span></span></a>
     <div class="entete-droite">
       <button type="button" class="langue-bouton" data-langue data-sans-trad lang="en" aria-label="Switch to English" title="English">EN</button>
       <button type="button" class="bouton-icone panier-bouton" aria-label="Ouvrir le panier, 0 article">
@@ -104,14 +104,17 @@ fbq('init','1131599356056458');fbq('track','PageView');
         <button type="button" class="bouton" id="ajouter">Ajouter au panier</button>
         <a class="bouton bouton-secondaire" id="commande-directe" target="_blank" rel="noopener" href="https://wa.me/2250719930661"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.4-.3z"/></svg> Commander sur WhatsApp</a>
       </div>
+      <a class="bouton bouton-secondaire" id="prevenir" target="_blank" rel="noopener" href="#" hidden>Prévenez-moi de son retour</a>
       <div class="sac-outils" data-sac-outils hidden>
         <button type="button" class="sac-outil" data-favori aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>Ajouter aux favoris</span></button>
         <a class="sac-outil" data-partage href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4l4 4M5 13v6h14v-6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Partager sur WhatsApp</span></a>
+        <button type="button" class="sac-outil" data-comparer hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 4v16M4 8h5v9H4zM15 8h5v9h-5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>Comparer</span></button>
         <a class="sac-outils-lien" href="index.html?favoris=1#collection" data-voir-favoris hidden>Voir mes favoris</a>
       </div>
       <p class="inclus" id="inclus" hidden></p>
       <p class="contenance" id="contenance" hidden><strong>Ce qu’il peut contenir :</strong> <span></span></p>
       <div id="dimensions"></div>
+      <section class="taille" data-taille hidden></section>
       <details><summary>Commande et livraison</summary><p id="texte-commande"><span data-politique>Livraison : 1 500, 2 000 ou 3 000 FCFA selon la commune.</span> Paiement à la livraison. Inspectez votre sac avant de payer.</p></details>
     </div>
   </article>
@@ -152,7 +155,7 @@ fbq('init','1131599356056458');fbq('track','PageView');
     <div class="pied-col">
       <p class="pied-titre">La boutique</p>
       <p>Forum d’Adjamé, juste à côté de la banque au pied du forum, Abidjan</p>
-      <p>Du lundi au samedi, de 9 h à 16 h 30</p>
+      <p data-horaires>Du lundi au samedi, de 9 h à 16 h 30</p>
       <p class="statut-boutique" data-statut-boutique hidden></p>
       <p><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Forum+d%E2%80%99Adjam%C3%A9%2C+Abidjan" data-itineraire target="_blank" rel="noopener">Itinéraire vers la boutique</a></p>
     </div>
@@ -188,11 +191,12 @@ fbq('init','1131599356056458');fbq('track','PageView');
   <div class="tiroir-corps"></div>
 </dialog>
 <script>window.NUBDI_RACINE='';</script>
-<script src="assets/js/config.js?v=31" defer></script>
-<script src="assets/js/config-supabase.js?v=31" defer></script>
-<script src="assets/js/commun.js?v=31" defer></script>
-<script src="assets/js/widgets.js?v=31" defer></script>
-<script src="assets/js/panier.js?v=31" defer></script>
-<script src="assets/js/produit.js?v=31" defer></script>
+<script src="assets/js/config.js?v=32" defer></script>
+<script src="assets/js/config-supabase.js?v=32" defer></script>
+<script src="assets/js/commun.js?v=32" defer></script>
+<script src="assets/js/widgets.js?v=32" defer></script>
+<script src="assets/js/outils.js?v=32" defer></script>
+<script src="assets/js/panier.js?v=32" defer></script>
+<script src="assets/js/produit.js?v=32" defer></script>
 </body>
 </html>

@@ -758,3 +758,72 @@ html.trad-attente body{visibility:hidden}
 .vus-recemment{margin-top:56px;margin-bottom:56px}
 @media (min-width:900px){.filtre-favoris,.lien-reinit{order:2}}
 .erreur-paiement{margin:10px 0 0;padding:10px 12px;background:#fbeeec;color:#8a1b15;font-size:14px}
+
+/* ===== En-tête cacao et fond à monogrammes (1er janv. 2027, demande de SJRAFOB) ===== */
+.entete{background:var(--cacao);border-bottom:2px solid var(--or);color:var(--creme);backdrop-filter:none}
+.entete .logo,.entete .bouton-icone,.menu a,.menu summary{color:var(--creme)}
+.entete .logo-slogan{color:#d9bd8b}
+.entete :focus-visible{outline-color:#d9bd8b}
+.menu{border-top-color:rgba(248,245,240,.16)}
+.menu a,.menu summary{text-transform:none;letter-spacing:.3px;font-size:15px}
+.menu .modeles a{letter-spacing:.3px;font-size:14px}
+.menu a[aria-current="page"]{text-decoration-color:var(--or);text-decoration-thickness:2px;text-underline-offset:8px}
+.langue-bouton{background:none;border-color:rgba(217,189,139,.7);color:var(--creme)}
+.langue-bouton:hover{background:rgba(217,189,139,.16);border-color:#d9bd8b}
+/* Ordinateur : tout sur une ligne, menu à gauche, logo à droite */
+@media (min-width:900px){
+  .entete{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;column-gap:clamp(12px,2vw,30px);padding:0 max(24px,calc((100% - 1440px)/2 + 24px));min-height:78px}
+  .entete-ligne{display:contents}
+  .menu-bouton{display:none}
+  .menu{grid-area:1/1;border-top:0}
+  .entete-droite{grid-area:1/2;gap:6px}
+  .entete .logo{grid-area:1/3;justify-self:end;gap:12px;padding-left:clamp(12px,2vw,30px);border-left:1px solid rgba(217,189,139,.45)}
+  .menu>ul{margin:0;max-width:none;justify-content:flex-start;align-items:center;padding:0;gap:clamp(11px,1.9vw,32px)}
+  .menu>ul>li>a,.menu summary{font-size:clamp(13px,1.1vw,15px);letter-spacing:.2px;padding:12px 0}
+  .menu>ul>li:nth-last-child(3){display:none} /* WhatsApp : déjà dans le bouton flottant et le pied de page */
+  .menu>ul>li>a:hover,.menu summary:hover,.menu .modeles a:hover{color:#e6cfa3}
+  .menu details .modeles{left:0;transform:none;top:calc(100% + 14px);background:var(--cacao);border-color:var(--or)}
+  .logo-mono{height:48px}
+  .logo-nom{font-size:clamp(23px,2.1vw,29px);letter-spacing:5px}
+}
+/* Petit écran d'ordinateur ou tablette couchée : le monogramme seul, pour laisser la place au menu */
+@media (min-width:900px) and (max-width:1079px){.entete .logo-texte{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+
+/* Le même fond sur toutes les pages */
+body,.page-texte{background:#f5eee3 url(../img/fond-nd.svg) 50% 0/170px 170px}
+.bandeau{background:#e9ddca}
+.vitrine,.marque,.avis-clientes{background:none}
+.marque{border-top:1px solid var(--or-clair)}
+.galerie-principale{border:1px solid var(--or);border-radius:18px;overflow:hidden}
+.miniatures button{background:#fff}
+
+/* Un nom de sac à la fois sous le cercle : l'ancien s'efface avant que le nouveau arrive */
+.vitrine-legende{opacity:0;transition:opacity .2s}
+.vitrine-diapo.active .vitrine-legende{opacity:1;transition:opacity .5s ease .45s}
+
+/* Outils pour choisir : taille, comparateur, favoris à envoyer, « Prévenez-moi » */
+.wa-flottant.recule{opacity:0;visibility:hidden}
+#prevenir{margin-top:10px}
+#prevenir[hidden]{display:none}
+a.filtre-favoris{text-decoration:none;color:inherit}
+.taille{margin-top:22px;padding:18px 18px 14px;background:#fff;border:1px solid var(--or);border-radius:18px}
+.taille[hidden]{display:none}
+.taille h2{font-family:var(--serif);font-weight:normal;font-size:20px;margin:0 0 12px}
+.taille-dessin svg{display:block;width:100%;max-height:230px}
+.taille-mesures{margin:12px 0 4px;font-size:15px}
+.taille-note{margin:0;font-size:12px;color:var(--gris);line-height:1.5}
+.recap-date{margin:4px 0;color:var(--ok)}
+.comparateur{width:min(820px,100%);max-width:100%;max-height:92dvh;margin:auto;padding:0;border:1px solid var(--or);border-radius:18px;background:#fff;color:var(--encre)}
+.comparateur::backdrop{background:rgba(20,16,13,.5)}
+.comparateur .tiroir-tete{position:sticky;top:0;background:#fff;z-index:1}
+.comparateur .tiroir-tete .bouton-icone{font-size:28px;line-height:1}
+.comparateur-zone{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;padding:16px}
+.comparateur-sac{display:grid;grid-template-rows:subgrid;grid-row:span 4;gap:12px}
+.comparateur-sac select{width:100%;min-height:46px;padding:0 8px;border:1px solid var(--trait-fort);background:#fff;font-size:16px}
+.comparateur-sac img{width:100%;height:auto;aspect-ratio:1;object-fit:contain}
+.comparateur-sac dl{margin:0;display:grid;grid-template-columns:1fr;align-content:start;font-size:14px}
+.comparateur-sac dt{color:var(--gris);font-size:12px;margin-top:10px}
+.comparateur-sac dd{margin:0;line-height:1.45}
+.comparateur-couleurs{display:flex;flex-wrap:wrap;gap:5px;padding:3px 0}
+.comparateur-couleurs .rond{width:18px;height:18px;border-radius:50%;border:1px solid var(--trait-fort)}
+.comparateur .bouton{align-self:end;padding:14px 8px;min-height:48px}

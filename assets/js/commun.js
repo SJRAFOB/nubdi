@@ -37,7 +37,9 @@
     var avis = lireSupabase(cfg, 'avis', 'id,prenom,commune,texte,sac,photo,accord,visible,date', 'visible=eq.true&accord=eq.true')
       .catch(function () { return []; });
     var sacs = lireSupabase(cfg, 'sacs', 'id,nom,accroche,prix,visible,ordre,badge,contenance,ajouteLe:ajoute_le,variantes', 'visible=eq.true');
-    return Promise.all([sacs, avis]).then(function (r) {
+    // Horaires, fermetures et prix de livraison choisis dans l'admin ; s'ils ne répondent pas, ceux de config.js restent
+    var reglages = lireSupabase(cfg, 'reglages', 'jours,ouverture,fermeture,fermetures,frais,date_livraison,option_cadeau').then(function (l) { appliquerReglages(l[0]); }).catch(function () {});
+    return Promise.all([sacs, avis, reglages]).then(function (r) {
       if (!r[0].length) throw new Error('Aucun sac dans Supabase');
       return { sacs: trier(r[0]), avis: avisPublics(r[1]), source: 'supabase' };
     });
@@ -50,12 +52,33 @@
     if (supabaseConfigure()) return depuisSupabase(window.NUBDI_SUPABASE).catch(function (e) { console.warn('Supabase indisponible, produits.json utilisé :', e); return depuisJson(); });
     try {
       var demo = JSON.parse(localStorage.getItem('nubdi-demo-catalogue') || 'null');
-      if (demo && Array.isArray(demo.sacs) && demo.sacs.length) return Promise.resolve({ sacs: trier(demo.sacs), avis: avisPublics(demo.avis), source: 'demo' });
+      if (demo && Array.isArray(demo.sacs) && demo.sacs.length) { appliquerReglages(demo.reglages); return Promise.resolve({ sacs: trier(demo.sacs), avis: avisPublics(demo.avis), source: 'demo' }); }
     } catch (e) {}
     return depuisJson();
   };
-  N.pret = N.chargerCatalogue().then(function (cat) { window.NUBDI_DATA = cat; return cat; });
+  /* ---- Réglages de la boutique (admin, onglet Réglages) : chaque valeur est vérifiée avant de remplacer celle de config.js ---- */
+  N.options = { dateLivraison: false, cadeau: false };
+  function appliquerReglages(r) {
+    if (!r) return;
+    var B = C.boutique, H = /^([01]\d|2[0-3]):[0-5]\d$/;
+    if (Array.isArray(r.jours) && r.jours.length) B.jours = r.jours.filter(function (j) { return j >= 0 && j <= 6; });
+    if (H.test(r.ouverture) && H.test(r.fermeture) && r.ouverture < r.fermeture) { B.ouverture = r.ouverture; B.fermeture = r.fermeture; }
+    if (Array.isArray(r.fermetures)) B.fermetures = r.fermetures;
+    Object.keys(C.livraison.frais).forEach(function (z) { var p = (r.frais || {})[z]; if (Number.isInteger(p) && p >= 0 && p <= 100000) C.livraison.frais[z] = p; });
+    N.options = { dateLivraison: r.date_livraison === true, cadeau: r.option_cadeau === true };
+    calculerTarifs(); domPret.then(function () { afficherTarifs(); afficherHoraires(); rafraichir(); });
+  }
+  /* « Du lundi au samedi, de 9 h à 16 h 30 » : le texte suit les réglages */
+  function afficherHoraires() {
+    var B = C.boutique, NOMS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'], l = [1, 2, 3, 4, 5, 6, 0].filter(function (j) { return B.jours.indexOf(j) !== -1; });
+    var rang = function (j) { return (j + 6) % 7; }, suite = l.length > 2 && rang(l[l.length - 1]) - rang(l[0]) === l.length - 1;
+    var heure = function (h) { var p = h.split(':'); return Number(p[0]) + ' h' + (p[1] === '00' ? '' : ' ' + p[1]); }, noms = l.map(function (j) { return NOMS[j]; });
+    var jours = suite ? 'du ' + noms[0] + ' au ' + noms[noms.length - 1] : noms.length > 1 ? noms.slice(0, -1).join(', ') + ' et ' + noms[noms.length - 1] : noms[0];
+    document.querySelectorAll('[data-horaires]').forEach(function (e) { e.textContent = jours.charAt(0).toUpperCase() + jours.slice(1) + ', de ' + heure(B.ouverture) + ' à ' + heure(B.fermeture); });
+  }
   var domPret = new Promise(function (ok) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ok); else ok(); });
+  /* Les sacs se chargent une fois tout ce fichier lu : les fonctions de livraison plus bas sont alors prêtes */
+  N.pret = Promise.resolve().then(function () { return N.chargerCatalogue(); }).then(function (cat) { window.NUBDI_DATA = cat; return cat; });
   /* Tant que Supabase n'est pas configuré, un lien discret mène à l'admin en mode démo (disparaît une fois Supabase rempli) */
   domPret.then(function () {
     if (supabaseConfigure()) return;
@@ -292,13 +315,17 @@
   // L'heure de 1re visite n'est gardée que si la promo est allumée
   if (L.offreBienvenue) try { var s = Number(localStorage.getItem(cle)); if (isFinite(s) && s > 0) debut = s; else localStorage.setItem(cle, String(debut)); } catch (e) {}
   function reste() { return L.offreBienvenue ? Math.max(0, debut + duree - Date.now()) : 0; }
-  var prix = Object.keys(L.frais).map(function (k) { return Number(L.frais[k]) || 0; });
-  var pMin = Math.min.apply(null, prix), pMax = Math.max.apply(null, prix);
   function fcfa(n) { return n.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ') + ' FCFA'; }
-  var paliers = prix.filter(function (p, i) { return prix.indexOf(p) === i; }).sort(function (a, b) { return a - b; });
   function chiffre(n) { return n.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' '); }
-  var apres = paliers.length < 2 ? fcfa(pMin) : paliers.slice(0, -1).map(chiffre).join(', ') + ' ou ' + fcfa(paliers[paliers.length - 1]) + ' selon la commune';
-  var tarifs = 'Livraison : ' + apres;
+  var pMin, apres, tarifs;
+  function calculerTarifs() {
+    var prix = Object.keys(L.frais).map(function (k) { return Number(L.frais[k]) || 0; });
+    var paliers = prix.filter(function (p, i) { return prix.indexOf(p) === i; }).sort(function (a, b) { return a - b; }); pMin = paliers[0];
+    apres = paliers.length < 2 ? fcfa(pMin) : paliers.length > 4 ? 'de ' + chiffre(pMin) + ' à ' + fcfa(paliers[paliers.length - 1]) + ' selon la commune'
+      : paliers.slice(0, -1).map(chiffre).join(', ') + ' ou ' + fcfa(paliers[paliers.length - 1]) + ' selon la commune';
+    tarifs = 'Livraison : ' + apres;
+  }
+  calculerTarifs();
   N.livraison = {
     reste: reste,
     offreActive: function () { return reste() > 0; },
@@ -322,15 +349,17 @@
     if (actif !== (ms > 0)) { actif = ms > 0; window.dispatchEvent(new Event('nub-livraison-change')); }
   }
   N.livraison.rafraichir = rafraichir;
-  // Page Livraison : liste des prix par commune, tirée de config.js (toujours à jour)
-  document.querySelectorAll('[data-tarifs-communes]').forEach(function (ul) {
+  // Page Livraison : liste des prix par commune, tirée des réglages (toujours à jour)
+  function afficherTarifs() { document.querySelectorAll('[data-tarifs-communes]').forEach(function (ul) {
+    ul.replaceChildren();
     L.zones.forEach(function (z) {
       var li = document.createElement('li'), n = document.createElement('span'), p = document.createElement('strong');
       n.textContent = z.libelle; p.textContent = N.argent(Number(L.frais[z.id]) || 0);
       if (L.frais[z.id] > pMin) li.className = 'loin';
       li.append(n, p); ul.append(li);
     });
-  });
+  }); }
+  afficherTarifs();
   window.addEventListener('storage', function (e) { if (e.key === cle && Number(e.newValue) > 0) { debut = Number(e.newValue); rafraichir(); } });
 
   /* ---- Toast ---- */

@@ -67,7 +67,7 @@ Comptez environ 30 minutes. Tout est gratuit : Supabase plan **Free**, Cloudflar
 
 ### Étape 5 — Importer les 15 sacs actuels
 1. Ouvrir **`/admin/`** sur le site en ligne (ou en local, voir « Tester sur l’ordinateur »), se connecter avec le compte de l’étape 3.
-2. **Outils → Importer les sacs du site actuel**. Les 15 sacs et leurs 62 couleurs sont copiés dans Supabase. Les photos actuelles restent servies par le site.
+2. **Outils → Importer les sacs de départ** (le bouton n’apparaît que si la liste est vide). Les 15 sacs et leurs 62 couleurs sont copiés dans Supabase. Les photos actuelles restent servies par le site.
 3. Ouvrir le site : il lit maintenant les sacs dans Supabase. Si Supabase ne répond pas, le site affiche automatiquement `produits.json`.
 4. Vérifier dans Supabase : **Table Editor → sacs** montre 15 lignes.
 
@@ -88,7 +88,7 @@ Une fois allumé : chaque commande est enregistrée, la boutique reçoit un e-ma
 7. Dans `assets/js/config-supabase.js`, mettre `commandes: true`, puis `python _outils/version.py` et envoyer sur GitHub. La page Confidentialité se met à jour toute seule.
 8. Passer une vraie commande avec sa propre adresse, vérifier les deux e-mails (et les indésirables), puis la confirmer dans l’admin.
 
-Tests de la fonction, sans compte ni envoi : `node --test _outils/tests/commandes.test.mjs`. Si un prix de livraison change dans `config.js`, le changer aussi en haut de la fonction et la redéployer : ce test signale un oubli.
+Tests de la fonction, sans compte ni envoi : `node --test _outils/tests/commandes.test.mjs`. Les prix de livraison de l’onglet **Réglages** sont utilisés par la fonction ; ceux de `config.js` et du haut de la fonction sont le secours et doivent rester identiques entre eux (ce test signale un oubli).
 
 ### Étape 8 — Paiement automatique avec Wave
 La cliente choisit « Payer maintenant avec Wave », paie le total dans Wave et revient sur le site. Wave prévient la fonction par un message signé : la commande passe à « Payée », puis les e-mails partent. Le paiement à la livraison reste proposé. À faire après l’étape 7.
@@ -110,7 +110,11 @@ Bon à savoir : un montant différent du total n’est jamais accepté comme pay
 
 ## Utilisation au quotidien (pour la gérante)
 - **Changer un prix** : Admin → toucher le sac → Prix → **Enregistrer**. Le site est à jour aussitôt.
-- **Couleur épuisée** : ouvrir la couleur → cocher **Épuisé**. Le site affiche « Épuisé » et bloque l’ajout au panier.
+- **Noter une commande** : Accueil → **+ Noter une commande**. « Remplir avec un message WhatsApp » lit le message préparé par le site. La commande apparaît ensuite dans **Commandes**, avec trois messages WhatsApp prêts à relire et envoyer.
+- **Horaires, jours de fermeture, prix de livraison** : onglet **Réglages**. Le site change aussitôt.
+- **Date de livraison estimée et option cadeau** : deux interrupteurs dans **Réglages**, éteints au départ.
+- **Image pour statut WhatsApp et étiquettes QR** : en bas de l’**Accueil**. Attendre l’adresse nub-di.com avant d’imprimer toutes les étiquettes.
+- **Couleur épuisée** : Sacs → **Stock rapide** → toucher la couleur. Le site affiche « Épuisé » et bloque l’ajout au panier.
 - **Cacher un sac sans le supprimer** : décocher **Visible sur le site**.
 - **Ajouter un sac** : **+ Ajouter un sac** → nom, prix, puis pour chaque couleur : nom, teinte, famille (pour le filtre), photos (depuis la galerie ou l’appareil photo), description.
 - **Ordre de la collection** : flèches ↑ ↓ dans la liste.
@@ -121,6 +125,8 @@ Sans Supabase configuré, l’admin propose un **mode démonstration**. Les chan
 
 ## Réglages courants : `assets/js/config.js`
 Numéro WhatsApp, livraison (offre de bienvenue de 5 h, frais 1 500 / 2 000 F CFA), lien et QR code **Wave** (l’option Wave n’apparaît que s’ils sont remplis), réseaux sociaux, familles de couleur.
+
+**Horaires et prix de livraison : ils se changent dans l’admin (Réglages).** Les valeurs de `config.js` servent seulement si la base ne répond pas.
 
 **Livraison par commune.** Les prix sont comptés depuis la boutique à Adjamé, dans `assets/js/config.js` (`frais` et `zones`, même identifiant) :
 - 1 500 F CFA : Adjamé, Plateau, Attécoubé, Abobo, Yopougon, Cocody, Treichville, Marcory

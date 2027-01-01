@@ -5,12 +5,14 @@ Le détail des étapes Supabase et Cloudflare est dans `README.md`. Ici : l'ordr
 ## 1. Comptes (SJRAFOB)
 - [x] Créer le projet Supabase (README, étape 1).
 - [x] Coller `supabase/schema.sql` dans SQL Editor (étape 2).
-- [ ] Créer le compte de la gérante, sa ligne dans `admins`, couper les inscriptions (étape 3).
+- [x] Créer un compte admin, sa ligne dans `admins`, couper les inscriptions (étape 3).
+- [ ] Créer le compte de la gérante de la même façon, quand elle commence à utiliser l'admin.
 - [x] Mettre l'URL et la clé **publishable** dans `assets/js/config-supabase.js`. Jamais la clé secret ou service_role.
 - [ ] Relier le dépôt à Cloudflare Pages, sans build (étape 4).
 
 ## 2. Contrôle sur l'adresse pages.dev
-- [ ] Importer les 15 sacs dans l'admin (étape 5).
+- [x] Importer les 15 sacs (étape 5).
+- [ ] Noter une commande d'essai, puis l'annuler. Changer un horaire dans Réglages : le pied de page change.
 - [ ] Changer un prix dans l'admin : il change sur le site.
 - [ ] Marquer une couleur épuisée : l'ajout au panier est bloqué. Remettre ensuite.
 - [ ] Ajouter une photo depuis un téléphone.
@@ -24,6 +26,8 @@ Le détail des étapes Supabase et Cloudflare est dans `README.md`. Ici : l'ordr
 - [ ] Fin de la livraison gratuite pendant 5 h : l'ancien site l'annonce encore.
 - [ ] Nom d'une autre marque visible sur le sac Aura : peut-elle le vendre sous le nom NUB DI ?
 - [ ] Mentions légales : e-mail et RCCM, s'ils existent.
+- [ ] Date de livraison estimée et option cadeau : oui ou non (Réglages).
+- [ ] Nouvel en-tête foncé et fond à monogrammes.
 
 ## 4. Domaine nub-di.com
 Relevé public du 31 décembre 2026 : domaine chez **Porkbun**, expire le **11 octobre 2027**, DNS chez Porkbun. Des redirections d'e-mail Porkbun sont déclarées (`fwd1.porkbun.com`, `fwd2.porkbun.com`) : si la boutique reçoit du courrier sur une adresse @nub-di.com, il faut les garder.
@@ -40,6 +44,7 @@ Relevé public du 31 décembre 2026 : domaine chez **Porkbun**, expire le **11 o
 - [ ] Supabase → URL Configuration : Site URL `https://nub-di.com`, Redirect URL `https://nub-di.com/admin/`.
 - [ ] `mentions-legales.html` : remplacer GitHub Pages par Cloudflare Pages (et la phrase anglaise dans `textes-en.json`).
 - [ ] Google Search Console : ajouter le domaine et envoyer `https://nub-di.com/sitemap.xml`.
+- [ ] Imprimer les étiquettes QR (elles contiennent l'adresse du site).
 - [ ] Meta Events Manager : vérifier que PageView arrive.
 
 ## 6. E-mails automatiques des commandes

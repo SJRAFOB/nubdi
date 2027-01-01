@@ -11,7 +11,7 @@
   function norm(s) { return String(s).replace(/\s+/g, ' ').trim(); }
   function chiffres(s) { return s.replace(/(\d{1,3})((?: \d{3})+)(?= ?F ?CFA)/g, function (m, x, y) { return x + y.replace(/ /g, ','); }); }
   function coul(s) { return a(C, s) || a(D, s) || s; }
-  function frais(s) { return chiffres(s).replace(/(\d) (\d{3})/g, '$1,$2').replace(/ ou /g, ' or ').replace('selon la commune', 'depending on the area'); }
+  function frais(s) { s = s.replace(/^de (.+) à (.+FCFA)/, 'from $1 to $2'); return chiffres(s).replace(/(\d) (\d{3})/g, '$1,$2').replace(/ ou /g, ' or ').replace('selon la commune', 'depending on the area'); }
   // « PÉTALIA Moka » : le nom en majuscules, puis la couleur
   function nomCouleur(s) {
     var m = s.match(/^((?:[^\sa-zà-ÿ]+ )*?[^\sa-zà-ÿ]+) (?=\S*[a-zà-ÿ])(.+)$/);
@@ -20,7 +20,12 @@
   function vue(s) { return a(D, s) || s; }
   var JOURS_EN = { 'aujourd’hui': 'today', demain: 'tomorrow', lundi: 'on Monday', mardi: 'on Tuesday', mercredi: 'on Wednesday', jeudi: 'on Thursday', vendredi: 'on Friday', samedi: 'on Saturday', dimanche: 'on Sunday' };
   function heureEn(t) { var m = t.match(/^(\d+) h(?: (\d+))?$/); if (!m) return t; var h = Number(m[1]); return (h % 12 || 12) + (m[2] ? ':' + m[2] : '') + (h < 12 ? ' am' : ' pm'); }
+  function joursEn(t) { return t.replace(/dimanche|lundi|mardi|mercredi|jeudi|vendredi|samedi/gi, function (j) { return JOURS_EN[j.toLowerCase()].slice(3); }); }
   var MOTIFS = [
+    [/^Livraison estimée : entre (.+) et (.+)$/, function (m) { return 'Estimated delivery: between ' + joursEn(m[1]) + ' and ' + joursEn(m[2]); }],
+    [/^(Du )?((?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche).*), de (\d+ h(?: \d+)?) à (\d+ h(?: \d+)?)$/i, function (m) { return joursEn(m[2]).replace(' au ', ' to ').replace(' et ', ' and ') + ', ' + heureEn(m[3]) + ' to ' + heureEn(m[4]); }],
+    [/^Environ (\d+) cm de large et (\d+) cm de haut, sans l’anse$/, function (m) { return 'About ' + m[1] + ' cm wide and ' + m[2] + ' cm tall, without the handle'; }],
+    [/^Dessin à l’échelle du sac (.+)$/, function (m) { return 'Scale drawing of the ' + m[1] + ' bag'; }],
     [/^Mes favoris \((\d+)\)$/, function (m) { return 'My favourites (' + m[1] + ')'; }],
     [/^Garder (.+) dans les favoris$/, function (m) { return 'Keep ' + m[1] + ' in favourites'; }],
     [/^Retirer (.+) des favoris$/, function (m) { return 'Remove ' + m[1] + ' from favourites'; }],

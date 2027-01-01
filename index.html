@@ -27,8 +27,8 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="assets/css/style.css?v=31">
-<script src="assets/js/langue.js?v=31"></script>
+<link rel="stylesheet" href="assets/css/style.css?v=32">
+<script src="assets/js/langue.js?v=32"></script>
 <!-- Meta Pixel Code (même identifiant que le site actuel) -->
 <script>
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -47,7 +47,7 @@ fbq('init','1131599356056458');fbq('track','PageView');
     <button type="button" class="bouton-icone menu-bouton" aria-expanded="false" aria-controls="menu" aria-label="Menu">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18" stroke="currentColor" stroke-width="1.5"/></svg>
     </button>
-    <a class="logo" href="index.html" aria-label="NUB DI, accueil"><img class="logo-mono" src="assets/img/logo-entete.png" alt="" width="143" height="128"><span class="logo-texte"><span class="logo-nom">NUB DI</span><span class="logo-slogan">Osez vous démarquer.</span></span></a>
+    <a class="logo" href="index.html" aria-label="NUB DI, accueil"><img class="logo-mono" src="assets/img/logo-entete-clair.png" alt="" width="143" height="128"><span class="logo-texte"><span class="logo-nom">NUB DI</span><span class="logo-slogan">Osez vous démarquer.</span></span></a>
     <div class="entete-droite">
       <button type="button" class="langue-bouton" data-langue data-sans-trad lang="en" aria-label="Switch to English" title="English">EN</button>
       <button type="button" class="bouton-icone panier-bouton" aria-label="Ouvrir le panier, 0 article">
@@ -113,6 +113,8 @@ fbq('init','1131599356056458');fbq('track','PageView');
           <fieldset class="groupe-filtre"><legend>Couleur</legend><div class="puces" data-puces-couleur></div></fieldset>
         </div>
         <button type="button" class="filtre-favoris" id="filtre-favoris" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>Mes favoris</span></button>
+        <a class="filtre-favoris" data-envoyer-favoris target="_blank" rel="noopener" href="#" hidden>Envoyer mes favoris</a>
+        <button type="button" class="filtre-favoris" data-comparer hidden>Comparer deux sacs</button>
         <p class="resultats" id="resultats" aria-live="polite">Chargement…</p>
         <button type="button" class="lien-reinit" id="reinit" hidden>Effacer les filtres</button>
         <label class="tri">Trier <select id="tri">
@@ -186,7 +188,7 @@ fbq('init','1131599356056458');fbq('track','PageView');
     <div class="pied-col">
       <p class="pied-titre">La boutique</p>
       <p>Forum d’Adjamé, juste à côté de la banque au pied du forum, Abidjan</p>
-      <p>Du lundi au samedi, de 9 h à 16 h 30</p>
+      <p data-horaires>Du lundi au samedi, de 9 h à 16 h 30</p>
       <p class="statut-boutique" data-statut-boutique hidden></p>
       <p><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Forum+d%E2%80%99Adjam%C3%A9%2C+Abidjan" data-itineraire target="_blank" rel="noopener">Itinéraire vers la boutique</a></p>
     </div>
@@ -222,11 +224,12 @@ fbq('init','1131599356056458');fbq('track','PageView');
   <div class="tiroir-corps"></div>
 </dialog>
 <script>window.NUBDI_RACINE='';</script>
-<script src="assets/js/config.js?v=31" defer></script>
-<script src="assets/js/config-supabase.js?v=31" defer></script>
-<script src="assets/js/commun.js?v=31" defer></script>
-<script src="assets/js/widgets.js?v=31" defer></script>
-<script src="assets/js/panier.js?v=31" defer></script>
-<script src="assets/js/catalogue.js?v=31" defer></script>
+<script src="assets/js/config.js?v=32" defer></script>
+<script src="assets/js/config-supabase.js?v=32" defer></script>
+<script src="assets/js/commun.js?v=32" defer></script>
+<script src="assets/js/widgets.js?v=32" defer></script>
+<script src="assets/js/outils.js?v=32" defer></script>
+<script src="assets/js/panier.js?v=32" defer></script>
+<script src="assets/js/catalogue.js?v=32" defer></script>
 </body>
 </html>

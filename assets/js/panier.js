@@ -145,6 +145,9 @@
         '<label class="visuellement-cache" aria-hidden="true">Site<input name="site" tabindex="-1" autocomplete="off"></label>' : '') +
       '<label>Commune de livraison<select name="zone" required><option value="" selected disabled>Choisissez votre commune</option>' + zones + '</select></label>' +
       '<label>Quartier et repère<input name="adresse" autocomplete="street-address" required maxlength="500" placeholder="Ex. : Angré 8e tranche, près de la pharmacie"></label>' +
+      // Option « cadeau » : proposée seulement si la boutique l'allume dans l'admin (Réglages)
+      (N.options.cadeau ? '<label class="choix"><input type="checkbox" name="cadeau"> <span>C’est un cadeau<br><small>La boutique le prépare et joint votre petit mot.</small></span></label>' +
+        '<label data-mot hidden>Votre petit mot (facultatif)<input name="mot" maxlength="180" autocomplete="off" placeholder="Ex. : Joyeux anniversaire Awa !"></label>' : '') +
       '<fieldset><legend>Paiement</legend>' +
         '<label class="choix"><input type="radio" name="paiement" value="livraison" checked> <span>Paiement à la livraison<br><small>Inspectez votre sac avant de payer.</small></span></label>' +
         // Paiement automatique : apparaît seulement si paiement.waveApi.actif est true (README, étape 8)
@@ -164,6 +167,7 @@
       var zone = f.elements.zone.value, frais = N.livraison.frais(zone), r = f.querySelector('[data-recap]'); r.replaceChildren();
       lignes().forEach(function (x) { var d = el('div'); d.append(el('span', x.nom + ' — ' + x.couleur + ' × ' + x.qte), el('span', N.argent(x.prix * x.qte))); r.append(d); });
       var dl = el('div'); dl.append(el('span', zone ? 'Livraison (' + nomZone(zone) + ')' : 'Livraison'), el('span', !zone ? 'Selon la commune' : frais ? N.argent(frais) : 'Offerte')); r.append(dl);
+      var quand = zone && N.options.dateLivraison && N.dateLivraison(); if (quand) r.append(el('p', quand, 'recap-date'));
       var enLigne = f.elements.paiement.value === 'wave-en-ligne';
       f.querySelector('button[type="submit"]').textContent = !enLigne ? 'Confirmer sur WhatsApp' : zone ? 'Payer ' + N.argent(sousTotal() + frais) + ' avec Wave' : 'Payer avec Wave';
       f.querySelector('[data-fin]').textContent = enLigne ? 'Le paiement se fait chez Wave. Le site ne voit jamais votre code secret.' : 'Finalisez votre commande sur WhatsApp. Aucun paiement en ligne.';
@@ -172,6 +176,7 @@
     f.elements.zone.value = N.commune.lire(); // déjà choisie sur la page d'un sac, sinon « Choisissez votre commune »
     f.elements.zone.addEventListener('change', function () { N.commune.garder(f.elements.zone.value); window.dispatchEvent(new Event('nubdi-commune')); recap(); }); recap(); N.livraison.rafraichir();
     f.querySelectorAll('input[name="paiement"]').forEach(function (r) { r.addEventListener('change', function () { var b = f.querySelector('[data-wave]'); if (b) b.hidden = f.elements.paiement.value !== 'wave'; f.querySelector('.erreur-paiement').hidden = true; recap(); }); });
+    if (f.elements.cadeau) f.elements.cadeau.addEventListener('change', function () { f.querySelector('[data-mot]').hidden = !f.elements.cadeau.checked; });
     N.pixel('InitiateCheckout', lignes());
     f.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -179,8 +184,9 @@
       ['nom', 'tel', 'zone', 'adresse'].forEach(function (k) { var i = f.elements[k]; i.setCustomValidity(val(k) ? '' : (window.NUBDI_T || String)('Veuillez renseigner ce champ.')); i.oninput = function () { i.setCustomValidity(''); }; });
       if (!f.reportValidity()) return;
       var zoneEl = f.elements.zone, frais = N.livraison.frais(zoneEl.value), wave = f.elements.paiement.value === 'wave';
+      var cadeau = f.elements.cadeau && f.elements.cadeau.checked ? val('mot') || 'Oui, sans petit mot' : '';
       var donnees = { lignes: N.panier.contenu(), nom: val('nom'), tel: val('tel'), email: f.elements.email ? val('email') : '', site: f.elements.site ? val('site') : '',
-        zone: zoneEl.value, adresse: val('adresse'), paiement: f.elements.paiement.value, total: sousTotal() + frais, langue: document.documentElement.lang === 'en' ? 'en' : 'fr' };
+        zone: zoneEl.value, adresse: val('adresse'), cadeau: cadeau, paiement: f.elements.paiement.value, total: sousTotal() + frais, langue: document.documentElement.lang === 'en' ? 'en' : 'fr' };
       if (donnees.paiement === 'wave-en-ligne') {
         var payer = f.querySelector('button[type="submit"]'), err = f.querySelector('.erreur-paiement'); payer.disabled = true; payer.textContent = 'Ouverture de Wave…'; err.hidden = true;
         enregistrerCommande(donnees).then(function (r) {
@@ -196,9 +202,9 @@
         .concat(['', 'Total des sacs : ' + N.argent(sousTotal()),
           'Livraison (' + nomZone(zoneEl.value) + ') : ' + (frais ? N.argent(frais) : 'offerte'),
           'Total : ' + N.argent(sousTotal() + frais), N.livraison.politique(), '',
-          'Nom et prénom : ' + val('nom'), 'Téléphone / WhatsApp : ' + val('tel'), 'Quartier et repère : ' + val('adresse'), '',
+          'Nom et prénom : ' + val('nom'), 'Téléphone / WhatsApp : ' + val('tel'), 'Quartier et repère : ' + val('adresse')].concat(cadeau ? ['Cadeau : ' + cadeau] : [], ['',
           wave ? 'Paiement : Wave.' : 'Paiement à la livraison, après inspection du sac.',
-          'Merci de confirmer la disponibilité et le total avec la livraison.']).join('\n');
+          'Merci de confirmer la disponibilité et le total avec la livraison.'])).join('\n');
       var url = N.wa(texte);
       var suivi = enregistrerCommande(donnees);
       // Sans « noopener » ici : window.open renverrait toujours null et WhatsApp s'ouvrirait deux fois. On coupe le lien juste après.

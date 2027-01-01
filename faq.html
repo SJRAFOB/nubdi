@@ -27,8 +27,8 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="assets/css/style.css?v=31">
-<script src="assets/js/langue.js?v=31"></script>
+<link rel="stylesheet" href="assets/css/style.css?v=32">
+<script src="assets/js/langue.js?v=32"></script>
 <!-- Meta Pixel Code (même identifiant que le site actuel) -->
 <script>
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -47,7 +47,7 @@ fbq('init','1131599356056458');fbq('track','PageView');
     <button type="button" class="bouton-icone menu-bouton" aria-expanded="false" aria-controls="menu" aria-label="Menu">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18" stroke="currentColor" stroke-width="1.5"/></svg>
     </button>
-    <a class="logo" href="index.html" aria-label="NUB DI, accueil"><img class="logo-mono" src="assets/img/logo-entete.png" alt="" width="143" height="128"><span class="logo-texte"><span class="logo-nom">NUB DI</span><span class="logo-slogan">Osez vous démarquer.</span></span></a>
+    <a class="logo" href="index.html" aria-label="NUB DI, accueil"><img class="logo-mono" src="assets/img/logo-entete-clair.png" alt="" width="143" height="128"><span class="logo-texte"><span class="logo-nom">NUB DI</span><span class="logo-slogan">Osez vous démarquer.</span></span></a>
     <div class="entete-droite">
       <button type="button" class="langue-bouton" data-langue data-sans-trad lang="en" aria-label="Switch to English" title="English">EN</button>
       <button type="button" class="bouton-icone panier-bouton" aria-label="Ouvrir le panier, 0 article">
@@ -79,12 +79,12 @@ fbq('init','1131599356056458');fbq('track','PageView');
   <section class="page-bloc faq">
     <details><summary>Comment commander ?</summary><p>Ajoutez vos sacs au panier, puis appuyez sur « Confirmer sur WhatsApp » : votre commande s’écrit toute seule dans WhatsApp, il ne reste qu’à l’envoyer. Vous pouvez aussi appuyer sur « Commander sur WhatsApp » sur la page de chaque sac.</p></details>
     <details><summary>Comment payer ?</summary><p><span data-paiement-ligne="non">Pour le moment, vous payez uniquement à la livraison, après avoir inspecté votre sac.</span><span data-paiement-ligne="oui" hidden>Vous payez à la livraison, après avoir inspecté votre sac, ou tout de suite avec Wave au moment de commander.</span></p></details>
-    <details><summary>Combien coûte la livraison ?</summary><p>1 500 F CFA pour les communes proches d’Adjamé, 2 000 F CFA pour les communes plus éloignées et 3 000 F CFA pour Grand-Bassam. <a href="livraison-retours.html">Voir le prix pour chaque commune</a>.</p></details>
+    <details><summary>Combien coûte la livraison ?</summary><p><span data-politique>Livraison : 1 500, 2 000 ou 3 000 FCFA selon la commune.</span> <a href="livraison-retours.html">Voir le prix pour chaque commune</a>.</p></details>
     <details><summary>En combien de temps suis-je livrée ?</summary><p>En 24 à 48 heures maximum.</p></details>
-    <details><summary>Livrez-vous hors d’Abidjan ?</summary><p>Pour le moment, nous livrons seulement dans Abidjan et à Grand-Bassam (3 000 F CFA pour Grand-Bassam). Pas encore dans les autres villes.</p></details>
+    <details><summary>Livrez-vous hors d’Abidjan ?</summary><p>Pour le moment, nous livrons seulement dans Abidjan et à Grand-Bassam. Pas encore dans les autres villes.</p></details>
     <details><summary>Puis-je échanger ou retourner un sac ?</summary><p>Oui si le sac a un défaut : signalez-le sur WhatsApp dans les 2 jours après la réception. Un sac sans défaut, une fois payé, n’est ni repris ni remboursé. <a href="livraison-retours.html">Voir les conditions</a>.</p></details>
     <details><summary>Une couleur est marquée « épuisé », que faire ?</summary><p><a href="#" data-wa-general target="_blank" rel="noopener">Écrivez-nous sur WhatsApp</a> pour demander si elle revient.</p></details>
-    <details><summary>Puis-je voir les sacs avant d’acheter ?</summary><p>Oui, à la boutique du Forum d’Adjamé, du lundi au samedi, de 9 h à 16 h 30. <a href="contact.html">Voir l’adresse</a>.</p></details>
+    <details><summary>Puis-je voir les sacs avant d’acheter ?</summary><p>Oui, à la boutique du Forum d’Adjamé. <a href="contact.html">Voir l’adresse et les horaires</a>.</p></details>
   </section>
 </main>
 <footer class="pied">
@@ -104,7 +104,7 @@ fbq('init','1131599356056458');fbq('track','PageView');
     <div class="pied-col">
       <p class="pied-titre">La boutique</p>
       <p>Forum d’Adjamé, juste à côté de la banque au pied du forum, Abidjan</p>
-      <p>Du lundi au samedi, de 9 h à 16 h 30</p>
+      <p data-horaires>Du lundi au samedi, de 9 h à 16 h 30</p>
       <p class="statut-boutique" data-statut-boutique hidden></p>
       <p><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Forum+d%E2%80%99Adjam%C3%A9%2C+Abidjan" data-itineraire target="_blank" rel="noopener">Itinéraire vers la boutique</a></p>
     </div>
@@ -140,10 +140,10 @@ fbq('init','1131599356056458');fbq('track','PageView');
   <div class="tiroir-corps"></div>
 </dialog>
 <script>window.NUBDI_RACINE='';</script>
-<script src="assets/js/config.js?v=31" defer></script>
-<script src="assets/js/config-supabase.js?v=31" defer></script>
-<script src="assets/js/commun.js?v=31" defer></script>
-<script src="assets/js/widgets.js?v=31" defer></script>
-<script src="assets/js/panier.js?v=31" defer></script>
+<script src="assets/js/config.js?v=32" defer></script>
+<script src="assets/js/config-supabase.js?v=32" defer></script>
+<script src="assets/js/commun.js?v=32" defer></script>
+<script src="assets/js/widgets.js?v=32" defer></script>
+<script src="assets/js/panier.js?v=32" defer></script>
 </body>
 </html>

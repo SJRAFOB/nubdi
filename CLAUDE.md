@@ -9,10 +9,13 @@
 - **Commande** : la commune est obligatoire et aucune n'est choisie d'office. Le panier n'est vidé que sur « J’ai envoyé le message ».
 - **Accueil par couleur et cartes (31 déc. 2026, choix de SJRAFOB)** : le cercle à couronne ND qui tourne est à garder. Les pastilles sous le cercle utilisent le même filtre que la collection (`etat.couleurs`, catalogue.js) ; leurs teintes sont dans `config.js` (`teintes`). Cartes : coins arrondis, un filet doré, bouton rond « + », pas de bouton WhatsApp (il reste sur la fiche du sac).
 - **Widgets (`assets/js/widgets.js`)** : « Ouvert / fermé » et itinéraire (horaires, jours de fermeture et lien dans `config.js`, bloc `boutique`), calculateur de livraison sur la page d'un sac (commune gardée dans `nubdi-commune`, partagée avec le panier), WhatsApp flottant (dans la barre du bas sur la page d'un sac au téléphone), favoris (`nubdi-favoris`, cœur dans `N.carte`, filtre `?favoris=1` dans catalogue.js), « Vus récemment » (`nubdi-vus`) et partage WhatsApp. Ces listes restent sur l'appareil : toute nouvelle donnée gardée doit être dite dans confidentialite.html.
-- **Commandes et e-mails (31 déc. 2026)** : `supabase/functions/commandes/index.ts` enregistre la commande et envoie les e-mails (Resend) ; éteint tant que `commandes: false` dans `config-supabase.js` (README, étape 7). Prix toujours relus dans la base, aucun texte libre dans l'e-mail à la cliente, secrets seulement dans Supabase. Tests : `node --test _outils/tests/commandes.test.mjs`. L'admin a le même en-tête et le même pied que le site, avec les onglets Commandes, Sacs, Avis.
+- **Commandes et e-mails (31 déc. 2026)** : `supabase/functions/commandes/index.ts` enregistre la commande et envoie les e-mails (Resend) ; éteint tant que `commandes: false` dans `config-supabase.js` (README, étape 7). Prix toujours relus dans la base, aucun texte libre dans l'e-mail à la cliente, secrets seulement dans Supabase. Tests : `node --test _outils/tests/commandes.test.mjs`. L'admin a le même en-tête et le même pied que le site, avec les onglets Accueil, Commandes, Sacs, Avis, Réglages.
+- **Outils de la boutique (1er janv. 2027)** : `admin/outils.js` (écrans), `admin/calculs.js` (lecture d'un message WhatsApp, chiffres, messages prêts) et `admin/qr.js` (QR sans bibliothèque). Commandes notées à la main : `origine = 'boutique'`, écrites directement par l'admin (RLS), sans e-mail ; celles du site passent toujours par la fonction. Effacées après 12 mois à l'ouverture de l'Accueil. Table `reglages` (une ligne) : horaires, fermetures, prix de livraison, options « date de livraison » et « cadeau » (**éteintes tant que la propriétaire n'a pas dit oui**) ; elle remplace les valeurs de `config.js`, qui restent le secours. Tests : `node --test _outils/tests/admin.test.mjs`.
+- **Outils du site** : `assets/js/outils.js` (taille à l'échelle lue dans `details`, comparateur, favoris à envoyer, « Prévenez-moi »).
+- **En-tête et fond (1er janv. 2027, demande de SJRAFOB)** : en-tête cacao, menu à gauche et logo à droite sur ordinateur ; même fond crème à monogrammes sur toutes les pages (`assets/img/fond-nd.svg`, bloc en fin de `style.css`). Nouveau par rapport à la charte d'origine : à montrer à la propriétaire.
 - **Livraison** : prix par commune depuis Adjamé (1 500 / 2 000 F CFA, 3 000 à Grand-Bassam, voir `frais` et `zones` dans `config.js`). L'offre de 5 h gratuite est **éteinte** (`offreBienvenue: false`). Les lignes plus bas qui parlent du compte à rebours de 5 h décrivent l'ancienne règle.
 - Bouton EN/FR en place (17 déc.). Étiquette « Nouveau » sur 5 sacs, contenance remplie pour les 15 sacs, avis clientes vides (section cachée).
-- Reste à faire : compte admin et inscriptions à fermer (README étape 3), Cloudflare Pages (étape 4), domaine nub-di.com (DNS), vrais avis avec accord des clientes, fiche Google et bios des réseaux, lien/QR Wave.
+- Compte admin créé et inscriptions fermées (1er janv. 2027). Reste à faire : Cloudflare Pages (étape 4), domaine nub-di.com (DNS), vrais avis avec accord des clientes, fiche Google et bios des réseaux, lien/QR Wave.
 - Avant chaque mise en ligne qui touche un fichier du site : `python _outils/version.py`. Il change `VERSION` dans `sw.js` et le `?v=` des JS et CSS dans toutes les pages ; sans lui, un navigateur peut mélanger anciens et nouveaux fichiers (« La collection n'a pas pu être chargée »). Pour l'admin, changer `VERSION` dans `admin/sw.js`.
 - Avant de proposer un changement, lire le fichier concerné ; faire des commits petits et en français.
 
@@ -84,7 +87,7 @@
 1. Créer le projet Supabase, coller `supabase/schema.sql`, créer le compte admin et sa ligne dans `admins` : README, étapes 1 à 3.
 2. Remplir `assets/js/config-supabase.js` (URL + clé publishable). **Jamais la clé secret ou service_role.**
 3. Relier le dépôt à Cloudflare Pages (aucun build) : README, étape 4.
-4. Importer les 15 sacs depuis l’admin (Outils → Importer) : README, étape 5.
+4. Étapes 1, 2 et import des 15 sacs : faits le 1er janvier 2027. Le bouton d’import n’apparaît plus que si la liste est vide.
 5. Décider du domaine nub-di.com (DNS) avec la cousine.
 
 ## Questions ouvertes
@@ -108,7 +111,7 @@ Version plus vivante (déc. 2026), dans la même famille de couleurs : crème #f
 
 Champ `badge` d'un sac : '' (aucun), 'Nouveau', 'Populaire' ou 'Édition limitée'. Il est choisi par la propriétaire dans l'admin (« Étiquette sur la photo ») et vide par défaut. Ne jamais en remplir un sans son accord. La contrainte `check` de la table `sacs` n'accepte que ces valeurs.
 
-Logo : monogramme « ND » fourni par la boutique, détouré et teinté en cacao #28231f (assets/img/logo-nubdi-monogramme.png et logo-nubdi-complet.png en grande taille). En-tête : logo-entete.png (clair pour l'admin : logo-entete-clair.png). Icônes : crème avec ND cacao pour le site, cacao avec ND crème pour l'admin (assets/img/icones/, favicon-32/48.png, favicon.ico, apple-touch-icon.png).
+Logo : monogramme « ND » fourni par la boutique, détouré et teinté en cacao #28231f (assets/img/logo-nubdi-monogramme.png et logo-nubdi-complet.png en grande taille). En-tête foncé du site et de l'admin : logo-entete-clair.png (logo-entete.png : version foncée). Icônes : crème avec ND cacao pour le site, cacao avec ND crème pour l'admin (assets/img/icones/, favicon-32/48.png, favicon.ico, apple-touch-icon.png).
 
 ## Ajouts du 16 décembre 2026
 - Livraison : prix par commune depuis Adjamé (1 500 proches / 2 000 éloignées et hors Abidjan), classement à vol d’oiseau à valider par la boutique. Le bandeau dit « 1 500 FCFA ou 2 000 FCFA selon la commune », calculé depuis `frais`.

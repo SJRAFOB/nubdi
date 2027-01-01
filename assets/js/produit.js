@@ -106,6 +106,7 @@
       barre.querySelector('button').disabled = epuise;
       direct.href = N.wa(N.messageWa(s, v)); direct.hidden = epuise;
       barre.querySelector('.bm-couleur').textContent = v.nom;
+      window.dispatchEvent(new CustomEvent('nubdi-couleur', { detail: { sac: s, variante: v } })); // taille et « Prévenez-moi » (outils.js)
       if (maj) history.replaceState(null, '', location.pathname + '?modele=' + encodeURIComponent(s.id) + '&couleur=' + encodeURIComponent(v.slug));
     }
     $('.galerie-fleche.prec').addEventListener('click', function () { var n = s.variantes[choix].images.length; if (n) montrerPhoto((photo - 1 + n) % n); });

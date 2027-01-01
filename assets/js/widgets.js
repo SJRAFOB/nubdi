@@ -28,7 +28,16 @@
     var s = N.statutBoutique(); if (s.texte === dernier) return; dernier = s.texte;
     zones.forEach(function (z) { z.textContent = s.texte; z.classList.toggle('ouvert', s.ouvert); z.hidden = false; });
   }
-  if (zones.length && B.ouverture && B.fermeture) { majStatut(); setInterval(majStatut, 30000); }
+  if (zones.length && B.ouverture && B.fermeture) { N.quandPret(majStatut); setInterval(majStatut, 30000); }
+  /* Livraison estimée (option de l'admin) : 24 à 48 h comptées en jours ouvrés. Après la fermeture, on compte à partir du jour ouvré suivant. */
+  N.dateLivraison = function (date) {
+    var d = date || new Date(), jours = [], i;
+    var compte = travaille(d) && d.getUTCHours() * 60 + d.getUTCMinutes() < minutes(B.fermeture);
+    for (i = 1; i < 60 && jours.length < 3; i++) { var j = new Date(d.getTime() + i * 86400000); if (travaille(j)) { if (!compte) compte = true; else jours.push(j); } }
+    if (jours.length < 2) return '';
+    var dire = function (x) { return JOURS[x.getUTCDay()] + ' ' + x.getUTCDate() + '/' + String(x.getUTCMonth() + 1).padStart(2, '0'); };
+    return 'Livraison estimée : entre ' + dire(jours[0]) + ' et ' + dire(jours[1]);
+  };
   if (B.itineraire) document.querySelectorAll('[data-itineraire]').forEach(function (a) { a.href = B.itineraire; });
 
   /* La page Confidentialité dit ce que le site fait vraiment : textes différents selon que les commandes sont enregistrées ou non */
@@ -46,6 +55,7 @@
       var zone = choix.value, frais = N.livraison.frais(zone);
       res.replaceChildren(); regle.hidden = !!zone;
       if (zone) res.append(ligne('Livraison : ' + (frais ? N.argent(frais) : 'offerte')), ligne('Total avec livraison : ' + N.argent(s.prix + frais), true));
+      var quand = N.options.dateLivraison && N.dateLivraison(); if (quand) res.append(ligne(quand));
     }
     function reprendre() { choix.value = N.commune.lire(); calculer(); }
     choix.addEventListener('change', function () { N.commune.garder(choix.value); calculer(); });
@@ -97,6 +107,17 @@
     var wa = lienWa('wa-flottant'); document.body.append(wa);
     // Page d'un sac sur téléphone : WhatsApp va dans la barre du bas, et le bouton flottant s'efface quand elle est là
     var barre = document.querySelector('.barre-mobile'); if (barre) barre.insertBefore(lienWa('wa-barre'), barre.querySelector('button'));
+    // Il s'efface aussi quand il couvrirait une couleur ou un bouton d'une carte
+    var attente = 0;
+    var couvre = function () {
+      attente = 0; var r = wa.getBoundingClientRect();
+      var gene = Array.prototype.some.call(document.querySelectorAll('.carte-pastille:not([hidden]),.carte-plus,.carte-ajout'), function (b) {
+        var x = b.getBoundingClientRect(); return x.width && x.left < r.right && x.right > r.left && x.top < r.bottom + 4 && x.bottom > r.top - 4;
+      });
+      wa.classList.toggle('recule', gene);
+    };
+    var verifier = function () { if (!attente) attente = requestAnimationFrame(couvre); };
+    window.addEventListener('scroll', verifier, { passive: true }); window.addEventListener('resize', verifier); N.quandPret(verifier);
     // On s'efface devant les couleurs de l'accueil et devant le pied de page (qui a déjà son lien WhatsApp), pour ne rien couvrir
     if ('IntersectionObserver' in window) {
       var genants = new Set(), oeil = new IntersectionObserver(function (liste) {
