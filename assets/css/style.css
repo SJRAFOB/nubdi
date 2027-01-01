@@ -770,15 +770,15 @@ html.trad-attente body{visibility:hidden}
 .menu a[aria-current="page"]{text-decoration-color:var(--or);text-decoration-thickness:2px;text-underline-offset:8px}
 .langue-bouton{background:none;border-color:rgba(217,189,139,.7);color:var(--creme)}
 .langue-bouton:hover{background:rgba(217,189,139,.16);border-color:#d9bd8b}
-/* Ordinateur : tout sur une ligne, menu à gauche, logo à droite */
+/* Ordinateur : tout sur une ligne, logo à gauche, menu au milieu, langue et panier à droite */
 @media (min-width:900px){
-  .entete{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;column-gap:clamp(12px,2vw,30px);padding:0 max(24px,calc((100% - 1440px)/2 + 24px));min-height:78px}
+  .entete{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:clamp(12px,2vw,30px);padding:0 max(24px,calc((100% - 1440px)/2 + 24px));min-height:78px}
   .entete-ligne{display:contents}
   .menu-bouton{display:none}
-  .menu{grid-area:1/1;border-top:0}
-  .entete-droite{grid-area:1/2;gap:6px}
-  .entete .logo{grid-area:1/3;justify-self:end;gap:12px;padding-left:clamp(12px,2vw,30px);border-left:1px solid rgba(217,189,139,.45)}
-  .menu>ul{margin:0;max-width:none;justify-content:flex-start;align-items:center;padding:0;gap:clamp(11px,1.9vw,32px)}
+  .menu{grid-area:1/2;border-top:0}
+  .entete-droite{grid-area:1/3;gap:6px}
+  .entete .logo{grid-area:1/1;justify-self:start;gap:12px;padding-right:clamp(12px,2vw,30px);border-right:1px solid rgba(217,189,139,.45)}
+  .menu>ul{margin:0;max-width:none;justify-content:center;align-items:center;padding:0;gap:clamp(11px,1.9vw,32px)}
   .menu>ul>li>a,.menu summary{font-size:clamp(13px,1.1vw,15px);letter-spacing:.2px;padding:12px 0}
   .menu>ul>li:nth-last-child(3){display:none} /* WhatsApp : déjà dans le bouton flottant et le pied de page */
   .menu>ul>li>a:hover,.menu summary:hover,.menu .modeles a:hover{color:#e6cfa3}
