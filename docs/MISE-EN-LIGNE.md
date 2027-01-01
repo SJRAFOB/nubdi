@@ -3,10 +3,10 @@
 Le détail des étapes Supabase et Cloudflare est dans `README.md`. Ici : l'ordre, qui fait quoi, et le domaine.
 
 ## 1. Comptes (SJRAFOB)
-- [ ] Créer le projet Supabase (README, étape 1).
-- [ ] Coller `supabase/schema.sql` dans SQL Editor (étape 2).
+- [x] Créer le projet Supabase (README, étape 1).
+- [x] Coller `supabase/schema.sql` dans SQL Editor (étape 2).
 - [ ] Créer le compte de la gérante, sa ligne dans `admins`, couper les inscriptions (étape 3).
-- [ ] Mettre l'URL et la clé **publishable** dans `assets/js/config-supabase.js`. Jamais la clé secret ou service_role.
+- [x] Mettre l'URL et la clé **publishable** dans `assets/js/config-supabase.js`. Jamais la clé secret ou service_role.
 - [ ] Relier le dépôt à Cloudflare Pages, sans build (étape 4).
 
 ## 2. Contrôle sur l'adresse pages.dev

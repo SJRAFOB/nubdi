@@ -3,7 +3,7 @@
 ## État actuel (31 décembre 2026) — à lire en premier
 - Le site est en ligne sur **GitHub Pages** : https://sjrafob.github.io/nubdi (dépôt `SJRAFOB/nubdi`, branche principale). Chaque push met le site à jour.
 - **Choix du 31 déc. 2026 : Supabase à la place de Firebase, et Cloudflare Pages comme hébergeur** (demande du développeur). Le passage a été fusionné sur la branche principale le 31 déc. 2026. Le site sur GitHub Pages tourne en mode démo / produits.json tant que `config-supabase.js` est vide.
-- **Supabase n'est pas encore configuré** : `assets/js/config-supabase.js` est vide, l'admin tourne en mode démo, le site lit `assets/data/produits.json`.
+- **Supabase est configuré (1er janv. 2027)** : tables, règles RLS, bucket `photos`, 15 sacs et fonction `commandes` en place, inscrits dans `assets/js/config-supabase.js`. Le site lit les sacs dans la base ; `produits.json` sert de secours. La fonction déployée importe `index.ts` depuis GitHub, figé sur un commit : après un changement, la redéployer avec le nouveau commit. Commandes, e-mails et Wave restent éteints (secrets à créer).
 - **Lancement (31 déc. 2026)** : la boutique veut utiliser cette version en 2027. Ordre validé : corrections, mise en ligne, design, widgets. Voir `docs/superpowers/specs/2026-12-31-lancement-design.md` et le guide `docs/MISE-EN-LIGNE.md`.
 - **Adresses sans `.html`** : Cloudflare renvoie `/faq.html` vers `/faq`. Les liens internes gardent `.html`, les adresses publiques (canonical, Open Graph, sitemap, JSON-LD) ne l'ont pas. Un nouveau dossier interne doit être ajouté à `_redirects`.
 - **Commande** : la commune est obligatoire et aucune n'est choisie d'office. Le panier n'est vidé que sur « J’ai envoyé le message ».
@@ -12,7 +12,7 @@
 - **Commandes et e-mails (31 déc. 2026)** : `supabase/functions/commandes/index.ts` enregistre la commande et envoie les e-mails (Resend) ; éteint tant que `commandes: false` dans `config-supabase.js` (README, étape 7). Prix toujours relus dans la base, aucun texte libre dans l'e-mail à la cliente, secrets seulement dans Supabase. Tests : `node --test _outils/tests/commandes.test.mjs`. L'admin a le même en-tête et le même pied que le site, avec les onglets Commandes, Sacs, Avis.
 - **Livraison** : prix par commune depuis Adjamé (1 500 / 2 000 F CFA, 3 000 à Grand-Bassam, voir `frais` et `zones` dans `config.js`). L'offre de 5 h gratuite est **éteinte** (`offreBienvenue: false`). Les lignes plus bas qui parlent du compte à rebours de 5 h décrivent l'ancienne règle.
 - Bouton EN/FR en place (17 déc.). Étiquette « Nouveau » sur 5 sacs, contenance remplie pour les 15 sacs, avis clientes vides (section cachée).
-- Reste à faire : projet Supabase (README étapes 1 à 3), Cloudflare Pages (étape 4), import des 15 sacs (étape 5), domaine nub-di.com (DNS), vrais avis avec accord des clientes, fiche Google et bios des réseaux, lien/QR Wave.
+- Reste à faire : compte admin et inscriptions à fermer (README étape 3), Cloudflare Pages (étape 4), domaine nub-di.com (DNS), vrais avis avec accord des clientes, fiche Google et bios des réseaux, lien/QR Wave.
 - Avant chaque mise en ligne qui touche un fichier du site : `python _outils/version.py`. Il change `VERSION` dans `sw.js` et le `?v=` des JS et CSS dans toutes les pages ; sans lui, un navigateur peut mélanger anciens et nouveaux fichiers (« La collection n'a pas pu être chargée »). Pour l'admin, changer `VERSION` dans `admin/sw.js`.
 - Avant de proposer un changement, lire le fichier concerné ; faire des commits petits et en français.
 
